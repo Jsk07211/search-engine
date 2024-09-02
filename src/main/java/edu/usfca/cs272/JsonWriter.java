@@ -186,16 +186,18 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @throws IOException if an IO error occurs
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeObject(Map, Writer, int)
 	 */
 	public static void writeObject(Map<String, ? extends Number> elements,
-			Path path) throws IOException {
+			Path path) {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeObject(elements, writer, 0);
+		} catch (IOException e) {
+			System.out.println("An error occurred while writing to files.");
+			return;
 		}
 	}
 
