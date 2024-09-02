@@ -1,19 +1,14 @@
 package edu.usfca.cs272;
 
-import java.io.IOException;
 import java.nio.file.Path;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.TreeMap;
 
 /**
  * Class responsible for running this project based on the provided command-line
  * arguments. See the README for details.
  *
- * @author TODO Add Name Here
+ * @author Jaz Samantha Ku
  * @author CS 272 Software Development (University of San Francisco)
  * @version Fall 2024
  */

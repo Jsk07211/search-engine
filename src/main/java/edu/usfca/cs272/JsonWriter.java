@@ -2,7 +2,6 @@ package edu.usfca.cs272;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-import java.awt.print.Printable;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.StringWriter;
@@ -12,7 +11,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

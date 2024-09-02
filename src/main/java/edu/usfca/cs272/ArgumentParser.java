@@ -197,8 +197,8 @@ public class ArgumentParser {
 	}
 	
 	/**
-	 * @param start starting path that we are adding to list
-	 * @param allPaths list of paths to iterate through
+	 * @param dir directory of paths to add to list
+	 * @param allPaths list of paths to add to
 	 */
 	public static void traverseDirectory(Path dir, List<Path> allPaths) {		
 		try (DirectoryStream<Path> listing = Files.newDirectoryStream(dir)) {
@@ -219,8 +219,8 @@ public class ArgumentParser {
 	}
 	
 	/**
-	 * @param start
-	 * @param allPaths
+	 * @param start starting path that we are adding to list
+	 * @param allPaths list of paths to add to
 	 */
 	public static void getAllPaths(Path start, List<Path> allPaths) {		
 		if (start != null) { 
