@@ -133,32 +133,30 @@ public class FileStemmer {
 	 * using the default stemmer for English.
 	 *
 	 * @param input the input file to parse and stem
-	 * @return a list of stems from file in parsed order
-	 * @throws IOException if unable to read or parse file
+	 * @return a list of stems from file in parsed order, or null if IOException occurs
 	 *
 	 * @see SnowballStemmer
 	 * @see ALGORITHM#ENGLISH
 	 * @see StandardCharsets#UTF_8
 	 * @see #listStems(String, Stemmer)
 	 */
-	public static ArrayList<String> listStems(Path input) throws IOException {		
+	public static ArrayList<String> listStems(Path input) {		
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
-			String line;
-			ArrayList<String> stems;
+			String line, cleaned;
+			ArrayList<String> stems = new ArrayList<>();
 			SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
-			
-			// Get initial array
-			stems = FileStemmer.listStems(reader.readLine(), stemmer);
 			
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
-				// Add on to array
-				stems.addAll(FileStemmer.listStems(line, stemmer));
+				cleaned = line.replaceAll("(?U)[^\\\\p{Alpha}\\\\p{Space}]+", "")
+							  .replaceAll("(?U)\\\\p{Space}+", "");
+				stems.addAll(FileStemmer.listStems(cleaned, stemmer));
 			}
 			
 			return stems;
 		} catch (IOException e) {
-			throw new IOException();
+			System.out.println("An error occurred while opening files.");
+			return null;
 		}
 	}
 
