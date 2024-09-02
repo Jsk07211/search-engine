@@ -33,12 +33,9 @@ public class Driver {
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 		
 		// Get input file paths
-		ArgumentParser.getAllPaths(cmdArgs.getPath("-text"), allPaths);
-			
-		if (allPaths.size() < 1) {
-			// No files to read
-			return;
-		}	
+		if (cmdArgs.hasFlag("-text")) {
+			ArgumentParser.getAllPaths(cmdArgs.getPath("-text"), allPaths);
+		}  
 		
 		// Get output file path
 		if (cmdArgs.hasFlag("-counts")) {
@@ -49,7 +46,7 @@ public class Driver {
 		for (Path path : allPaths) {
 			ArrayList<String> stems = FileStemmer.listStems(path);
 			
-			if (stems != null) {
+			if (stems != null && stems.size() > 0) {
 				counts.put(path.toString(), stems.size());
 			}
 		}
