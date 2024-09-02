@@ -148,8 +148,8 @@ public class FileStemmer {
 			
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
-				cleaned = line.replaceAll("(?U)[^\\\\p{Alpha}\\\\p{Space}]+", "")
-							  .replaceAll("(?U)\\\\p{Space}+", "");
+				cleaned = line.replaceAll("(?U)[^\\p{Alpha}\\p{Space}]+", "")
+							  .replaceAll("(?U)\\p{Space}+", " ");
 				stems.addAll(FileStemmer.listStems(cleaned, stemmer));
 			}
 			
