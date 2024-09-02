@@ -200,17 +200,35 @@ public class ArgumentParser {
 	 * @param start starting path that we are adding to list
 	 * @param allPaths list of paths to iterate through
 	 */
-	public static void getAllPaths(Path start, List<Path> allPaths) {		
-		try (DirectoryStream<Path> listing = Files.newDirectoryStream(start)) {
+	public static void traverseDirectory(Path dir, List<Path> allPaths) {		
+		try (DirectoryStream<Path> listing = Files.newDirectoryStream(dir)) {
             for (Path path : listing) { 
                 if (Files.isDirectory(path)) { 
-                    ArgumentParser.getAllPaths(path, allPaths); 
-                } else { 
-                	allPaths.add(path); 
+                    ArgumentParser.traverseDirectory(path, allPaths); 
+                } else if (path != null) { 
+                	String pathName = path.toString().toLowerCase();
+                	if (pathName.endsWith(".txt") || pathName.endsWith(".text")) {
+                		allPaths.add(path); 
+                	}
                 } 
             } 			
 		} catch (IOException e) {
-			System.out.println("An error occurred while opening files.");
+			System.out.println("An error occurred while adding files.");
+			return;
+		}
+	}
+	
+	/**
+	 * @param start
+	 * @param allPaths
+	 */
+	public static void getAllPaths(Path start, List<Path> allPaths) {		
+		if (start != null) { 
+			if (Files.isDirectory(start)) {
+				ArgumentParser.traverseDirectory(start, allPaths); 
+			} else if (start != null) { 
+				allPaths.add(start); 
+			} 	
 		}
 	}
 
