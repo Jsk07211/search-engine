@@ -1,7 +1,11 @@
 package edu.usfca.cs272;
 
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -190,6 +194,24 @@ public class ArgumentParser {
 	public Path getPath(String flag, Path backup) {
 		String s = this.getString(flag);
 		return s != null ? Path.of(s) : backup;
+	}
+	
+	/**
+	 * @param start starting path that we are adding to list
+	 * @param allPaths list of paths to iterate through
+	 */
+	public static void getAllPaths(Path start, List<Path> allPaths) {		
+		try (DirectoryStream<Path> listing = Files.newDirectoryStream(start)) {
+            for (Path path : listing) { 
+                if (Files.isDirectory(path)) { 
+                    ArgumentParser.getAllPaths(path, allPaths); 
+                } else { 
+                	allPaths.add(path); 
+                } 
+            } 			
+		} catch (IOException e) {
+			System.out.println("An error occurred while opening files.");
+		}
 	}
 
 	/**
