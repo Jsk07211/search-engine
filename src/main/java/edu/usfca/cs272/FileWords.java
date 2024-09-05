@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * For each file, keeps track of the word positions of each stem word
@@ -49,6 +50,13 @@ public class FileWords {
 	 */
 	public ArrayList<Integer> getWordPositions(String key) {
 		return tracker.getOrDefault(key, null);
+	}
+	
+	/**
+	 * @return a set of all words in the file
+	 */
+	public Set<String> getKeys() {
+		return tracker.keySet();
 	}
 	
 	/**
