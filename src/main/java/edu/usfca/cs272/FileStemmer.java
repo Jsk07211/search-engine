@@ -171,15 +171,20 @@ public class FileStemmer {
 			var fileWords = indexMap.getOrDefault(stem, null);
 			
 			if (fileWords == null) {
-				// first time this file has this word stem, create list of word positions, add to map
-				ArrayList<Integer> wordPosition = new ArrayList<>();
+				// first time this any file encounters word stem, add to indexMap
 				fileWords = new HashMap<>();
-				fileWords.put(input, wordPosition);
 				indexMap.put(stem, fileWords);
 			}
 			
-			// Will always have a mapped file by this point
-			var wordPositions = fileWords.get(input);
+			
+			var wordPositions = fileWords.getOrDefault(input, null);
+			
+			if (wordPositions == null) {
+				// first time input file has this word stem, add to fileWords
+				wordPositions = new ArrayList<>();
+				fileWords.put(input, wordPositions);
+			}
+			
 			wordPositions.add(index++);
 		}
 		return stems;
