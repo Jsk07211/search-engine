@@ -12,6 +12,7 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.LinkedList;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -36,9 +37,6 @@ public class FileStemmer {
 
 	/** Reusable empty array. */
 	public static final String[] EMPTY = new String[0];
-	
-	/** Map of index of words and related files **/
-	public static final TreeMap<String, FileWords> index = new TreeMap<>();
 
 	/**
 	 * Cleans the text by removing any non-alphabetic characters (e.g. non-letters
@@ -160,7 +158,7 @@ public class FileStemmer {
 			return null;
 		}
 	}
-
+	
 	/**
 	 * Parses the line into a set of unique, sorted, cleaned, and stemmed words.
 	 *

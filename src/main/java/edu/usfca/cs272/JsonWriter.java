@@ -26,6 +26,9 @@ import java.util.Set;
  * @version Fall 2024
  */
 public class JsonWriter {
+	/** Prevents instatiating this class of static methods **/
+	private JsonWriter() {}
+	
 	/**
 	 * Indents the writer by the specified number of times. Does nothing if the
 	 * indentation level is 0 or less.

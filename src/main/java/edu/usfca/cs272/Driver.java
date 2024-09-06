@@ -21,7 +21,8 @@ public class Driver {
 	 * @param args flag/value pairs used to start this program
 	 */
 	public static void main(String[] args) {
-		Path outputPath = null;
+		Path countPath = null;
+		Path indexPath = null;
 		// CITE: https://www.baeldung.com/java-treemap-vs-hashmap
 		TreeMap<String, Integer> counts = new TreeMap<>();
 		ArrayList<Path> allPaths = new ArrayList<>();
@@ -34,7 +35,11 @@ public class Driver {
 		
 		// Get output file path
 		if (cmdArgs.hasFlag("-counts")) {
-			outputPath = cmdArgs.getPath("-counts", Path.of("counts.json"));
+			countPath = cmdArgs.getPath("-counts", Path.of("counts.json"));
+		}
+		
+		if (cmdArgs.hasFlag("-index")) {
+			indexPath = cmdArgs.getPath("-index", Path.of("index.json"));
 		}
 		
 		// Getting stem count for each file
@@ -47,8 +52,8 @@ public class Driver {
 		}
 		
 		// Writing to output file
-		if (outputPath != null) {
-			JsonWriter.writeObject(counts, outputPath);
+		if (countPath != null) {
+			JsonWriter.writeObject(counts, countPath);
 		}
 	}
 }
