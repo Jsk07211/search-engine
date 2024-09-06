@@ -12,6 +12,7 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -37,6 +38,8 @@ public class FileStemmer {
 
 	/** Reusable empty array. */
 	public static final String[] EMPTY = new String[0];
+	
+	public static final TreeMap<String, HashMap<String, ArrayList<Integer>>> indexMap = new TreeMap<>();
 
 	/**
 	 * Cleans the text by removing any non-alphabetic characters (e.g. non-letters
@@ -157,6 +160,29 @@ public class FileStemmer {
 			System.out.println("An error occurred while opening files.");
 			return null;
 		}
+	}
+	
+	public static ArrayList<String> addIndex(String input) {
+		int index = 0;
+		ArrayList<String> stems = listStems(Path.of(input));
+		
+		for (String stem : stems) {
+			// Get HashMap of filename and respective line numbers for a given stem
+			var fileWords = indexMap.getOrDefault(stem, null);
+			
+			if (fileWords == null) {
+				// first time this file has this word stem, create list of word positions, add to map
+				ArrayList<Integer> wordPosition = new ArrayList<>();
+				fileWords = new HashMap<>();
+				fileWords.put(input, wordPosition);
+				indexMap.put(stem, fileWords);
+			}
+			
+			// Will always have a mapped file by this point
+			var wordPositions = fileWords.get(input);
+			wordPositions.add(index++);
+		}
+		return stems;
 	}
 	
 	/**
