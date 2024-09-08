@@ -23,9 +23,10 @@ public class Driver {
 	public static void main(String[] args) {
 		Path countPath = null;
 		Path indexPath = null;
+		ArrayList<Path> allPaths = new ArrayList<>();
 		// CITE: https://www.baeldung.com/java-treemap-vs-hashmap
 		TreeMap<String, Integer> counts = new TreeMap<>();
-		ArrayList<Path> allPaths = new ArrayList<>();
+		TreeMap<String, TreeMap<String, ArrayList<Integer>>> indexMap = new TreeMap<>();
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 		
 		// Get input file paths
@@ -44,16 +45,21 @@ public class Driver {
 		
 		// Getting stem count for each file
 		for (Path path : allPaths) {
-			ArrayList<String> stems = FileStemmer.listStems(path);
+			ArrayList<String> stems = FileStemmer.addIndex(path.toString(), indexMap);
 			
 			if (stems != null && stems.size() > 0) {
 				counts.put(path.toString(), stems.size());
 			}
 		}
 		
-		// Writing to output file
+		// Writing count to file
 		if (countPath != null) {
 			JsonWriter.writeObject(counts, countPath);
+		}
+		
+		// Writing reverse index to file
+		if (indexPath != null) {
+			JsonWriter.writeMapObjects(indexMap, indexPath);
 		}
 	}
 }
