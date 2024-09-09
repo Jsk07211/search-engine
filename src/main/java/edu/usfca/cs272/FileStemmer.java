@@ -12,8 +12,6 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -163,9 +161,12 @@ public class FileStemmer {
 	}
 	
 	/**
-	 * @param input
-	 * @param indexMap 
-	 * @return
+	 * Reads a file and creates a reverse index. Word stems found in file are mapped to the file,
+	 * and index of word stem occurring in file are stored as a list, mapped to the filename.
+	 * 
+	 * @param input name of file
+	 * @param indexMap map of word stem to files containing stem and all word positions of stem in file
+	 * @return a list of stems from file in parsed order, or null if IOException occurs
 	 */
 	public static ArrayList<String> addIndex(String input,
 			Map<String, Map<String, List<Integer>>> indexMap) {
