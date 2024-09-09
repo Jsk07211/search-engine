@@ -12,9 +12,6 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
@@ -144,13 +141,15 @@ public class FileStemmer {
 	 */
 	public static ArrayList<String> listStems(Path input) {		
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
-			String line;
+			String line, cleaned;
 			ArrayList<String> stems = new ArrayList<>();
 			SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 			
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
-				stems.addAll(FileStemmer.listStems(line, stemmer));
+				cleaned = line.replaceAll("(?U)[^\\p{Alpha}\\p{Space}]+", "")
+							  .replaceAll("(?U)\\p{Space}+", " ");
+				stems.addAll(FileStemmer.listStems(cleaned, stemmer));
 			}
 			
 			return stems;
@@ -200,7 +199,7 @@ public class FileStemmer {
 		}
 		return stems;
 	}
-	
+
 	/**
 	 * Parses the line into a set of unique, sorted, cleaned, and stemmed words.
 	 *
