@@ -309,4 +309,3 @@ public class ArgumentParser {
 		System.out.println(map);
 	}
 }
-

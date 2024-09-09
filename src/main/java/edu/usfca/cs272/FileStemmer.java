@@ -144,15 +144,13 @@ public class FileStemmer {
 	 */
 	public static ArrayList<String> listStems(Path input) {		
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
-			String line, cleaned;
+			String line;
 			ArrayList<String> stems = new ArrayList<>();
 			SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 			
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
-				cleaned = line.replaceAll("(?U)[^\\p{Alpha}\\p{Space}]+", "")
-							  .replaceAll("(?U)\\p{Space}+", " ");
-				stems.addAll(FileStemmer.listStems(cleaned, stemmer));
+				stems.addAll(FileStemmer.listStems(line, stemmer));
 			}
 			
 			return stems;
@@ -176,6 +174,7 @@ public class FileStemmer {
 		ArrayList<String> stems = listStems(Path.of(input));
 		
 		if (stems == null) {
+			// Early return due to IOException
 			return null;
 		}
 		
@@ -202,7 +201,7 @@ public class FileStemmer {
 		}
 		return stems;
 	}
-
+	
 	/**
 	 * Parses the line into a set of unique, sorted, cleaned, and stemmed words.
 	 *
