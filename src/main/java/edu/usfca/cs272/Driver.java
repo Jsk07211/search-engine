@@ -2,6 +2,8 @@ package edu.usfca.cs272;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
 
 /**
@@ -26,7 +28,7 @@ public class Driver {
 		ArrayList<Path> allPaths = new ArrayList<>();
 		// CITE: https://www.baeldung.com/java-treemap-vs-hashmap
 		TreeMap<String, Integer> counts = new TreeMap<>();
-		TreeMap<String, TreeMap<String, ArrayList<Integer>>> indexMap = new TreeMap<>();
+		Map<String, Map<String, List<Integer>>> indexMap = new TreeMap<>();
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 		
 		// Get input file paths
