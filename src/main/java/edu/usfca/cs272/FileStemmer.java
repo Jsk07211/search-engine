@@ -173,6 +173,10 @@ public class FileStemmer {
 		int index = 1;
 		ArrayList<String> stems = listStems(Path.of(input));
 		
+		if (stems == null) {
+			return null;
+		}
+		
 		for (String stem : stems) {
 			// Get HashMap of filename and respective line numbers for a given stem
 			var fileWords = indexMap.getOrDefault(stem, null);
