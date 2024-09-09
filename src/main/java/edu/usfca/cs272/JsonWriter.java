@@ -384,10 +384,16 @@ public class JsonWriter {
 	}
 	
 	/**
-	 * @param elements
-	 * @param writer
-	 * @param indent
-	 * @throws IOException
+	 * Writes the elements as a pretty JSON array with nested objects. The generic
+	 * notation used allows this method to be used for any type of map with
+	 * any type of nested map of String keys to a list of number objects.
+	 * 
+	 * @param elements the elements to use
+	 * @param writer the writer to use
+	 * @param indent the initial indent level; the first bracket is not indented,
+	 *   inner elements are indented by one, and the last bracket is indented at
+	 *   the initial indentation level
+	 * @throws IOException if an IO error occurs
 	 */
 	public static void writeMapObjects(
 			Map<String, ? extends Map<String, ? extends List<Integer>>> elements,
@@ -419,7 +425,7 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @throws IOException if an IO error occurs
+	 * @return a {@link String} containing the elements in pretty JSON format, or null if IOException occurs
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
