@@ -26,6 +26,9 @@ import java.util.Set;
  * @version Fall 2024
  */
 public class JsonWriter {
+	/** Prevents instatiating this class of static methods **/
+	private JsonWriter() {}
+	
 	/**
 	 * Indents the writer by the specified number of times. Does nothing if the
 	 * indentation level is 0 or less.
@@ -376,6 +379,65 @@ public class JsonWriter {
 			return writer.toString();
 		}
 		catch (IOException e) {
+			return null;
+		}
+	}
+	
+	/**
+	 * Writes the elements as a pretty JSON array with nested objects. The generic
+	 * notation used allows this method to be used for any type of map with
+	 * any type of nested map of String keys to a list of number objects.
+	 * 
+	 * @param elements the elements to use
+	 * @param writer the writer to use
+	 * @param indent the initial indent level; the first bracket is not indented,
+	 *   inner elements are indented by one, and the last bracket is indented at
+	 *   the initial indentation level
+	 * @throws IOException if an IO error occurs
+	 */
+	public static void writeMapObjects(
+			Map<String, ? extends Map<String, ? extends List<Integer>>> elements,
+			Writer writer, int indent) throws IOException {
+		try {	
+			String postfix;
+			writer.write("{\n");
+			
+			var it = elements.entrySet().iterator();
+
+			while (it.hasNext()) {
+				var pair = it.next();
+				JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
+				writer.write(": ");
+				JsonWriter.writeObjectArrays(pair.getValue(), writer, indent+1);
+				
+				postfix = it.hasNext() ? ",\n" : "\n";
+				writer.write(postfix);
+			}
+			JsonWriter.writeIndent(writer, indent);
+			writer.write("}");
+		} catch (IOException e) {
+			throw new IOException();
+		}
+	}
+	
+	/**
+	 * Writes the elements as a pretty JSON array with nested objects to file.
+	 *
+	 * @param elements the elements to write
+	 * @param path the file path to use
+	 * @return a {@link String} containing the elements in pretty JSON format, or null if IOException occurs
+	 *
+	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
+	 * @see StandardCharsets#UTF_8
+	 * @see #writeArrayObjects(Collection)
+	 */
+	public static String writeMapObjects(
+			Map<String, ? extends Map<String, ? extends List<Integer>>> elements, Path path)
+			{
+		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
+			writeMapObjects(elements, writer, 0);
+			return writer.toString();
+		} catch (IOException e) {
 			return null;
 		}
 	}

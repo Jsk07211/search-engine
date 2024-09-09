@@ -2,6 +2,8 @@ package edu.usfca.cs272;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
 
 /**
@@ -21,10 +23,12 @@ public class Driver {
 	 * @param args flag/value pairs used to start this program
 	 */
 	public static void main(String[] args) {
-		Path outputPath = null;
+		Path countPath = null;
+		Path indexPath = null;
+		ArrayList<Path> allPaths = new ArrayList<>();
 		// CITE: https://www.baeldung.com/java-treemap-vs-hashmap
 		TreeMap<String, Integer> counts = new TreeMap<>();
-		ArrayList<Path> allPaths = new ArrayList<>();
+		Map<String, Map<String, List<Integer>>> indexMap = new TreeMap<>();
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 		
 		// Get input file paths
@@ -34,21 +38,30 @@ public class Driver {
 		
 		// Get output file path
 		if (cmdArgs.hasFlag("-counts")) {
-			outputPath = cmdArgs.getPath("-counts", Path.of("counts.json"));
+			countPath = cmdArgs.getPath("-counts", Path.of("counts.json"));
+		}
+		
+		if (cmdArgs.hasFlag("-index")) {
+			indexPath = cmdArgs.getPath("-index", Path.of("index.json"));
 		}
 		
 		// Getting stem count for each file
 		for (Path path : allPaths) {
-			ArrayList<String> stems = FileStemmer.listStems(path);
+			ArrayList<String> stems = FileStemmer.addIndex(path.toString(), indexMap);
 			
 			if (stems != null && stems.size() > 0) {
 				counts.put(path.toString(), stems.size());
 			}
 		}
 		
-		// Writing to output file
-		if (outputPath != null) {
-			JsonWriter.writeObject(counts, outputPath);
+		// Writing count to file
+		if (countPath != null) {
+			JsonWriter.writeObject(counts, countPath);
+		}
+		
+		// Writing reverse index to file
+		if (indexPath != null) {
+			JsonWriter.writeMapObjects(indexMap, indexPath);
 		}
 	}
 }
