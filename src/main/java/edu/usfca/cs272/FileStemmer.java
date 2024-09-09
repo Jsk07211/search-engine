@@ -158,6 +158,47 @@ public class FileStemmer {
 			return null;
 		}
 	}
+	
+	/**
+	 * Reads a file and creates a reverse index. Word stems found in file are mapped to the file,
+	 * and index of word stem occurring in file are stored as a list, mapped to the filename.
+	 * 
+	 * @param input name of file
+	 * @param indexMap map of word stem to files containing stem and all word positions of stem in file
+	 * @return a list of stems from file in parsed order, or null if IOException occurs
+	 */
+	public static ArrayList<String> addIndex(String input,
+			Map<String, Map<String, List<Integer>>> indexMap) {
+		int index = 1;
+		ArrayList<String> stems = listStems(Path.of(input));
+		
+		if (stems == null) {
+			return null;
+		}
+		
+		for (String stem : stems) {
+			// Get HashMap of filename and respective line numbers for a given stem
+			var fileWords = indexMap.getOrDefault(stem, null);
+			
+			if (fileWords == null) {
+				// first time this any file encounters word stem, add to indexMap
+				fileWords = new TreeMap<>();
+				indexMap.put(stem, fileWords);
+			}
+			
+			
+			var wordPositions = fileWords.getOrDefault(input, null);
+			
+			if (wordPositions == null) {
+				// first time input file has this word stem, add to fileWords
+				wordPositions = new ArrayList<>();
+				fileWords.put(input, wordPositions);
+			}
+			
+			wordPositions.add(index++);
+		}
+		return stems;
+	}
 
 	/**
 	 * Parses the line into a set of unique, sorted, cleaned, and stemmed words.
