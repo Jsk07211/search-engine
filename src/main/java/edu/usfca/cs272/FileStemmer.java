@@ -164,22 +164,22 @@ public class FileStemmer {
 	
 	/**
 	 * @param input
+	 * @param indexMap 
 	 * @return
 	 */
 	public static ArrayList<String> addIndex(String input,
-			Map<String, ? extends Map<String, ? extends List<Integer>>> indexMap) {
-		var knownIndexMap = (Map<String, Map<String, List<Integer>>>) indexMap;
+			Map<String, Map<String, List<Integer>>> indexMap) {
 		int index = 1;
 		ArrayList<String> stems = listStems(Path.of(input));
 		
 		for (String stem : stems) {
 			// Get HashMap of filename and respective line numbers for a given stem
-			var fileWords = knownIndexMap.getOrDefault(stem, null);
+			var fileWords = indexMap.getOrDefault(stem, null);
 			
 			if (fileWords == null) {
 				// first time this any file encounters word stem, add to indexMap
 				fileWords = new TreeMap<>();
-				knownIndexMap.put(stem, fileWords);
+				indexMap.put(stem, fileWords);
 			}
 			
 			
