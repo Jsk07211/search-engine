@@ -12,9 +12,6 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
@@ -144,13 +141,15 @@ public class FileStemmer {
 	 */
 	public static ArrayList<String> listStems(Path input) {		
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
-			String line;
+			String line, cleaned;
 			ArrayList<String> stems = new ArrayList<>();
 			SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 			
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
-				stems.addAll(FileStemmer.listStems(line, stemmer));
+				cleaned = line.replaceAll("(?U)[^\\p{Alpha}\\p{Space}]+", "")
+							  .replaceAll("(?U)\\p{Space}+", " ");
+				stems.addAll(FileStemmer.listStems(cleaned, stemmer));
 			}
 			
 			return stems;
@@ -159,44 +158,7 @@ public class FileStemmer {
 			return null;
 		}
 	}
-	
-	/**
-	 * Reads a file and creates a reverse index. Word stems found in file are mapped to the file,
-	 * and index of word stem occurring in file are stored as a list, mapped to the filename.
-	 * 
-	 * @param input name of file
-	 * @param indexMap map of word stem to files containing stem and all word positions of stem in file
-	 * @return a list of stems from file in parsed order, or null if IOException occurs
-	 */
-	public static ArrayList<String> addIndex(String input,
-			Map<String, Map<String, List<Integer>>> indexMap) {
-		int index = 1;
-		ArrayList<String> stems = listStems(Path.of(input));
-		
-		for (String stem : stems) {
-			// Get HashMap of filename and respective line numbers for a given stem
-			var fileWords = indexMap.getOrDefault(stem, null);
-			
-			if (fileWords == null) {
-				// first time this any file encounters word stem, add to indexMap
-				fileWords = new TreeMap<>();
-				indexMap.put(stem, fileWords);
-			}
-			
-			
-			var wordPositions = fileWords.getOrDefault(input, null);
-			
-			if (wordPositions == null) {
-				// first time input file has this word stem, add to fileWords
-				wordPositions = new ArrayList<>();
-				fileWords.put(input, wordPositions);
-			}
-			
-			wordPositions.add(index++);
-		}
-		return stems;
-	}
-	
+
 	/**
 	 * Parses the line into a set of unique, sorted, cleaned, and stemmed words.
 	 *
