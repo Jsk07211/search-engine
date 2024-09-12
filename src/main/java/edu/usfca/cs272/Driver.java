@@ -56,12 +56,17 @@ public class Driver {
 
 		// Writing count to file
 		if (countPath != null) {
-			JsonWriter.writeObject(counts, countPath);
+			if (!JsonWriter.writeObject(counts, countPath)) {
+				System.out.printf("Write to %s failed.\n", countPath.toString());
+			}
+			
 		}
 
 		// Writing reverse index to file
 		if (indexPath != null) {
-			JsonWriter.writeMapObjects(indexMap, indexPath);
+			if (!JsonWriter.writeMapObjects(indexMap, indexPath)) {
+				System.out.printf("Write to %s failed.\n", indexPath.toString());
+			}
 		}
 	}
 }

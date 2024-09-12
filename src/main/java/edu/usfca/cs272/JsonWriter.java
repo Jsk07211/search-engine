@@ -112,16 +112,20 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
+	 * @return true if write success, otherwise false
 	 * @throws IOException if an IO error occurs
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeArray(Collection, Writer, int)
 	 */
-	public static void writeArray(Collection<? extends Number> elements,
+	public static boolean writeArray(Collection<? extends Number> elements,
 			Path path) throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeArray(elements, writer, 0);
+			return true;
+		} catch (IOException e) {
+			return false;
 		}
 	}
 
@@ -161,25 +165,21 @@ public class JsonWriter {
 	 */
 	public static void writeObject(Map<String, ? extends Number> elements,
 			Writer writer, int indent) throws IOException {
-		try {
-			String postfix;
-			writer.write("{\n");
+		String postfix;
+		writer.write("{\n");
 
-			var it = elements.entrySet().iterator();
-			while (it.hasNext()) {
-				// CITE: https://stackoverflow.com/questions/1066589/iterate-through-a-hashmap
-				var pair = it.next();
-				JsonWriter.writeQuote(pair.getKey(), writer, indent + 1);
-				writer.write(": " + pair.getValue().toString());
+		var it = elements.entrySet().iterator();
+		while (it.hasNext()) {
+			// CITE: https://stackoverflow.com/questions/1066589/iterate-through-a-hashmap
+			var pair = it.next();
+			JsonWriter.writeQuote(pair.getKey(), writer, indent + 1);
+			writer.write(": " + pair.getValue().toString());
 
-				postfix = it.hasNext() ? ",\n" : "\n";
-				writer.write(postfix);
-			}
-			JsonWriter.writeIndent(writer, indent);
-			writer.write("}");
-		} catch (IOException e) {
-			throw new IOException();
+			postfix = it.hasNext() ? ",\n" : "\n";
+			writer.write(postfix);
 		}
+		JsonWriter.writeIndent(writer, indent);
+		writer.write("}");
 	}
 
 	/**
@@ -187,18 +187,19 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
+	 * @return true if write success, otherwise false
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeObject(Map, Writer, int)
 	 */
-	public static void writeObject(Map<String, ? extends Number> elements,
+	public static boolean writeObject(Map<String, ? extends Number> elements,
 			Path path) {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeObject(elements, writer, 0);
+			return true;
 		} catch (IOException e) {
-			System.out.println("An error occurred while writing to files.");
-			return;
+			return false;
 		}
 	}
 
@@ -242,25 +243,21 @@ public class JsonWriter {
 	public static void writeObjectArrays(
 			Map<String, ? extends Collection<? extends Number>> elements,
 					Writer writer, int indent) throws IOException {
-		try {
-			String postfix;
-			writer.write("{\n");
+		String postfix;
+		writer.write("{\n");
 
-			var it = elements.entrySet().iterator();
-			while (it.hasNext()) {
-				var pair = it.next();
-				JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
-				writer.write(": ");
-				JsonWriter.writeArray(pair.getValue(), writer, indent+1);
+		var it = elements.entrySet().iterator();
+		while (it.hasNext()) {
+			var pair = it.next();
+			JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
+			writer.write(": ");
+			JsonWriter.writeArray(pair.getValue(), writer, indent+1);
 
-				postfix = it.hasNext() ? ",\n" : "\n";
-				writer.write(postfix);
-			}
-			JsonWriter.writeIndent(writer, indent);
-			writer.write("}");
-		} catch (IOException e) {
-			throw new IOException();
+			postfix = it.hasNext() ? ",\n" : "\n";
+			writer.write(postfix);
 		}
+		JsonWriter.writeIndent(writer, indent);
+		writer.write("}");
 	}
 
 	/**
@@ -268,17 +265,20 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @throws IOException if an IO error occurs
+	 * @return true if write success, otherwise false
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeObjectArrays(Map, Writer, int)
 	 */
-	public static void writeObjectArrays(
+	public static boolean writeObjectArrays(
 			Map<String, ? extends Collection<? extends Number>> elements, Path path)
-					throws IOException {
+	{
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeObjectArrays(elements, writer, 0);
+			return true;
+		} catch (IOException e) {
+			return false;
 		}
 	}
 
@@ -314,7 +314,6 @@ public class JsonWriter {
 	 *   inner elements are indented by one, and the last bracket is indented at
 	 *   the initial indentation level
 	 * @throws IOException if an IO error occurs
-	 *
 	 * @see Writer#write(String)
 	 * @see #writeIndent(Writer, int)
 	 * @see #writeIndent(String, Writer, int)
@@ -323,24 +322,20 @@ public class JsonWriter {
 	public static void writeArrayObjects(
 			Collection<? extends Map<String, ? extends Number>> elements,
 					Writer writer, int indent) throws IOException {
-		try {	
-			String postfix;
-			writer.write("[\n");
+		String postfix;
+		writer.write("[\n");
 
-			var it = elements.iterator();
+		var it = elements.iterator();
 
-			while (it.hasNext()) {
-				JsonWriter.writeIndent(writer, indent + 1);
-				JsonWriter.writeObject(it.next(), writer, indent + 1);
+		while (it.hasNext()) {
+			JsonWriter.writeIndent(writer, indent + 1);
+			JsonWriter.writeObject(it.next(), writer, indent + 1);
 
-				postfix = it.hasNext() ? ",\n" : "\n";
-				writer.write(postfix);
-			}
-			JsonWriter.writeIndent(writer, indent);
-			writer.write("]");
-		} catch (IOException e) {
-			throw new IOException();
+			postfix = it.hasNext() ? ",\n" : "\n";
+			writer.write(postfix);
 		}
+		JsonWriter.writeIndent(writer, indent);
+		writer.write("]");
 	}
 
 	/**
@@ -348,17 +343,20 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @throws IOException if an IO error occurs
+	 * @return true if write success, otherwise false
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeArrayObjects(Collection)
 	 */
-	public static void writeArrayObjects(
+	public static boolean writeArrayObjects(
 			Collection<? extends Map<String, ? extends Number>> elements, Path path)
-					throws IOException {
+	{
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeArrayObjects(elements, writer, 0);
+			return true;
+		} catch (IOException e) {
+			return false;
 		}
 	}
 
@@ -398,26 +396,22 @@ public class JsonWriter {
 	public static void writeMapObjects(
 			Map<String, ? extends Map<String, ? extends List<Integer>>> elements,
 					Writer writer, int indent) throws IOException {
-		try {	
-			String postfix;
-			writer.write("{\n");
+		String postfix;
+		writer.write("{\n");
 
-			var it = elements.entrySet().iterator();
+		var it = elements.entrySet().iterator();
 
-			while (it.hasNext()) {
-				var pair = it.next();
-				JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
-				writer.write(": ");
-				JsonWriter.writeObjectArrays(pair.getValue(), writer, indent+1);
+		while (it.hasNext()) {
+			var pair = it.next();
+			JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
+			writer.write(": ");
+			JsonWriter.writeObjectArrays(pair.getValue(), writer, indent+1);
 
-				postfix = it.hasNext() ? ",\n" : "\n";
-				writer.write(postfix);
-			}
-			JsonWriter.writeIndent(writer, indent);
-			writer.write("}");
-		} catch (IOException e) {
-			throw new IOException();
+			postfix = it.hasNext() ? ",\n" : "\n";
+			writer.write(postfix);
 		}
+		JsonWriter.writeIndent(writer, indent);
+		writer.write("}");
 	}
 
 	/**
@@ -425,20 +419,20 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @return a {@link String} containing the elements in pretty JSON format, or null if IOException occurs
+	 * @return true if write success, otherwise false
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeArrayObjects(Collection)
 	 */
-	public static String writeMapObjects(
+	public static boolean writeMapObjects(
 			Map<String, ? extends Map<String, ? extends List<Integer>>> elements, Path path)
 	{
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeMapObjects(elements, writer, 0);
-			return writer.toString();
+			return true;
 		} catch (IOException e) {
-			return null;
+			return false;
 		}
 	}
 
