@@ -3,6 +3,7 @@ package edu.usfca.cs272;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
@@ -56,18 +57,11 @@ public class ArgumentParser {
 	 * @see Character#isWhitespace(int)
 	 */
 	public static boolean isFlag(String arg) {
-		boolean valid = false;
-		
-		// Null is uninitialised, empty string is initialised, must check for both!
-		if (arg != null
-			&& arg.length() > 1
-			&& arg.charAt(0) == '-' 
-			&& !Character.isDigit(arg.charAt(1))
-			&& !Character.isWhitespace(arg.charAt(1))) {
-			valid = true;
-		}
-		
-		return valid;
+		return (arg != null
+				&& arg.length() > 1
+				&& arg.codePointAt(0) == '-' 
+				&& !Character.isDigit(arg.codePointAt(1))
+				&& !Character.isWhitespace(arg.codePointAt(1)));	
 	}
 
 	/**
@@ -100,14 +94,8 @@ public class ArgumentParser {
 					// If next string not value or no values left to map, map to null
 					map.put(args[index], null);
 				} else {
-					// Next string is a value
-					if (!map.containsKey(args[index])) {
-						// Add flag/value pair to hashmap
-						map.put(args[index], args[index + 1]);
-					} else {
-						// Update hashmap
-						map.replace(args[index], args[index + 1]);
-					}
+					// Map to value
+					map.put(args[index], args[index + 1]);
 					
 					// Skip over flag/value pair
 					index++;
@@ -161,8 +149,8 @@ public class ArgumentParser {
 	 * @see Objects#requireNonNullElse(Object, Object)
 	 */
 	public String getString(String flag, String backup) {
-		String s = map.getOrDefault(flag, null);
-		return s != null ? s : backup;
+		String string = map.getOrDefault(flag, null);
+		return string != null ? string : backup;
 	}
 
 	/**
@@ -192,8 +180,14 @@ public class ArgumentParser {
 	 * @see Path#of(String, String...)
 	 */
 	public Path getPath(String flag, Path backup) {
-		String s = this.getString(flag);
-		return s != null ? Path.of(s) : backup;
+		String string = this.getString(flag);
+		
+		try {
+			Path path = Path.of(string);
+			return path;
+		} catch (NullPointerException | InvalidPathException e) {
+			return backup;
+		}
 	}
 	
 	/**
@@ -263,8 +257,8 @@ public class ArgumentParser {
 	 */
 	public int getInteger(String flag, int backup) {
 		try {
-			Integer i = Integer.valueOf(this.getString(flag));
-			return i;
+			Integer value = Integer.valueOf(this.getString(flag));
+			return value;
 		} catch (NullPointerException | NumberFormatException  e) {
 			// Catch no mapping/no value exists
 			return backup;
