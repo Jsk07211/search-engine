@@ -93,8 +93,8 @@ public class FileStemmer {
 		
 		
 		for (String word : cleaned) {
-			String s = (String)stemmer.stem(word);
-			stems.add(s);
+			String stem = stemmer.stem(word).toString();
+			stems.add(stem);
 		}
 	}
 
@@ -129,14 +129,12 @@ public class FileStemmer {
 	public static ArrayList<String> listStems(String line) {
 		return FileStemmer.listStems(line, new SnowballStemmer(ENGLISH));
 	}
-
 	/**
 	 * Reads a file line by line, parses each line into cleaned and stemmed words
 	 * using the default stemmer for English.
 	 *
 	 * @param input the input file to parse and stem
 	 * @return a list of stems from file in parsed order, or null if IOException occurs
-	 *
 	 * @see SnowballStemmer
 	 * @see ALGORITHM#ENGLISH
 	 * @see StandardCharsets#UTF_8
@@ -150,12 +148,10 @@ public class FileStemmer {
 			
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
-				stems.addAll(FileStemmer.listStems(line, stemmer));
-			}
-			
+				FileStemmer.addStems(line, stemmer, stems);
+			} 
 			return stems;
 		} catch (IOException e) {
-			System.out.println("An error occurred while opening files.");
 			return null;
 		}
 	}
@@ -214,7 +210,9 @@ public class FileStemmer {
 	 * @see #addStems(String, Stemmer, Collection)
 	 */
 	public static TreeSet<String> uniqueStems(String line, Stemmer stemmer) {
-		return new TreeSet<String>(FileStemmer.listStems(line, stemmer));
+		TreeSet<String> unique = new TreeSet<>();
+		FileStemmer.addStems(line, stemmer, unique);
+		return unique;
 	}
 
 	/**
@@ -229,7 +227,7 @@ public class FileStemmer {
 	 * @see #uniqueStems(String, Stemmer)
 	 */
 	public static TreeSet<String> uniqueStems(String line) {
-		return new TreeSet<String>(FileStemmer.listStems(line));
+		return FileStemmer.uniqueStems(line, new SnowballStemmer(ENGLISH));
 	}
 
 	/**
@@ -246,7 +244,16 @@ public class FileStemmer {
 	 * @see #uniqueStems(String, Stemmer)
 	 */
 	public static TreeSet<String> uniqueStems(Path input) throws IOException {
-		return new TreeSet<String>(FileStemmer.listStems(input));
+		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
+			String line;
+			TreeSet<String> unique = new TreeSet<>();
+			SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
+			
+			while ((line = reader.readLine()) != null) {
+				FileStemmer.addStems(line, stemmer, unique);
+			}
+			return unique;
+		} 
 	}
 
 	/**
@@ -274,9 +281,7 @@ public class FileStemmer {
 			}
 			
 			return uniqueStems;
-		} catch (IOException e) {
-			throw new IOException();
-		}		
+		} 	
 	}
 
 	/**
