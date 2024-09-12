@@ -30,35 +30,35 @@ public class Driver {
 		TreeMap<String, Integer> counts = new TreeMap<>();
 		Map<String, Map<String, List<Integer>>> indexMap = new TreeMap<>();
 		ArgumentParser cmdArgs = new ArgumentParser(args);
-		
+
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
 			ArgumentParser.getAllPaths(cmdArgs.getPath("-text"), allPaths);
 		}  
-		
+
 		// Get output file path
 		if (cmdArgs.hasFlag("-counts")) {
 			countPath = cmdArgs.getPath("-counts", Path.of("counts.json"));
 		}
-		
+
 		if (cmdArgs.hasFlag("-index")) {
 			indexPath = cmdArgs.getPath("-index", Path.of("index.json"));
 		}
-		
+
 		// Getting stem count for each file
 		for (Path path : allPaths) {
 			ArrayList<String> stems = FileStemmer.addIndex(path.toString(), indexMap);
-			
+
 			if (stems != null && stems.size() > 0) {
 				counts.put(path.toString(), stems.size());
 			}
 		}
-		
+
 		// Writing count to file
 		if (countPath != null) {
 			JsonWriter.writeObject(counts, countPath);
 		}
-		
+
 		// Writing reverse index to file
 		if (indexPath != null) {
 			JsonWriter.writeMapObjects(indexMap, indexPath);

@@ -86,7 +86,7 @@ public class ArgumentParser {
 	 */
 	public final void parse(String[] args) {		
 		int index = 0;
-		
+
 		while (index < args.length) {
 			if (isFlag(args[index])) {
 				// Check if current string is flag
@@ -96,12 +96,12 @@ public class ArgumentParser {
 				} else {
 					// Map to value
 					map.put(args[index], args[index + 1]);
-					
+
 					// Skip over flag/value pair
 					index++;
 				}
 			}
-			
+
 			// Continue to next token
 			index++;
 		}
@@ -181,7 +181,7 @@ public class ArgumentParser {
 	 */
 	public Path getPath(String flag, Path backup) {
 		String string = this.getString(flag);
-		
+
 		try {
 			Path path = Path.of(string);
 			return path;
@@ -189,29 +189,29 @@ public class ArgumentParser {
 			return backup;
 		}
 	}
-	
+
 	/**
 	 * @param dir directory of paths to add to list
 	 * @param allPaths list of paths to add to
 	 */
 	public static void traverseDirectory(Path dir, List<Path> allPaths) {		
 		try (DirectoryStream<Path> listing = Files.newDirectoryStream(dir)) {
-            for (Path path : listing) { 
-                if (Files.isDirectory(path)) { 
-                    ArgumentParser.traverseDirectory(path, allPaths); 
-                } else if (path != null) { 
-                	String pathName = path.toString().toLowerCase();
-                	if (pathName.endsWith(".txt") || pathName.endsWith(".text")) {
-                		allPaths.add(path); 
-                	}
-                } 
-            } 			
+			for (Path path : listing) { 
+				if (Files.isDirectory(path)) { 
+					ArgumentParser.traverseDirectory(path, allPaths); 
+				} else if (path != null) { 
+					String pathName = path.toString().toLowerCase();
+					if (pathName.endsWith(".txt") || pathName.endsWith(".text")) {
+						allPaths.add(path); 
+					}
+				} 
+			} 			
 		} catch (IOException e) {
 			System.out.println("An error occurred while adding files.");
 			return;
 		}
 	}
-	
+
 	/**
 	 * @param start starting path that we are adding to list
 	 * @param allPaths list of paths to add to

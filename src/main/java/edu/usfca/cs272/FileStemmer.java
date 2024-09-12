@@ -90,8 +90,8 @@ public class FileStemmer {
 	 */
 	public static void addStems(String line, Stemmer stemmer, Collection<String> stems) {
 		String[] cleaned = parse(line);
-		
-		
+
+
 		for (String word : cleaned) {
 			String stem = stemmer.stem(word).toString();
 			stems.add(stem);
@@ -145,7 +145,7 @@ public class FileStemmer {
 			String line;
 			ArrayList<String> stems = new ArrayList<>();
 			SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
-			
+
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
 				FileStemmer.addStems(line, stemmer, stems);
@@ -155,7 +155,7 @@ public class FileStemmer {
 			return null;
 		}
 	}
-	
+
 	/**
 	 * Reads a file and creates a reverse index. Word stems found in file are mapped to the file,
 	 * and index of word stem occurring in file are stored as a list, mapped to the filename.
@@ -168,36 +168,36 @@ public class FileStemmer {
 			Map<String, Map<String, List<Integer>>> indexMap) {
 		int index = 1;
 		ArrayList<String> stems = listStems(Path.of(input));
-		
+
 		if (stems == null) {
 			// Early return due to IOException
 			return null;
 		}
-		
+
 		for (String stem : stems) {
 			// Get HashMap of filename and respective line numbers for a given stem
 			var fileWords = indexMap.getOrDefault(stem, null);
-			
+
 			if (fileWords == null) {
 				// first time this any file encounters word stem, add to indexMap
 				fileWords = new TreeMap<>();
 				indexMap.put(stem, fileWords);
 			}
-			
-			
+
+
 			var wordPositions = fileWords.getOrDefault(input, null);
-			
+
 			if (wordPositions == null) {
 				// first time input file has this word stem, add to fileWords
 				wordPositions = new ArrayList<>();
 				fileWords.put(input, wordPositions);
 			}
-			
+
 			wordPositions.add(index++);
 		}
 		return stems;
 	}
-	
+
 	/**
 	 * Parses the line into a set of unique, sorted, cleaned, and stemmed words.
 	 *
@@ -248,7 +248,7 @@ public class FileStemmer {
 			String line;
 			TreeSet<String> unique = new TreeSet<>();
 			SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
-			
+
 			while ((line = reader.readLine()) != null) {
 				FileStemmer.addStems(line, stemmer, unique);
 			}
@@ -275,11 +275,11 @@ public class FileStemmer {
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
 			String line;
 			ArrayList<TreeSet<String>> uniqueStems = new ArrayList<>();
-			
+
 			while ((line = reader.readLine()) != null) {
 				uniqueStems.add(FileStemmer.uniqueStems(line));
 			}
-			
+
 			return uniqueStems;
 		} 	
 	}

@@ -28,7 +28,7 @@ import java.util.Set;
 public class JsonWriter {
 	/** Prevents instatiating this class of static methods **/
 	private JsonWriter() {}
-	
+
 	/**
 	 * Indents the writer by the specified number of times. Does nothing if the
 	 * indentation level is 0 or less.
@@ -90,13 +90,13 @@ public class JsonWriter {
 			Writer writer, int indent) throws IOException {
 		try {
 			String postfix;
-			
+
 			writer.write("[\n");
-			
+
 			var it = elements.iterator();
 			while (it.hasNext()) {
 				JsonWriter.writeIndent(it.next().toString(), writer, indent+1);
-				
+
 				postfix = it.hasNext() ? ",\n" : "\n";
 				writer.write(postfix);
 			}
@@ -164,14 +164,14 @@ public class JsonWriter {
 		try {
 			String postfix;
 			writer.write("{\n");
-			
+
 			var it = elements.entrySet().iterator();
 			while (it.hasNext()) {
 				// CITE: https://stackoverflow.com/questions/1066589/iterate-through-a-hashmap
 				var pair = it.next();
 				JsonWriter.writeQuote(pair.getKey(), writer, indent + 1);
 				writer.write(": " + pair.getValue().toString());
-				
+
 				postfix = it.hasNext() ? ",\n" : "\n";
 				writer.write(postfix);
 			}
@@ -241,18 +241,18 @@ public class JsonWriter {
 	 */
 	public static void writeObjectArrays(
 			Map<String, ? extends Collection<? extends Number>> elements,
-			Writer writer, int indent) throws IOException {
+					Writer writer, int indent) throws IOException {
 		try {
 			String postfix;
 			writer.write("{\n");
-			
+
 			var it = elements.entrySet().iterator();
 			while (it.hasNext()) {
 				var pair = it.next();
 				JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
 				writer.write(": ");
 				JsonWriter.writeArray(pair.getValue(), writer, indent+1);
-				
+
 				postfix = it.hasNext() ? ",\n" : "\n";
 				writer.write(postfix);
 			}
@@ -276,7 +276,7 @@ public class JsonWriter {
 	 */
 	public static void writeObjectArrays(
 			Map<String, ? extends Collection<? extends Number>> elements, Path path)
-			throws IOException {
+					throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeObjectArrays(elements, writer, 0);
 		}
@@ -322,17 +322,17 @@ public class JsonWriter {
 	 */
 	public static void writeArrayObjects(
 			Collection<? extends Map<String, ? extends Number>> elements,
-			Writer writer, int indent) throws IOException {
+					Writer writer, int indent) throws IOException {
 		try {	
 			String postfix;
 			writer.write("[\n");
-			
+
 			var it = elements.iterator();
-			
+
 			while (it.hasNext()) {
 				JsonWriter.writeIndent(writer, indent + 1);
 				JsonWriter.writeObject(it.next(), writer, indent + 1);
-				
+
 				postfix = it.hasNext() ? ",\n" : "\n";
 				writer.write(postfix);
 			}
@@ -356,7 +356,7 @@ public class JsonWriter {
 	 */
 	public static void writeArrayObjects(
 			Collection<? extends Map<String, ? extends Number>> elements, Path path)
-			throws IOException {
+					throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeArrayObjects(elements, writer, 0);
 		}
@@ -382,7 +382,7 @@ public class JsonWriter {
 			return null;
 		}
 	}
-	
+
 	/**
 	 * Writes the elements as a pretty JSON array with nested objects. The generic
 	 * notation used allows this method to be used for any type of map with
@@ -397,11 +397,11 @@ public class JsonWriter {
 	 */
 	public static void writeMapObjects(
 			Map<String, ? extends Map<String, ? extends List<Integer>>> elements,
-			Writer writer, int indent) throws IOException {
+					Writer writer, int indent) throws IOException {
 		try {	
 			String postfix;
 			writer.write("{\n");
-			
+
 			var it = elements.entrySet().iterator();
 
 			while (it.hasNext()) {
@@ -409,7 +409,7 @@ public class JsonWriter {
 				JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
 				writer.write(": ");
 				JsonWriter.writeObjectArrays(pair.getValue(), writer, indent+1);
-				
+
 				postfix = it.hasNext() ? ",\n" : "\n";
 				writer.write(postfix);
 			}
@@ -419,7 +419,7 @@ public class JsonWriter {
 			throw new IOException();
 		}
 	}
-	
+
 	/**
 	 * Writes the elements as a pretty JSON array with nested objects to file.
 	 *
@@ -433,7 +433,7 @@ public class JsonWriter {
 	 */
 	public static String writeMapObjects(
 			Map<String, ? extends Map<String, ? extends List<Integer>>> elements, Path path)
-			{
+	{
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeMapObjects(elements, writer, 0);
 			return writer.toString();
