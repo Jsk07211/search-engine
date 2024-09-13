@@ -183,8 +183,6 @@ public class FileStemmer {
 				fileWords = new TreeMap<>();
 				indexMap.put(stem, fileWords);
 			}
-
-
 			var wordPositions = fileWords.getOrDefault(input, null);
 
 			if (wordPositions == null) {

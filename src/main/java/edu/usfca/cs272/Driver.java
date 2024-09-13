@@ -59,7 +59,6 @@ public class Driver {
 			if (!JsonWriter.writeObject(counts, countPath)) {
 				System.out.printf("Write to %s failed.\n", countPath.toString());
 			}
-			
 		}
 
 		// Writing reverse index to file

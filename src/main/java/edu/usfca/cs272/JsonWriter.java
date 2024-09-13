@@ -88,23 +88,19 @@ public class JsonWriter {
 	 */
 	public static void writeArray(Collection<? extends Number> elements,
 			Writer writer, int indent) throws IOException {
-		try {
-			String postfix;
+		String postfix;
 
-			writer.write("[\n");
+		writer.write("[\n");
 
-			var it = elements.iterator();
-			while (it.hasNext()) {
-				JsonWriter.writeIndent(it.next().toString(), writer, indent+1);
+		var it = elements.iterator();
+		while (it.hasNext()) {
+			JsonWriter.writeIndent(it.next().toString(), writer, indent+1);
 
-				postfix = it.hasNext() ? ",\n" : "\n";
-				writer.write(postfix);
-			}
-			JsonWriter.writeIndent(writer, indent);
-			writer.write("]");
-		} catch (IOException e) {
-			throw new IOException();
+			postfix = it.hasNext() ? ",\n" : "\n";
+			writer.write(postfix);
 		}
+		JsonWriter.writeIndent(writer, indent);
+		writer.write("]"); 
 	}
 
 	/**
