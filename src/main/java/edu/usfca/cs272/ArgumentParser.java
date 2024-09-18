@@ -190,6 +190,7 @@ public class ArgumentParser {
 		}
 	}
 
+	// TODO Move into a DirectoryTraverser
 	/**
 	 * @param dir directory of paths to add to list
 	 * @param allPaths list of paths to add to
@@ -212,6 +213,7 @@ public class ArgumentParser {
 		}
 	}
 
+	// TODO Move into a DirectoryTraverser
 	/**
 	 * @param start starting path that we are adding to list
 	 * @param allPaths list of paths to add to
