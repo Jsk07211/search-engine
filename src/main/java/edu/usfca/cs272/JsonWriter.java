@@ -194,7 +194,7 @@ public class JsonWriter {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeObject(elements, writer, 0);
 			return true;
-		} catch (IOException e) {
+		} catch (IOException e) { // TODO Still throw this
 			return false;
 		}
 	}

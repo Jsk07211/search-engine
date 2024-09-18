@@ -156,6 +156,7 @@ public class FileStemmer {
 		}
 	}
 
+	// TODO Move FileIndexer class
 	/**
 	 * Reads a file and creates a reverse index. Word stems found in file are mapped to the file,
 	 * and index of word stem occurring in file are stored as a list, mapped to the filename.
@@ -175,6 +176,7 @@ public class FileStemmer {
 		}
 
 		for (String stem : stems) {
+			// TODO Move the logic below into an InvertedIndex.addWord method
 			// Get HashMap of filename and respective line numbers for a given stem
 			var fileWords = indexMap.getOrDefault(stem, null);
 
