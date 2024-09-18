@@ -115,13 +115,10 @@ public class JsonWriter {
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeArray(Collection, Writer, int)
 	 */
-	public static boolean writeArray(Collection<? extends Number> elements,
+	public static void writeArray(Collection<? extends Number> elements,
 			Path path) throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeArray(elements, writer, 0);
-			return true;
-		} catch (IOException e) {
-			return false;
 		}
 	}
 
@@ -183,19 +180,16 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @return true if write success, otherwise false
+	 * @throws IOException 
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeObject(Map, Writer, int)
 	 */
-	public static boolean writeObject(Map<String, ? extends Number> elements,
-			Path path) {
+	public static void writeObject(Map<String, ? extends Number> elements,
+			Path path) throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeObject(elements, writer, 0);
-			return true;
-		} catch (IOException e) { // TODO Still throw this
-			return false;
 		}
 	}
 
@@ -261,20 +255,17 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @return true if write success, otherwise false
+	 * @throws IOException 
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeObjectArrays(Map, Writer, int)
 	 */
-	public static boolean writeObjectArrays(
-			Map<String, ? extends Collection<? extends Number>> elements, Path path)
-	{
+	public static void writeObjectArrays(
+			Map<String, ? extends Collection<? extends Number>> elements, Path path) 
+					throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeObjectArrays(elements, writer, 0);
-			return true;
-		} catch (IOException e) {
-			return false;
 		}
 	}
 
@@ -339,20 +330,17 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @return true if write success, otherwise false
+	 * @throws IOException 
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeArrayObjects(Collection)
 	 */
-	public static boolean writeArrayObjects(
-			Collection<? extends Map<String, ? extends Number>> elements, Path path)
-	{
+	public static void writeArrayObjects(
+			Collection<? extends Map<String, ? extends Number>> elements, Path path) 
+					throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeArrayObjects(elements, writer, 0);
-			return true;
-		} catch (IOException e) {
-			return false;
 		}
 	}
 
@@ -416,19 +404,17 @@ public class JsonWriter {
 	 * @param elements the elements to write
 	 * @param path the file path to use
 	 * @return true if write success, otherwise false
+	 * @throws IOException 
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeArrayObjects(Collection)
 	 */
-	public static boolean writeMapObjects(
-			Map<String, ? extends Map<String, ? extends List<Integer>>> elements, Path path)
-	{
+	public static void writeMapObjects(
+			Map<String, ? extends Map<String, ? extends List<Integer>>> elements, Path path) 
+					throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeMapObjects(elements, writer, 0);
-			return true;
-		} catch (IOException e) {
-			return false;
 		}
 	}
 

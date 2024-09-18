@@ -1,5 +1,6 @@
 package edu.usfca.cs272;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,28 +73,25 @@ public class Driver {
 		}
 
 		// Write count to file
-		if (cmdArgs.hasFlag("-counts")) { // TODO Combine with if statements below
+		if (cmdArgs.hasFlag("-counts")) { 
 			Path countFile = cmdArgs.getPath("-counts", Path.of("counts.json"));
-			if (!JsonWriter.writeObject(counts, countFile)) {
+			try {
+				JsonWriter.writeObject(counts, countFile);
+			}
+			catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", countFile.toString());
 			}
 		}
 
 		// Writing reverse index to file
-		if (cmdArgs.hasFlag("-index")) { // TODO Combine with if statements below
+		if (cmdArgs.hasFlag("-index")) { 
 			Path indexFile = cmdArgs.getPath("-index", Path.of("index.json"));
-			if (!JsonWriter.writeMapObjects(indexMap, indexFile)) {
+			try {
+				JsonWriter.writeMapObjects(indexMap, indexFile);
+			} catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", indexFile.toString());
 			}			
 		}
-		/* TODO 
-			try {
-				JsonWriter.writeObject(counts, countPath)
-			}
-			catch (IOException e) {
-				System.out.printf("Write to %s failed.\n", countPath.toString());
-			}
-		 */
 
 	}
 }
