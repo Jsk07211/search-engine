@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -166,7 +167,7 @@ public class FileStemmer {
 	 * @return a list of stems from file in parsed order, or null if IOException occurs
 	 */
 	public static ArrayList<String> addIndex(String input,
-			Map<String, Map<String, List<Integer>>> indexMap) {
+			Map<String, Map<String, Set<Integer>>> indexMap) {
 		int index = 1;
 		ArrayList<String> stems = listStems(Path.of(input));
 
@@ -189,7 +190,7 @@ public class FileStemmer {
 
 			if (wordPositions == null) {
 				// first time input file has this word stem, add to fileWords
-				wordPositions = new ArrayList<>();
+				wordPositions = new TreeSet<Integer>();
 				fileWords.put(input, wordPositions);
 			}
 

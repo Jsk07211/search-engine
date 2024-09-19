@@ -3,8 +3,10 @@ package edu.usfca.cs272;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -24,9 +26,6 @@ public class Driver {
 	 * @param args flag/value pairs used to start this program
 	 */
 	public static void main(String[] args) {
-		ArrayList<Path> allPaths = new ArrayList<>();
-		// CITE: https://www.baeldung.com/java-treemap-vs-hashmap
-
 		/*
 		 * TODO Create an InvertedIndex class
 		 * 
@@ -40,54 +39,41 @@ public class Driver {
 		 * addWord(String word, String location, int position)
 		 */
 
-		TreeMap<String, Integer> counts = new TreeMap<>();
-		Map<String, Map<String, List<Integer>>> indexMap = new TreeMap<>();
-
-		// TODO InvertedIndex index = new InvertedIndex();
-
+		InvertedIndex tracker = new InvertedIndex();
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
-			// TODO ArrayList<Path> allPaths = new ArrayList<>();
+			ArrayList<Path> allPaths = new ArrayList<>();
 			ArgumentParser.getAllPaths(cmdArgs.getPath("-text"), allPaths);
 
-			/* TODO 
+			// Getting stem count for each file
 			for (Path path : allPaths) {
-				ArrayList<String> stems = FileStemmer.addIndex(path.toString(), indexMap);
+				var map = (Map<String, Map<String, Set<Integer>>>)tracker.indexMap;
+				ArrayList<String> stems = FileStemmer.addIndex(path.toString(), tracker.indexMap);
 
 				if (stems != null && stems.size() > 0) {
-					counts.put(path.toString(), stems.size());
+					tracker.counts.put(path.toString(), stems.size());
 				}
 			}
-			 */
 		}  
-
-		// Getting stem count for each file
-		for (Path path : allPaths) {
-			ArrayList<String> stems = FileStemmer.addIndex(path.toString(), indexMap);
-
-			if (stems != null && stems.size() > 0) { // TODO Move this logic into the addIndex method
-				counts.put(path.toString(), stems.size());
-			}
-		}
 
 		// Write count to file
 		if (cmdArgs.hasFlag("-counts")) { 
 			Path countFile = cmdArgs.getPath("-counts", Path.of("counts.json"));
 			try {
-				JsonWriter.writeObject(counts, countFile);
+				JsonWriter.writeObject(tracker.counts, countFile);
 			}
 			catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", countFile.toString());
 			}
 		}
 
-		// Writing reverse index to file
+		// Writing inverted index to file
 		if (cmdArgs.hasFlag("-index")) { 
 			Path indexFile = cmdArgs.getPath("-index", Path.of("index.json"));
 			try {
-				JsonWriter.writeMapObjects(indexMap, indexFile);
+				JsonWriter.writeMapObjects(tracker.indexMap, indexFile);
 			} catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", indexFile.toString());
 			}			

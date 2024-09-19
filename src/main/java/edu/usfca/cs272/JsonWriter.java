@@ -188,7 +188,7 @@ public class JsonWriter {
 	 */
 	public static void writeObject(Map<String, ? extends Number> elements,
 			Path path) throws IOException {
-		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
+		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)){
 			writeObject(elements, writer, 0);
 		}
 	}
@@ -378,7 +378,7 @@ public class JsonWriter {
 	 * @throws IOException if an IO error occurs
 	 */
 	public static void writeMapObjects(
-			Map<String, ? extends Map<String, ? extends List<Integer>>> elements,
+			Map<String, ? extends Map<String, ? extends Set<Integer>>> elements,
 					Writer writer, int indent) throws IOException {
 		String postfix;
 		writer.write("{\n");
@@ -411,7 +411,7 @@ public class JsonWriter {
 	 * @see #writeArrayObjects(Collection)
 	 */
 	public static void writeMapObjects(
-			Map<String, ? extends Map<String, ? extends List<Integer>>> elements, Path path) 
+			Map<String, ? extends Map<String, ? extends Set<Integer>>> elements, Path path) 
 					throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeMapObjects(elements, writer, 0);
