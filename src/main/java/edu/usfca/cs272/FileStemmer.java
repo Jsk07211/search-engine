@@ -167,7 +167,8 @@ public class FileStemmer {
 	 * @return a list of stems from file in parsed order, or null if IOException occurs
 	 */
 	public static ArrayList<String> addIndex(String input,
-			Map<String, Map<String, Set<Integer>>> indexMap) {
+			Map<String, ? extends Map<String, ? extends Set<Integer>>> map) {
+		var indexMap = (Map<String, Map<String, Set<Integer>>>)map;
 		int index = 1;
 		ArrayList<String> stems = listStems(Path.of(input));
 
