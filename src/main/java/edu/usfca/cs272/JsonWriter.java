@@ -85,19 +85,23 @@ public class JsonWriter {
 	 */
 	public static void writeArray(Collection<? extends Number> elements,
 			Writer writer, int indent) throws IOException {
-		String postfix;
-
 		writer.write("[\n");
-
 		var it = elements.iterator();
-		while (it.hasNext()) {
-			JsonWriter.writeIndent(it.next().toString(), writer, indent+1);
 
-			postfix = it.hasNext() ? ",\n" : "\n";
-			writer.write(postfix);
+		if (!it.hasNext()) {
+			writer.write("]");
+			return;
 		}
-		JsonWriter.writeIndent(writer, indent);
-		writer.write("]"); 
+
+		// Special case
+		JsonWriter.writeIndent(it.next().toString(), writer, indent+1);
+
+		while (it.hasNext()) {
+			writer.write(",\n");
+			JsonWriter.writeIndent(it.next().toString(), writer, indent+1);
+		}
+		writer.write("\n");
+		JsonWriter.writeIndent("]", writer, indent);
 	}
 
 	/**
@@ -154,21 +158,29 @@ public class JsonWriter {
 	 */
 	public static void writeObject(Map<String, ? extends Number> elements,
 			Writer writer, int indent) throws IOException {
-		String postfix;
 		writer.write("{\n");
-
 		var it = elements.entrySet().iterator();
+
+		if (!it.hasNext()) {
+			writer.write("}");
+			return;
+		}
+
+		// Special case
+		var pair = it.next();
+		JsonWriter.writeQuote(pair.getKey(), writer, indent + 1);
+		writer.write(": " + pair.getValue().toString());	
+
+
 		while (it.hasNext()) {
 			// CITE: https://stackoverflow.com/questions/1066589/iterate-through-a-hashmap
-			var pair = it.next();
+			pair = it.next();
+			writer.write(",\n");
 			JsonWriter.writeQuote(pair.getKey(), writer, indent + 1);
 			writer.write(": " + pair.getValue().toString());
-
-			postfix = it.hasNext() ? ",\n" : "\n";
-			writer.write(postfix);
 		}
-		JsonWriter.writeIndent(writer, indent);
-		writer.write("}");
+		writer.write("\n");
+		JsonWriter.writeIndent("}", writer, indent);
 	}
 
 	/**
@@ -229,21 +241,30 @@ public class JsonWriter {
 	public static void writeObjectArrays(
 			Map<String, ? extends Collection<? extends Number>> elements,
 					Writer writer, int indent) throws IOException {
-		String postfix;
 		writer.write("{\n");
-
 		var it = elements.entrySet().iterator();
+
+		if (!it.hasNext()) {
+			// Empty collection
+			writer.write("}");
+			return;
+		}
+
+		// Special case
+		var pair = it.next();
+		JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
+		writer.write(": ");
+		JsonWriter.writeArray(pair.getValue(), writer, indent+1);
+
 		while (it.hasNext()) {
-			var pair = it.next();
+			pair = it.next();
+			writer.write(",\n");
 			JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
 			writer.write(": ");
 			JsonWriter.writeArray(pair.getValue(), writer, indent+1);
-
-			postfix = it.hasNext() ? ",\n" : "\n";
-			writer.write(postfix);
 		}
-		JsonWriter.writeIndent(writer, indent);
-		writer.write("}");
+		writer.write("\n");
+		JsonWriter.writeIndent("}", writer, indent);
 	}
 
 	/**
@@ -305,20 +326,26 @@ public class JsonWriter {
 	public static void writeArrayObjects(
 			Collection<? extends Map<String, ? extends Number>> elements,
 					Writer writer, int indent) throws IOException {
-		String postfix;
 		writer.write("[\n");
 
 		var it = elements.iterator();
 
+		if (!it.hasNext()) {
+			writer.write("]");
+			return;
+		}
+
+		// Special case
+		JsonWriter.writeIndent(writer, indent + 1);
+		JsonWriter.writeObject(it.next(), writer, indent + 1);
+
 		while (it.hasNext()) {
+			writer.write(",\n");
 			JsonWriter.writeIndent(writer, indent + 1);
 			JsonWriter.writeObject(it.next(), writer, indent + 1);
-
-			postfix = it.hasNext() ? ",\n" : "\n";
-			writer.write(postfix);
 		}
-		JsonWriter.writeIndent(writer, indent);
-		writer.write("]");
+		writer.write("\n");
+		JsonWriter.writeIndent("]", writer, indent);
 	}
 
 	/**
@@ -376,22 +403,29 @@ public class JsonWriter {
 	public static void writeMapObjects(
 			Map<String, ? extends Map<String, ? extends Set<Integer>>> elements,
 					Writer writer, int indent) throws IOException {
-		String postfix;
 		writer.write("{\n");
-
 		var it = elements.entrySet().iterator();
 
+		if (!it.hasNext()) {
+			writer.write("}");
+			return;
+		}
+
+		// Special case
+		var pair = it.next();
+		JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
+		writer.write(": ");
+		JsonWriter.writeObjectArrays(pair.getValue(), writer, indent+1);
+
 		while (it.hasNext()) {
-			var pair = it.next();
+			pair = it.next();
+			writer.write(",\n");
 			JsonWriter.writeQuote(pair.getKey(), writer, indent+1);
 			writer.write(": ");
 			JsonWriter.writeObjectArrays(pair.getValue(), writer, indent+1);
-
-			postfix = it.hasNext() ? ",\n" : "\n";
-			writer.write(postfix);
 		}
-		JsonWriter.writeIndent(writer, indent);
-		writer.write("}");
+		writer.write("\n");
+		JsonWriter.writeIndent("}", writer, indent);
 	}
 
 	/**
