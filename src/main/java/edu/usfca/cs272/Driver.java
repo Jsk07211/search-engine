@@ -3,11 +3,6 @@ package edu.usfca.cs272;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
 
 /**
  * Class responsible for running this project based on the provided command-line
@@ -26,26 +21,13 @@ public class Driver {
 	 * @param args flag/value pairs used to start this program
 	 */
 	public static void main(String[] args) {
-		/*
-		 * TODO Create an InvertedIndex class
-		 * 
-		 * TreeMap<String, Integer> counts;
-		 * TreeMap<String, TreeMap<String, TreeSet<Integer>>> index;
-		 * 
-		 * Start with the variables being public and no methods... but then...
-		 * 
-		 * Try to create add methods
-		 * addCount
-		 * addWord(String word, String location, int position)
-		 */
-
 		InvertedIndex tracker = new InvertedIndex();
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
 			ArrayList<Path> allPaths = new ArrayList<>();
-			ArgumentParser.getAllPaths(cmdArgs.getPath("-text"), allPaths);
+			DirectoryTraverser.getAllPaths(cmdArgs.getPath("-text"), allPaths);
 
 			// Getting stem count for each file
 			for (Path path : allPaths) {
@@ -77,6 +59,5 @@ public class Driver {
 				System.out.printf("Write to %s failed.\n", indexFile.toString());
 			}			
 		}
-
 	}
 }
