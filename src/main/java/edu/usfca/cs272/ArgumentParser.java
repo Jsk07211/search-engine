@@ -1,12 +1,8 @@
 package edu.usfca.cs272;
 
-import java.io.IOException;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -187,44 +183,6 @@ public class ArgumentParser {
 			return path;
 		} catch (NullPointerException | InvalidPathException e) {
 			return backup;
-		}
-	}
-
-	// TODO Move into a DirectoryTraverser
-	/**
-	 * @param dir directory of paths to add to list
-	 * @param allPaths list of paths to add to
-	 */
-	public static void traverseDirectory(Path dir, List<Path> allPaths) {		
-		try (DirectoryStream<Path> listing = Files.newDirectoryStream(dir)) {
-			for (Path path : listing) { 
-				if (Files.isDirectory(path)) { 
-					ArgumentParser.traverseDirectory(path, allPaths); 
-				} else if (path != null) { 
-					String pathName = path.toString().toLowerCase();
-					if (pathName.endsWith(".txt") || pathName.endsWith(".text")) {
-						allPaths.add(path); 
-					}
-				} 
-			} 			
-		} catch (IOException e) {
-			System.out.println("An error occurred while adding files.");
-			return;
-		}
-	}
-
-	// TODO Move into a DirectoryTraverser
-	/**
-	 * @param start starting path that we are adding to list
-	 * @param allPaths list of paths to add to
-	 */
-	public static void getAllPaths(Path start, List<Path> allPaths) {		
-		if (start != null) { 
-			if (Files.isDirectory(start)) {
-				ArgumentParser.traverseDirectory(start, allPaths); 
-			} else if (start != null) { 
-				allPaths.add(start); 
-			} 	
 		}
 	}
 
