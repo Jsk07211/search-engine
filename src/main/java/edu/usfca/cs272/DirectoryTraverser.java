@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * 
+ * Traverses through directories and files, creating a list of text files
  */
 public class DirectoryTraverser {
 	/**
