@@ -26,9 +26,6 @@ import java.util.Set;
  * @version Fall 2024
  */
 public class JsonWriter {
-	/** Prevents instatiating this class of static methods **/
-	private JsonWriter() {}
-
 	/**
 	 * Indents the writer by the specified number of times. Does nothing if the
 	 * indentation level is 0 or less.
@@ -108,7 +105,6 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @return true if write success, otherwise false
 	 * @throws IOException if an IO error occurs
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
@@ -180,7 +176,7 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @throws IOException 
+	 * @throws IOException IOException if an IO error occurs
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
@@ -255,7 +251,7 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @throws IOException 
+	 * @throws IOException if an IO error occurs
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
@@ -330,7 +326,7 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @throws IOException 
+	 * @throws IOException if an IO error occurs 
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
@@ -403,8 +399,7 @@ public class JsonWriter {
 	 *
 	 * @param elements the elements to write
 	 * @param path the file path to use
-	 * @return true if write success, otherwise false
-	 * @throws IOException 
+	 * @throws IOException if an IO error occurs 
 	 *
 	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
 	 * @see StandardCharsets#UTF_8
@@ -448,4 +443,6 @@ public class JsonWriter {
 		System.out.println(writeArrayObjects(Set.of(Map.of("hello", 3.12))));
 		System.out.println(writeArrayObjects(Set.of(Map.of("hello", 3.12, "world", 2.04), Map.of("apple", 0.04))));
 	}
+	/** Prevents instatiating this class of static methods **/
+	private JsonWriter() {}
 }
