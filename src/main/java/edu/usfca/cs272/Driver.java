@@ -49,8 +49,7 @@ public class Driver {
 
 			// Getting stem count for each file
 			for (Path path : allPaths) {
-				var map = (Map<String, Map<String, Set<Integer>>>)tracker.indexMap;
-				ArrayList<String> stems = FileStemmer.addIndex(path.toString(), tracker.indexMap);
+				ArrayList<String> stems = FileIndexer.addIndex(path.toString(), tracker);
 
 				if (stems != null && stems.size() > 0) {
 					tracker.counts.put(path.toString(), stems.size());
