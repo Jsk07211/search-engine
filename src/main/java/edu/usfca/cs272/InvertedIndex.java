@@ -23,6 +23,8 @@ public class InvertedIndex {
 	}
 	
 	/**
+	 * Maps a given file to its total word count
+	 * 
 	 * @param input name of file
 	 * @param count total number of words in a given file
 	 */
@@ -33,13 +35,16 @@ public class InvertedIndex {
 	}
 	
 	/**
-	 * @param stems
-	 * @param location
+	 * The list of stems are all the word stems found in the given file.
+	 * For each stem, update the relevant entry in maps.
+	 * 
+	 * @param input name of file
+	 * @param stems list of word stems for a given file
 	 */
-	public void addWords(List<String> stems, String location) {
+	public void addWords(String input, List<String> stems) {
 		for (int i = 0; i < stems.size(); i++) {
 			String stem = stems.get(i);
-			addWord(location, stem, i+1);
+			addWord(input, stem, i+1);
 		}
 	}
 	
