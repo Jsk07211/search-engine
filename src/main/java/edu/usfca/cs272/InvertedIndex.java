@@ -1,5 +1,6 @@
 package edu.usfca.cs272;
 
+import java.util.List;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -9,11 +10,17 @@ import java.util.TreeSet;
 public class InvertedIndex {
 	// CITE: https://www.baeldung.com/java-treemap-vs-hashmap
 	/** Map of file to their total word count **/
-	public final TreeMap<String, Integer> counts = new TreeMap<>();
+	public final TreeMap<String, Integer> counts;
 	/** Map of word stems to their files and a list of word positions for mapped file **/
-	public final TreeMap<String, TreeMap<String, TreeSet<Integer>>> indexMap = new TreeMap<>(); // TODO index or inverted or data or words
+	public final TreeMap<String, TreeMap<String, TreeSet<Integer>>> invertedIndex; 
 	
-	// TODO Create a constructor to init counts and index
+	/** 
+	 *  Initializes the counts and tracker maps
+	 */
+	public InvertedIndex() {
+		this.counts = new TreeMap<>();
+		this.invertedIndex = new TreeMap<>();
+	}
 	
 	/**
 	 * @param input name of file
@@ -25,30 +32,35 @@ public class InvertedIndex {
 		}
 	}
 	
-	/* TODO 
+	/**
+	 * @param stems
+	 * @param location
+	 */
 	public void addWords(List<String> stems, String location) {
 		for (int i = 0; i < stems.size(); i++) {
 			String stem = stems.get(i);
-			addWord(input, stem, i+1);
+			addWord(location, stem, i+1);
 		}
 	}
-	*/
 	
 	/**
+	 * For a given stem, adds to the list of files containing word stem and
+	 * for the given file, the word position of the stem in the file text
+	 * 
 	 * @param input name of file
 	 * @param stem word stem 
 	 * @param position word position of given word stem
 	 */
 	public void addWord(String input, String stem, Integer position) {
 		// Get HashMap of filename and respective line numbers for a given stem
-		var fileWords = indexMap.getOrDefault(stem, null); // TODO get(...)
+		var fileWords = invertedIndex.get(stem); 
 
 		if (fileWords == null) {
 			// first time this any file encounters word stem, add to indexMap
 			fileWords = new TreeMap<>();
-			indexMap.put(stem, fileWords);
+			invertedIndex.put(stem, fileWords);
 		}
-		var wordPositions = fileWords.getOrDefault(input, null); // TODO get(...)
+		var wordPositions = fileWords.get(input);
 
 		if (wordPositions == null) {
 			// first time input file has this word stem, add to fileWords
