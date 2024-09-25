@@ -47,7 +47,7 @@ public class DirectoryTraverser {
 	 * 
 	 * @param start starting path that we are adding to list
 	 * @return list of paths to visit
-	 * @throws IOException IOException if an IO error occurs
+	 * @throws IOException if an IO error occurs
 	 */
 	public static ArrayList<Path> listPaths(Path start) throws IOException {	
 		ArrayList<Path> paths = new ArrayList<>();
