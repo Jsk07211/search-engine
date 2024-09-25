@@ -2,7 +2,6 @@ package edu.usfca.cs272;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 
 /**
  * Class responsible for running this project based on the provided command-line
@@ -27,12 +26,7 @@ public class Driver {
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
 			try {
-				ArrayList<Path> paths = DirectoryTraverser.listPaths(cmdArgs.getPath("-text"));
-
-				// Getting stem count for each file
-				for (Path path : paths) {
-					FileIndexer.addIndex(path.toString(), tracker);
-				}
+				FileIndexer.indexPaths(cmdArgs.getPath("-text"), tracker);
 			} catch (IOException | NullPointerException e) {
 				System.out.println("Failed to read files.\n");
 			}
@@ -53,7 +47,7 @@ public class Driver {
 		if (cmdArgs.hasFlag("-index")) { 
 			Path indexFile = cmdArgs.getPath("-index", Path.of("index.json"));
 			try {
-				JsonWriter.writeMapObjects(tracker.indexMap, indexFile);
+				JsonWriter.writeMapObjects(tracker.invertedIndex, indexFile);
 			} catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", indexFile.toString());
 			}			
