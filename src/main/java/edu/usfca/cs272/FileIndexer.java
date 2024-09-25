@@ -37,7 +37,7 @@ public class FileIndexer {
 	 * 
 	 * @param input name of file
 	 * @param tracker object that tracks data for a directory of files or a single file
-	 * @throws IOException IOException if an IO error occurs
+	 * @throws IOException if an IO error occurs
 	 */
 	public static void indexPaths(Path input, InvertedIndex tracker) throws IOException {
 		ArrayList<Path> paths = DirectoryTraverser.listPaths(input);
