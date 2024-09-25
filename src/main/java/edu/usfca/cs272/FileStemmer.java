@@ -88,7 +88,6 @@ public class FileStemmer {
 	public static void addStems(String line, Stemmer stemmer, Collection<String> stems) {
 		String[] cleaned = parse(line);
 
-
 		for (String word : cleaned) {
 			String stem = stemmer.stem(word).toString();
 			stems.add(stem);
@@ -148,7 +147,7 @@ public class FileStemmer {
 				FileStemmer.addStems(line, stemmer, stems);
 			} 
 			return stems;
-		} catch (IOException e) {
+		} catch (IOException e) { // TODO Remove catch, throws IOException instead
 			return null;
 		}
 	}
@@ -230,9 +229,11 @@ public class FileStemmer {
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
 			String line;
 			ArrayList<TreeSet<String>> uniqueStems = new ArrayList<>();
+			// TODO SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 
 			while ((line = reader.readLine()) != null) {
 				uniqueStems.add(FileStemmer.uniqueStems(line));
+				// TODO uniqueStems.add(FileStemmer.uniqueStems(line, stemmer));
 			}
 
 			return uniqueStems;
@@ -245,7 +246,7 @@ public class FileStemmer {
 	 * @param args unused
 	 * @throws IOException if an I/O error occurs
 	 */
-	public static void main(String[] args) throws IOException {
+	public static void main(String[] args) throws IOException { // TODO Remove
 		// demonstrates how to use split, clean, and parse
 		System.out.println("____PARSING DEMO____");
 		System.out.println();

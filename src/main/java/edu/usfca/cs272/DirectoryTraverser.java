@@ -11,26 +11,35 @@ import java.util.List;
  */
 public class DirectoryTraverser {
 	/**
+	 * TODO Describe method here
+	 * 
 	 * @param dir directory of paths to add to list
 	 * @param allPaths list of paths to add to
 	 */
-	public static void traverseDirectory(Path dir, List<Path> allPaths) {		
+	public static void traverseDirectory(Path dir, List<Path> allPaths) { // TODO dir --> directory or folder, List<Path> allPaths --> Collection<Path> paths, and throws IOException
 		try (DirectoryStream<Path> listing = Files.newDirectoryStream(dir)) {
 			for (Path path : listing) { 
 				if (Files.isDirectory(path)) { 
 					DirectoryTraverser.traverseDirectory(path, allPaths); 
-				} else if (path != null) { 
+				} else if (path != null) { // TODO else if (isText(path))
 					String pathName = path.toString().toLowerCase();
 					if (pathName.endsWith(".txt") || pathName.endsWith(".text")) {
 						allPaths.add(path); 
 					}
 				} 
 			} 			
-		} catch (IOException e) {
+		} catch (IOException e) { // TODO Delete catch block
 			System.out.println("An error occurred while adding files.");
 			return;
 		}
 	}
+	
+	/* TODO 
+	public static boolean isText(Path path) {
+		String pathName = path.toString().toLowerCase();
+		return (pathName.endsWith(".txt") || pathName.endsWith(".text"));
+	}
+	*/
 
 	/**
 	 * @param start starting path that we are adding to list
@@ -45,4 +54,14 @@ public class DirectoryTraverser {
 			} 	
 		}
 	}
+	
+	/* TODO public static ArrayList<Path> listPaths(Path start) {
+	ArrayList<Path> paths = ...
+	if (Files.isDirectory(start)) {
+		DirectoryTraverser.traverseDirectory(start, paths); 
+	} else { 
+		paths.add(start); 
+	} 	
+}
+*/
 }

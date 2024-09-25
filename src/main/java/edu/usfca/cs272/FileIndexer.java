@@ -16,10 +16,10 @@ public class FileIndexer {
 	 * @return a list of stems from file in parsed order, or null if IOException occurs
 	 */
 	public static ArrayList<String> addIndex(String input,
-			InvertedIndex tracker) {
+			InvertedIndex tracker) { // TODO indexFile(Path input, InvertedIndex tracker) throws IOException
 		ArrayList<String> stems = FileStemmer.listStems(Path.of(input));
 
-		if (stems == null) {
+		if (stems == null) { // TODO Remove
 			// Early return due to IOException
 			return null;
 		}
@@ -32,5 +32,15 @@ public class FileIndexer {
 		tracker.addCount(input, stems.size());
 		return stems;
 	}
+	
+	/* TODO Move here instead of Driver
+	public static void indexPath(Path input, InvertedIndex tracker) throws IOException {
+		ArrayList<Path> allPaths = DirectoryTraverser.listPaths(input);
 
+		// Getting stem count for each file
+		for (Path path : allPaths) {
+			ArrayList<String> stems = addIndex(path, tracker);
+		}
+	}
+	*/
 }
