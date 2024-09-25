@@ -130,12 +130,13 @@ public class FileStemmer {
 	 *
 	 * @param input the input file to parse and stem
 	 * @return a list of stems from file in parsed order, or null if IOException occurs
+	 * @throws IOException if an IO error occurs
 	 * @see SnowballStemmer
 	 * @see ALGORITHM#ENGLISH
 	 * @see StandardCharsets#UTF_8
 	 * @see #listStems(String, Stemmer)
 	 */
-	public static ArrayList<String> listStems(Path input) {		
+	public static ArrayList<String> listStems(Path input) throws IOException {		
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
 			String line;
 			ArrayList<String> stems = new ArrayList<>();
@@ -146,8 +147,6 @@ public class FileStemmer {
 				FileStemmer.addStems(line, stemmer, stems);
 			} 
 			return stems;
-		} catch (IOException e) { // TODO Remove catch, throws IOException instead
-			return null;
 		}
 	}
 
@@ -228,11 +227,10 @@ public class FileStemmer {
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
 			String line;
 			ArrayList<TreeSet<String>> uniqueStems = new ArrayList<>();
-			// TODO SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
+			SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 
 			while ((line = reader.readLine()) != null) {
-				uniqueStems.add(FileStemmer.uniqueStems(line));
-				// TODO uniqueStems.add(FileStemmer.uniqueStems(line, stemmer));
+				uniqueStems.add(FileStemmer.uniqueStems(line, stemmer));
 			}
 
 			return uniqueStems;
