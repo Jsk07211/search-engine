@@ -1,5 +1,7 @@
 package edu.usfca.cs272;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -75,13 +77,97 @@ public class InvertedIndex {
 		wordPositions.add(position);
 	}
 	
-	/*
-	 * TODO Think about other generally useful data structure methods for this class
+	@Override
+	public String toString() {
+		// Return name of all files in invertedIndex
+		return counts.keySet().toString();
+	}
+	
+	/**
+	 * Check if file exists
 	 * 
-	 * toString
-	 * for each data member... 
-	 * - has/contains methods
-	 * - num/size methods
-	 * - get/view methods
+	 * @param input name of file
+	 * @return true if file exists in maps, otherwise false
 	 */
+	public boolean hasFile(String input) {
+		return counts.containsKey(input);
+	}
+	
+	/**
+	 * For a given stem, check if file exists
+	 * 
+	 * @param input name of file
+	 * @param stem word stem
+	 * @return true if word stem exists in file, otherwise false
+	 */
+	public boolean hasStem(String input, String stem) {
+		return invertedIndex.containsKey(stem) 
+				&& invertedIndex.get(stem).containsKey(input);
+	}
+	
+	/**
+	 * Total number of files that have been traversed
+	 * 
+	 * @return number of files
+	 */
+	public int numFiles() {
+		return counts.size();
+	}
+	
+	/**
+	 * Total number of unique stems for all traversed files
+	 * 
+	 * @return number of unique stems
+	 */
+	public int numStems() {
+		return invertedIndex.size();
+	}
+	
+	
+	/**
+	 * View list of traversed files
+	 * 
+	 * @return unmodifiable set of files found in maps
+	 */
+	public Collection<String> viewFiles() {
+		return Collections.unmodifiableSet(counts.keySet());
+	}
+	
+	/**
+	 * View list of unique word stems in maps
+	 * 
+	 * @return unmodifiable set of word stems found in traversed files
+	 */
+	public Collection<String> viewUniqueStems() {
+		return Collections.unmodifiableSet(invertedIndex.keySet());
+	}
+	
+	/**
+	 * For a given word stem, get a list of word positions of its occurrences 
+	 * within a given file
+	 * 
+	 * @param input name of file
+	 * @param stem word stem to search for
+	 * @return unmodifiable collection of word positions of a given word stem in a given file
+	 */
+	public Collection<Integer> viewStemPositions(String input, String stem) {
+		if (invertedIndex.containsKey(stem)) {
+			var fileWords = invertedIndex.get(stem);
+			
+			if (fileWords.containsKey(input)) {
+				return Collections.unmodifiableCollection(fileWords.get(input));
+			}
+		}
+		return Collections.emptyList();
+	}
+	
+	/**
+	 * Word count of a given file
+	 * 
+	 * @param input name of file
+	 * @return word count of file
+	 */
+	public int getCount(String input) {
+		return counts.getOrDefault(input, 0);
+	}
 }
