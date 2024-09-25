@@ -148,7 +148,8 @@ public class InvertedIndex {
 	 * 
 	 * @param input name of file
 	 * @param stem word stem to search for
-	 * @return unmodifiable collection of word positions of a given word stem in a given file
+	 * @return unmodifiable collection of word positions of a given word stem in a given file,
+	 *         or an empty list if word stem has not occurred in given file
 	 */
 	public Collection<Integer> viewStemPositions(String input, String stem) {
 		if (invertedIndex.containsKey(stem)) {
