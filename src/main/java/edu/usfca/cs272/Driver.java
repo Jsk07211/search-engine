@@ -26,16 +26,15 @@ public class Driver {
 
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
-			ArrayList<Path> allPaths = new ArrayList<>();
-			DirectoryTraverser.getAllPaths(cmdArgs.getPath("-text"), allPaths);
+			try {
+				ArrayList<Path> paths = DirectoryTraverser.listPaths(cmdArgs.getPath("-text"));
 
-			// Getting stem count for each file
-			for (Path path : allPaths) {
-				ArrayList<String> stems = FileIndexer.addIndex(path.toString(), tracker);
-
-				if (stems != null && stems.size() > 0) {
-					tracker.counts.put(path.toString(), stems.size());
+				// Getting stem count for each file
+				for (Path path : paths) {
+					FileIndexer.addIndex(path.toString(), tracker);
 				}
+			} catch (IOException | NullPointerException e) {
+				System.out.println("Failed to read files.\n");
 			}
 		}  
 
