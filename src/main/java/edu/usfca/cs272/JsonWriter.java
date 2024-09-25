@@ -444,7 +444,7 @@ public class JsonWriter {
 			writeMapObjects(elements, writer, 0);
 		}
 	}
-	
+
 	/** Prevents instatiating this class of static methods **/
 	private JsonWriter() {}
 }

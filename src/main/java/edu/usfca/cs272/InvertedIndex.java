@@ -15,7 +15,7 @@ public class InvertedIndex {
 	public final TreeMap<String, Integer> counts;
 	/** Map of word stems to their files and a list of word positions for mapped file **/
 	public final TreeMap<String, TreeMap<String, TreeSet<Integer>>> invertedIndex; 
-	
+
 	/** 
 	 *  Initializes the counts and tracker maps
 	 */
@@ -23,7 +23,7 @@ public class InvertedIndex {
 		this.counts = new TreeMap<>();
 		this.invertedIndex = new TreeMap<>();
 	}
-	
+
 	/**
 	 * Maps a given file to its total word count
 	 * 
@@ -35,7 +35,7 @@ public class InvertedIndex {
 			counts.put(input, count);
 		}
 	}
-	
+
 	/**
 	 * The list of stems are all the word stems found in the given file.
 	 * For each stem, update the relevant entry in maps.
@@ -49,7 +49,7 @@ public class InvertedIndex {
 			addWord(input, stem, i+1);
 		}
 	}
-	
+
 	/**
 	 * For a given stem, adds to the list of files containing word stem and
 	 * for the given file, the word position of the stem in the file text
@@ -76,13 +76,13 @@ public class InvertedIndex {
 		}	
 		wordPositions.add(position);
 	}
-	
+
 	@Override
 	public String toString() {
 		// Return name of all files in invertedIndex
 		return counts.keySet().toString();
 	}
-	
+
 	/**
 	 * Check if file exists
 	 * 
@@ -92,7 +92,7 @@ public class InvertedIndex {
 	public boolean hasFile(String input) {
 		return counts.containsKey(input);
 	}
-	
+
 	/**
 	 * For a given stem, check if file exists
 	 * 
@@ -104,7 +104,7 @@ public class InvertedIndex {
 		return invertedIndex.containsKey(stem) 
 				&& invertedIndex.get(stem).containsKey(input);
 	}
-	
+
 	/**
 	 * Total number of files that have been traversed
 	 * 
@@ -113,7 +113,7 @@ public class InvertedIndex {
 	public int numFiles() {
 		return counts.size();
 	}
-	
+
 	/**
 	 * Total number of unique stems for all traversed files
 	 * 
@@ -122,8 +122,8 @@ public class InvertedIndex {
 	public int numStems() {
 		return invertedIndex.size();
 	}
-	
-	
+
+
 	/**
 	 * View list of traversed files
 	 * 
@@ -132,7 +132,7 @@ public class InvertedIndex {
 	public Collection<String> viewFiles() {
 		return Collections.unmodifiableSet(counts.keySet());
 	}
-	
+
 	/**
 	 * View list of unique word stems in maps
 	 * 
@@ -141,7 +141,7 @@ public class InvertedIndex {
 	public Collection<String> viewUniqueStems() {
 		return Collections.unmodifiableSet(invertedIndex.keySet());
 	}
-	
+
 	/**
 	 * For a given word stem, get a list of word positions of its occurrences 
 	 * within a given file
@@ -154,14 +154,14 @@ public class InvertedIndex {
 	public Collection<Integer> viewStemPositions(String input, String stem) {
 		if (invertedIndex.containsKey(stem)) {
 			var fileWords = invertedIndex.get(stem);
-			
+
 			if (fileWords.containsKey(input)) {
 				return Collections.unmodifiableCollection(fileWords.get(input));
 			}
 		}
 		return Collections.emptyList();
 	}
-	
+
 	/**
 	 * Word count of a given file
 	 * 
