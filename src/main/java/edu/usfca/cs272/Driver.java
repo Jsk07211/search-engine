@@ -30,8 +30,21 @@ public class Driver {
 			} catch (IOException | NullPointerException e) {
 				System.out.println("Failed to read files.\n");
 			}
-		}  
-
+		}
+		
+		/* TODO 
+		if (cmdArgs.hasFlag("-text")) {
+			Path inputPath = cmdArgs.getPath("-text");
+			try {
+				FileIndexer.indexPaths(inputPath, tracker);
+			} catch (NullPointerException e) {
+				System.out.println("The -text flag is missing a required value.\n");
+			} catch (IOException e) {
+				System.out.printf("Failed to index files at %s\n", inputPath);
+			}
+		}
+		*/
+		
 		// Write count to file
 		if (cmdArgs.hasFlag("-counts")) { 
 			Path countFile = cmdArgs.getPath("-counts", Path.of("counts.json"));
@@ -50,7 +63,7 @@ public class Driver {
 				JsonWriter.writeMapObjects(tracker.invertedIndex, indexFile);
 			} catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", indexFile.toString());
-			}			
+			}
 		}
 	}
 }

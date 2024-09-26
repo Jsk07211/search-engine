@@ -10,6 +10,8 @@ import java.util.TreeSet;
  * Tracks data for a directory of files or a single file
  */
 public class InvertedIndex {
+	// TODO Make private
+	
 	// CITE: https://www.baeldung.com/java-treemap-vs-hashmap
 	/** Map of file to their total word count **/
 	public final TreeMap<String, Integer> counts;
@@ -43,8 +45,8 @@ public class InvertedIndex {
 	 * @param input name of file
 	 * @param stems list of word stems for a given file
 	 */
-	public void addWords(String input, List<String> stems) {
-		for (int i = 0; i < stems.size(); i++) {
+	public void addWords(String input, List<String> stems) { // TODO Swap the order of parameters
+		for (int i = 0; i < stems.size(); i++) { // TODO for each and separate counter variable
 			String stem = stems.get(i);
 			addWord(input, stem, i+1);
 		}
@@ -58,7 +60,7 @@ public class InvertedIndex {
 	 * @param stem word stem 
 	 * @param position word position of given word stem
 	 */
-	public void addWord(String input, String stem, Integer position) {
+	public void addWord(String input, String stem, Integer position) { // TODO Swap the order so it matches how it is stored (change the name of stem to word)
 		// Get HashMap of filename and respective line numbers for a given stem
 		var fileWords = invertedIndex.get(stem); 
 
@@ -79,6 +81,7 @@ public class InvertedIndex {
 
 	@Override
 	public String toString() {
+		// TODO return invertedIndex.toString()
 		// Return name of all files in invertedIndex
 		return counts.keySet().toString();
 	}
@@ -89,7 +92,7 @@ public class InvertedIndex {
 	 * @param input name of file
 	 * @return true if file exists in maps, otherwise false
 	 */
-	public boolean hasFile(String input) {
+	public boolean hasFile(String input) { // TODO hasInput
 		return counts.containsKey(input);
 	}
 
@@ -100,10 +103,18 @@ public class InvertedIndex {
 	 * @param stem word stem
 	 * @return true if word stem exists in file, otherwise false
 	 */
-	public boolean hasStem(String input, String stem) {
+	public boolean hasStem(String input, String stem) { // TODO Swap order, hasInput or hasInputForStem
+		/*
+		 * TODO Try to make all of these as efficient as possible...
+		 * 
+		 * var inputs = invertedIndex.get(stem);
+		 * return inputs != null && inputs.containsKey(input);
+		 */
 		return invertedIndex.containsKey(stem) 
 				&& invertedIndex.get(stem).containsKey(input);
 	}
+	
+	// TODO hasWord(String word) and hasPosition(String word, String input, int position)
 
 	/**
 	 * Total number of files that have been traversed
@@ -122,6 +133,8 @@ public class InvertedIndex {
 	public int numStems() {
 		return invertedIndex.size();
 	}
+	
+	// TODO Same number of has/num/and view methods
 
 
 	/**
@@ -141,6 +154,8 @@ public class InvertedIndex {
 	public Collection<String> viewUniqueStems() {
 		return Collections.unmodifiableSet(invertedIndex.keySet());
 	}
+	
+	// TODO viewStemInputs --> inner keyset
 
 	/**
 	 * For a given word stem, get a list of word positions of its occurrences 

@@ -21,10 +21,22 @@ public class FileIndexer {
 			InvertedIndex tracker) throws IOException { 
 		ArrayList<String> stems = FileStemmer.listStems(input);
 
-		for (int i = 0; i < stems.size(); i++) {
+		for (int i = 0; i < stems.size(); i++) { // TODO Call addWords here instead
 			String stem = stems.get(i);
 			tracker.addWord(input.toString(), stem, i+1);
 		}
+		
+		/*
+		 * TODO Time to make this more efficient
+		 * 
+		 * Copy/paste some code from FileStemmer into here and then 
+		 * customize to work with the index
+		 * 
+		 * try (BufferedReader ...) {
+		 *    addStems logic
+		 *    except add to the index never to a collection
+		 * }
+		 */
 
 		tracker.addCount(input.toString(), stems.size());
 		return stems;
