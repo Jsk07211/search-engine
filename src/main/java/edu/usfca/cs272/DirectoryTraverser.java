@@ -28,7 +28,7 @@ public class DirectoryTraverser {
 					paths.add(path); 
 				}
 			} 
-		} 			
+		}
 	}
 
 	/**
