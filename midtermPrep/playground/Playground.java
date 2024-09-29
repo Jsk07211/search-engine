@@ -1,6 +1,9 @@
 package playground;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 
 @SuppressWarnings("javadoc")
 public class Playground {
@@ -8,7 +11,7 @@ public class Playground {
 	 * CONVENIENCE METHODS
 	 */
 	public static void printHash(Object obj) {
-		System.out.printf("Hash: %x\n", obj.hashCode());
+		System.out.printf("Hash: %x, Obj: %s\n", obj.hashCode(), obj);
 	}
 	
 	public static void printClass(Object obj) {
@@ -65,6 +68,84 @@ public class Playground {
 		printHash(mutateStringBuilder(mutable, "buzz"));
 		printHash(mutateStringBuilder(mutable, "EXTRA LONG STRING TO INCREASE BUFFER!!!!!!!!"));
 		System.out.println(mutable);
+	}
+	
+	public static void testImmutablePut() {
+		/** Cannot instantiate List because it is an interface; Has unimplemented methods **/
+		// List<Integer> list = new List<>();
+		ArrayList<String> ogList = new ArrayList<>(List.of("Hello", "World", "!"));
+		HashMap<Integer, ArrayList<String>> map = new HashMap<>();
+		
+		printHash(map);
+		
+		System.out.println("\n--Listing Initial Array--");
+		System.out.println(ogList);
+		for (String s : ogList) {
+			printHash(s);
+		}
+		
+		map.put(1, ogList);
+		map.put(2, ogList);
+		
+		System.out.println("\n--Listing Updated Arrays--");
+		printHash(ogList);
+		printHash(map.get(1));
+		printHash(map.get(2));
+		printHash(map);
+		
+		System.out.println("\n--Adding New String--");
+		map.get(2).add("World");
+		
+		// Despite new keyword, references previous object; uses same underlying object
+		map.get(2).add(new String("World"));
+		
+		System.out.println(map.get(1));
+		System.out.println(map.get(2));
+		
+		for (String s : ogList) {
+			printHash(s);
+		}
+	}
+	
+	public static void testMutablePut() {
+		/** Cannot instantiate List because it is an interface; Has unimplemented methods **/
+		// List<Integer> list = new List<>();
+		ArrayList<StringBuilder> ogList = new ArrayList<>(List.of(
+				new StringBuilder("Hello"),
+				new StringBuilder("World"),
+				new StringBuilder("!")));
+		HashMap<Integer, ArrayList<StringBuilder>> map = new HashMap<>();
+		
+		printHash(map);
+		
+		System.out.println("\n--Listing Initial Array--");
+		System.out.println(ogList);
+		for (StringBuilder s : ogList) {
+			printHash(s);
+		}
+		
+		map.put(1, ogList);
+		map.put(2, ogList);
+		
+		System.out.println("\n--Listing Updated Arrays--");
+		printHash(ogList);
+		printHash(map.get(1));
+		printHash(map.get(2));
+		printHash(map);
+		
+		System.out.println("\n--Adding New String--");
+		StringBuilder hello = new StringBuilder("Hello");
+		map.get(2).add(hello);
+		
+		// References the same hello object, uses same underlying object!
+		map.get(1).add(hello);
+		
+		System.out.println(map.get(1));
+		System.out.println(map.get(2));
+		
+		for (StringBuilder s : ogList) {
+			printHash(s);
+		}
 	}
 	
 	/**
@@ -149,12 +230,29 @@ public class Playground {
 			c.goWork();
 		}
 	}
+	
+	/**
+	 * ENCAPSULATION TESTING
+	 */
+	public static void testEncapsulation() {
+		Encapsulate e = new Encapsulate();
+		e.add("test", Set.of(1, 2, 3));
+		var map = e.viewMap();
+		
+		// Nested Collections break encapsulation
+		System.out.println(map.get("test"));
+		map.get("test").add(4);
+		System.out.println(map.get("test"));
+	}
 
 	public static void main(String[] args) {
 //		testHashCode();
 //		testMutability();
-		testClasses();
+//		testImmutablePut();
+//		testMutablePut();
+//		testClasses();
 //		testUpcasting();
 //		testDowncasting();
+		testEncapsulation();
 	}
 }
