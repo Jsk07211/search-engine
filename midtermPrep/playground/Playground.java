@@ -15,7 +15,7 @@ public class Playground {
 	}
 	
 	public static void printClass(Object obj) {
-		System.out.printf("Class: %s, Type: %s\n", obj.getClass(), obj);
+		System.out.printf("Class: %s, Type: %s\n", obj.getClass(), obj.getClass().getTypeName());
 	}
 	
 	/**
@@ -154,8 +154,9 @@ public class Playground {
 	public static void testClasses() {
 		System.out.println("\nCreating Objects...\n");
 		
-		// Person has an abstract method, must implement before it can be declared
-		// This is now an anonymous class, not Person!
+		// Person has an abstract method, cannot be initialized with new keyword
+		// This is now an anonymous class, not Person! We are **UPCASTING**
+		// This also means that this function is a subclass of Person
 		Person a = new Person("A") {
 			@Override
 			public void goWork() {
@@ -253,6 +254,6 @@ public class Playground {
 //		testClasses();
 //		testUpcasting();
 //		testDowncasting();
-		testEncapsulation();
+//		testEncapsulation();
 	}
 }
