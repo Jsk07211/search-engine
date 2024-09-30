@@ -3,5 +3,6 @@ package playground;
 @SuppressWarnings("javadoc")
 @FunctionalInterface
 public interface HelpMe {
-	boolean isPrepared(int prepLevel);
+	/** Single abstract method in the class :D **/
+	public void thisClass();
 }
