@@ -13,6 +13,7 @@ extends
 implements
 - Can implement multiple interfaces (lightweight classes)
 - Interfaces != class (unlike abstract classes)
+- is-a relationship
 
 Interfaces
 - No instance members!

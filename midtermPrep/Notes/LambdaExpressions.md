@@ -36,3 +36,6 @@ Equivalent to (really iffy non-compilable Haskell code):
 wordSort :: (a -> a) -> [String] -> [String]
 wordSort f arr = todo
 ```
+
+## Link to Javadocs
+[Package java.util.function](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/package-summary.html)

@@ -1,9 +1,13 @@
 package playground;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 @SuppressWarnings("javadoc")
 public class Playground {
@@ -11,7 +15,7 @@ public class Playground {
 	 * CONVENIENCE METHODS
 	 */
 	public static void printHash(Object obj) {
-		System.out.printf("Hash: %x, Obj: %s\n", obj.hashCode(), obj);
+		System.out.printf("Hash: %x, Obj: %s\n", System.identityHashCode(obj), obj);
 	}
 	
 	public static void printClass(Object obj) {
@@ -33,6 +37,44 @@ public class Playground {
 			/** Overrides Object.hashCode(), returns value of Integer, not addr **/
 			printHash(i);
 		}
+	}
+	
+	public static void testStringHashCode() {
+		String a = "abc";
+		String b = a;
+		String c = new String(a);
+		
+		/** 
+		 * These are hashes generated from the string "abc"
+		 */
+		System.out.println("\n--HashCode--");
+		System.out.printf("Hash: %x\n", a.hashCode());
+		System.out.printf("Hash: %x\n", b.hashCode());
+		System.out.printf("Hash: %x\n", c.hashCode());
+		
+		/**
+		 * This is the hashcode for objects before it is overriden
+		 */
+		System.out.println("\n--Identity HashCode--");
+		System.out.printf("IdHash: %x\n", System.identityHashCode(a));
+		System.out.printf("IdHash: %x\n", System.identityHashCode(b));
+		System.out.printf("IdHash: %x\n", System.identityHashCode(c));
+	}
+	
+	public static void testStringBuilderHashCode() {
+		StringBuilder a = new StringBuilder("abc");
+		StringBuilder b = a;
+		StringBuilder c = new StringBuilder(a);
+		
+		System.out.println("\n--HashCode--");
+		System.out.printf("Hash: %x\n", a.hashCode());
+		System.out.printf("Hash: %x\n", b.hashCode());
+		System.out.printf("Hash: %x\n", c.hashCode());
+		
+		System.out.println("\n--Identity HashCode--");
+		System.out.printf("IdHash: %x\n", System.identityHashCode(a));
+		System.out.printf("IdHash: %x\n", System.identityHashCode(b));
+		System.out.printf("IdHash: %x\n", System.identityHashCode(c));
 	}
 	
 	/** 
@@ -94,9 +136,10 @@ public class Playground {
 		printHash(map);
 		
 		System.out.println("\n--Adding New String--");
+		map.get(1).add("World");
 		map.get(2).add("World");
 		
-		// Despite new keyword, references previous object; uses same underlying object
+		// New keyword, creates new instance! 
 		map.get(2).add(new String("World"));
 		
 		System.out.println(map.get(1));
@@ -248,6 +291,8 @@ public class Playground {
 
 	public static void main(String[] args) {
 //		testHashCode();
+//		testStringHashCode();
+//		testStringBuilderHashCode();
 //		testMutability();
 //		testImmutablePut();
 //		testMutablePut();
