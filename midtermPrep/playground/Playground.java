@@ -210,6 +210,9 @@ public class Playground {
 		Student b = new Student("B", "USF");
 		Child c = new Child("C", "PAP", 10);
 		
+		/** Throws class cast exceptions **/
+//		 Child d = (Child)b;
+		
 		List<Person> pList = List.of(a, b, c);
 		
 		for (Person p : pList) {
@@ -296,7 +299,7 @@ public class Playground {
 //		testMutability();
 //		testImmutablePut();
 //		testMutablePut();
-//		testClasses();
+		testClasses();
 //		testUpcasting();
 //		testDowncasting();
 //		testEncapsulation();
