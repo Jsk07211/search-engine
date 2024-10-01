@@ -1,13 +1,16 @@
 package playground;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 @SuppressWarnings("javadoc")
 public class Playground {
@@ -299,9 +302,18 @@ public class Playground {
 //		testMutability();
 //		testImmutablePut();
 //		testMutablePut();
-		testClasses();
+//		testClasses();
 //		testUpcasting();
 //		testDowncasting();
 //		testEncapsulation();
+		
+		BigInteger four = BigInteger.valueOf(4);
+		BigInteger five = BigInteger.valueOf(5);
+		BigInteger five2 = BigInteger.valueOf(5);
+		
+		printHash(four);
+		printHash(five);
+		printHash(five2);
+		
 	}
 }
