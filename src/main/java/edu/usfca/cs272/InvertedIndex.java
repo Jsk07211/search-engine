@@ -3,6 +3,7 @@ package edu.usfca.cs272;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -10,13 +11,11 @@ import java.util.TreeSet;
  * Tracks data for a directory of files or a single file
  */
 public class InvertedIndex {
-	// TODO Make private
-	
 	// CITE: https://www.baeldung.com/java-treemap-vs-hashmap
 	/** Map of file to their total word count **/
-	public final TreeMap<String, Integer> counts;
+	private final TreeMap<String, Integer> counts;
 	/** Map of word stems to their files and a list of word positions for mapped file **/
-	public final TreeMap<String, TreeMap<String, TreeSet<Integer>>> invertedIndex; 
+	private final TreeMap<String, TreeMap<String, TreeSet<Integer>>> invertedIndex; 
 
 	/** 
 	 *  Initializes the counts and tracker maps
@@ -43,31 +42,30 @@ public class InvertedIndex {
 	 * For each stem, update the relevant entry in maps.
 	 * 
 	 * @param input name of file
-	 * @param stems list of word stems for a given file
+	 * @param words list of word stems for a given file
 	 */
-	public void addWords(String input, List<String> stems) { // TODO Swap the order of parameters
-		for (int i = 0; i < stems.size(); i++) { // TODO for each and separate counter variable
-			String stem = stems.get(i);
-			addWord(input, stem, i+1);
+	public void addWords(List<String> words, String input) { 
+		int position = 1;
+		for (String word : words) {
+			addWord(word, input, position++);
 		}
 	}
 
 	/**
-	 * For a given stem, adds to the list of files containing word stem and
-	 * for the given file, the word position of the stem in the file text
-	 * 
+	 * For a given word, adds to the list of files containing word stem and
+	 * for the given file, the position of the word in the file text
+	 * @param word word stem 
 	 * @param input name of file
-	 * @param stem word stem 
 	 * @param position word position of given word stem
 	 */
-	public void addWord(String input, String stem, Integer position) { // TODO Swap the order so it matches how it is stored (change the name of stem to word)
+	public void addWord(String word, String input, Integer position) {
 		// Get HashMap of filename and respective line numbers for a given stem
-		var fileWords = invertedIndex.get(stem); 
+		var fileWords = invertedIndex.get(word); 
 
 		if (fileWords == null) {
 			// first time this any file encounters word stem, add to indexMap
 			fileWords = new TreeMap<>();
-			invertedIndex.put(stem, fileWords);
+			invertedIndex.put(word, fileWords);
 		}
 		var wordPositions = fileWords.get(input);
 
@@ -81,9 +79,7 @@ public class InvertedIndex {
 
 	@Override
 	public String toString() {
-		// TODO return invertedIndex.toString()
-		// Return name of all files in invertedIndex
-		return counts.keySet().toString();
+		return invertedIndex.toString();
 	}
 
 	/**
@@ -92,29 +88,42 @@ public class InvertedIndex {
 	 * @param input name of file
 	 * @return true if file exists in maps, otherwise false
 	 */
-	public boolean hasFile(String input) { // TODO hasInput
+	public boolean hasInput(String input) { 
 		return counts.containsKey(input);
 	}
 
 	/**
-	 * For a given stem, check if file exists
-	 * 
+	 * For a given word, check if file exists
+	 * @param word word stem
 	 * @param input name of file
-	 * @param stem word stem
+	 * 
 	 * @return true if word stem exists in file, otherwise false
 	 */
-	public boolean hasStem(String input, String stem) { // TODO Swap order, hasInput or hasInputForStem
-		/*
-		 * TODO Try to make all of these as efficient as possible...
-		 * 
-		 * var inputs = invertedIndex.get(stem);
-		 * return inputs != null && inputs.containsKey(input);
-		 */
-		return invertedIndex.containsKey(stem) 
-				&& invertedIndex.get(stem).containsKey(input);
+	public boolean hasInput(String word, String input) { 
+		var inputs = invertedIndex.get(word);
+		return inputs != null && inputs.containsKey(input);
 	}
-	
-	// TODO hasWord(String word) and hasPosition(String word, String input, int position)
+
+	/**
+	 * Check if word exists in any file
+	 * @param word word stem
+	 * @return true if word stem exists in any file, otherwise false
+	 */
+	public boolean hasWord(String word) {
+		return invertedIndex.containsKey(word);
+	}
+
+	/**
+	 * @param word word stem
+	 * @param input name of file
+	 * @param position word position to look for
+	 * @return true if word exists at given position within a file, otherwise false
+	 */
+	public boolean hasPosition(String word, String input, int position) {
+		var inputs = invertedIndex.get(word);
+		var positions = inputs != null ? inputs.get(input) : null;
+		return positions != null && positions.contains(position);
+	}
 
 	/**
 	 * Total number of files that have been traversed
@@ -126,16 +135,35 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * Total number of unique stems for all traversed files
+	 * Word count of a given file
 	 * 
-	 * @return number of unique stems
+	 * @param input name of file
+	 * @return word count of file
 	 */
-	public int numStems() {
+	public int numWords(String input) {
+		return counts.getOrDefault(input, 0);
+	}
+
+	/**
+	 * Total number of unique words for all traversed files
+	 * 
+	 * @return number of unique words
+	 */
+	public int numWords() {
 		return invertedIndex.size();
 	}
-	
-	// TODO Same number of has/num/and view methods
 
+	/**
+	 * Total occurences of a word within a file 
+	 * @param word word stem
+	 * @param input name of file
+	 * @return number of times given word occurs in given file
+	 */
+	public int numPositions(String word, String input) {
+		var inputs = invertedIndex.get(word);
+		var positions = inputs != null ? inputs.get(input) : null;
+		return positions != null ? positions.size() : 0;
+	}
 
 	/**
 	 * View list of traversed files
@@ -151,11 +179,20 @@ public class InvertedIndex {
 	 * 
 	 * @return unmodifiable set of word stems found in traversed files
 	 */
-	public Collection<String> viewUniqueStems() {
+	public Collection<String> viewUniqueWords() {
 		return Collections.unmodifiableSet(invertedIndex.keySet());
 	}
-	
-	// TODO viewStemInputs --> inner keyset
+
+	/**
+	 * @param word word stem
+	 * @return unmodifiable collection of files that contain given word,
+	 *         or an empty list if word stem has not occurred in given file
+	 */
+	public Map<String, TreeSet<Integer>> viewWordInputs(String word) {
+		var inputs = invertedIndex.get(word);
+		return inputs != null? Collections.unmodifiableMap(inputs) : Collections.emptyMap();
+
+	}
 
 	/**
 	 * For a given word stem, get a list of word positions of its occurrences 
@@ -166,24 +203,28 @@ public class InvertedIndex {
 	 * @return unmodifiable collection of word positions of a given word stem in a given file,
 	 *         or an empty list if word stem has not occurred in given file
 	 */
-	public Collection<Integer> viewStemPositions(String input, String stem) {
-		if (invertedIndex.containsKey(stem)) {
-			var fileWords = invertedIndex.get(stem);
-
-			if (fileWords.containsKey(input)) {
-				return Collections.unmodifiableCollection(fileWords.get(input));
-			}
-		}
-		return Collections.emptyList();
+	public Collection<Integer> viewWordPositions(String input, String stem) {
+		var inputs = invertedIndex.get(stem);
+		var positions = inputs != null ? inputs.get(input) : null;
+		return positions != null ? Collections.unmodifiableCollection(positions) : Collections.emptyList();
 	}
 
 	/**
-	 * Word count of a given file
+	 * View all searched files and their word counts
 	 * 
-	 * @param input name of file
-	 * @return word count of file
+	 * @return unmodifiable map of each searched file to their word counts
 	 */
-	public int getCount(String input) {
-		return counts.getOrDefault(input, 0);
+	public Map<String, Integer> viewCounts() {
+		return Collections.unmodifiableMap(counts);
+	}
+
+	/**
+	 * View invertedIndex
+	 * 
+	 * @return unmodifiable map of each word to files that contain them and their respective
+	 * 		word positions
+	 */
+	public Map<String, TreeMap<String, TreeSet<Integer>>> viewInvertedIndex() {
+		return Collections.unmodifiableMap(invertedIndex);
 	}
 }
