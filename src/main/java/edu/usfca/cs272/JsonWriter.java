@@ -83,6 +83,24 @@ public class JsonWriter {
 	 */
 	public static void writeArray(Collection<? extends Number> elements,
 			Writer writer, int indent) throws IOException {
+		/* TODO 
+		writer.write("[");
+		var it = elements.iterator();
+
+		if (it.hasNext()) {
+			writer.write("\n");
+			JsonWriter.writeIndent(it.next().toString(), writer, indent+1);
+			
+			while (it.hasNext()) {
+				writer.write(",\n");
+				JsonWriter.writeIndent(it.next().toString(), writer, indent+1);
+			}
+		}
+		
+		writer.write("\n");
+		JsonWriter.writeIndent("]", writer, indent);
+		*/
+		
 		writer.write("[\n");
 		var it = elements.iterator();
 
@@ -399,6 +417,7 @@ public class JsonWriter {
 	 * @throws IOException if an IO error occurs
 	 */
 	public static void writeMapObjects(
+			// TODO Map<String, ? extends Map<String, ? extends Collection<Integer>>> elements,
 			Map<String, ? extends Map<String, ? extends Set<Integer>>> elements,
 					Writer writer, int indent) throws IOException {
 		writer.write("{\n");
