@@ -386,8 +386,7 @@ public class JsonWriter {
 	 * @throws IOException if an IO error occurs
 	 */
 	public static void writeMapObjects(
-			// TODO Map<String, ? extends Map<String, ? extends Collection<Integer>>> elements,
-			Map<String, ? extends Map<String, ? extends Set<Integer>>> elements,
+			Map<String, ? extends Map<String, ? extends Collection<Integer>>> elements,
 					Writer writer, int indent) throws IOException {
 		writer.write("{");
 		var it = elements.entrySet().iterator();
@@ -423,8 +422,8 @@ public class JsonWriter {
 	 * @see #writeArrayObjects(Collection)
 	 */
 	public static void writeMapObjects(
-			Map<String, ? extends Map<String, ? extends Set<Integer>>> elements, Path path) 
-					throws IOException {
+			Map<String, ? extends Map<String, ? extends Collection<Integer>>> elements,
+					Path path) throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeMapObjects(elements, writer, 0);
 		}
