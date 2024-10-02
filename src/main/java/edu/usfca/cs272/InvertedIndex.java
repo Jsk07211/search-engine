@@ -56,7 +56,7 @@ public class InvertedIndex {
 		}
 		return position;
 	}
-	
+
 	/**
 	 * The list of stems are all the word stems found in the given file.
 	 * For each stem, update the relevant entry in maps.
@@ -68,7 +68,7 @@ public class InvertedIndex {
 	public int addWords(List<String> words, String input) {
 		return addWords(words, input, 0);
 	}
-	
+
 	/**
 	 * The String array of stems are all the word stems found in the given file.
 	 * For each stem, update the relevant entry in maps.
