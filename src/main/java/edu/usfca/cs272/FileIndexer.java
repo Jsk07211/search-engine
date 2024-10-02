@@ -23,16 +23,14 @@ public class FileIndexer {
 	 * @param input name of file
 	 * @param stemmer the stemmer to use
 	 * @param tracker object that tracks data for a directory of files or a single file
-	 * @return a list of stems from file in parsed order, or null if IOException occurs
 	 * @throws IOException if an IO error occurs
 	 */
-	public static ArrayList<String> addIndex(Path input,
+	public static void addIndex(Path input,
 			Stemmer stemmer, InvertedIndex tracker) throws IOException { 
-		ArrayList<String> stems = FileStemmer.listStems(input); // TODO Remove
+		int position = 0;
 
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
 			String line;
-			int position = 1;
 			String file = input.toString();
 
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
@@ -41,12 +39,11 @@ public class FileIndexer {
 
 				for (String word : words) {
 					String stem = stemmer.stem(word).toString();
-					tracker.addWord(stem, file, position++);
+					tracker.addWord(stem, file, ++position);
 				}
 			} 
 		}
-		tracker.addCount(input.toString(), stems.size()); // TODO position - 1 instead of stems.size()
-		return stems;
+		tracker.addCount(input.toString(), position);
 	}
 
 	/**

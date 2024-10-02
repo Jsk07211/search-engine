@@ -47,14 +47,39 @@ public class InvertedIndex {
 	 * 
 	 * @param input name of file
 	 * @param words list of word stems for a given file
+	 * @param position current word position
 	 * @return the last position calculated
 	 */
-	public int addWords(List<String> words, String input) {
-		int position = 1;
+	public int addWords(List<String> words, String input, int position) {
 		for (String word : words) {
 			addWord(word, input, position++);
 		}
 		return position;
+	}
+	
+	/**
+	 * The list of stems are all the word stems found in the given file.
+	 * For each stem, update the relevant entry in maps.
+	 * 
+	 * @param input name of file
+	 * @param words list of word stems for a given file
+	 * @return number of words added
+	 */
+	public int addWords(List<String> words, String input) {
+		return addWords(words, input, 0);
+	}
+	
+	/**
+	 * The String array of stems are all the word stems found in the given file.
+	 * For each stem, update the relevant entry in maps.
+	 * 
+	 * @param input name of file
+	 * @param words list of word stems for a given file
+	 * @param position current word position
+	 * @return number of words added
+	 */
+	public int addWords(String[] words, String input, int position) {
+		return addWords(Arrays.asList(words), input, position);
 	}
 
 	/**
@@ -63,10 +88,10 @@ public class InvertedIndex {
 	 * 
 	 * @param input name of file
 	 * @param words list of word stems for a given file
-	 * @return the last position calculated
+	 * @return number of words added
 	 */
 	public int addWords(String[] words, String input) {
-		return addWords(Arrays.asList(words), input);
+		return addWords(Arrays.asList(words), input, 0);
 	}
 
 	/**
