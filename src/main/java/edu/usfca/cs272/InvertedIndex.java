@@ -1,9 +1,13 @@
 package edu.usfca.cs272;
 
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -43,24 +47,28 @@ public class InvertedIndex {
 	 * 
 	 * @param input name of file
 	 * @param words list of word stems for a given file
+	 * @return the last position calculated
 	 */
-	public void addWords(List<String> words, String input) { // TODO More reusable if you take in a start position and return the last position calculated, String[] words (optional)
+	public int addWords(List<String> words, String input) {
 		int position = 1;
 		for (String word : words) {
 			addWord(word, input, position++);
 		}
+		return position;
 	}
-	
-	/* TODO Optional 
-	public void addWords(String[] words, String input) {
-		addWords(Arrays.asList(words), input); <-- reuse the other
-		int position = 1; <-- or jsut repeat the code
-		for (String word : words) {
-			addWord(word, input, position++);
-		}
+
+	/**
+	 * The String array of stems are all the word stems found in the given file.
+	 * For each stem, update the relevant entry in maps.
+	 * 
+	 * @param input name of file
+	 * @param words list of word stems for a given file
+	 * @return the last position calculated
+	 */
+	public int addWords(String[] words, String input) {
+		return addWords(Arrays.asList(words), input);
 	}
-	*/
-	
+
 	/**
 	 * For a given word, adds to the list of files containing word stem and
 	 * for the given file, the position of the word in the file text
@@ -143,14 +151,17 @@ public class InvertedIndex {
 	public int numFiles() {
 		return counts.size();
 	}
-	
-	/* TODO 
+
+	/**
+	 * Total number of files that contain a given word
+	 * 
+	 * @param word word to look for
+	 * @return number of files that contain a given word
+	 */
 	public int numFiles(String word) {
 		var inputs = invertedIndex.get(word);
 		return inputs != null ? inputs.size() : 0;
 	}
-	*/
-
 	/**
 	 * Word count of a given file
 	 * 
@@ -205,24 +216,22 @@ public class InvertedIndex {
 	 * @return unmodifiable collection of files that contain given word,
 	 *         or an empty list if word stem has not occurred in given file
 	 */
-	public Map<String, TreeSet<Integer>> viewWordInputs(String word) { // TODO Breaking encapsulation!
+	public Set<String> viewWordInputs(String word) {
 		var inputs = invertedIndex.get(word);
-		// TODO return inputs != null? Collections.unmodifiableMap(inputs.keySet()) : Collections.emptyMap();
-		return inputs != null? Collections.unmodifiableMap(inputs) : Collections.emptyMap();
-
+		return inputs != null? Collections.unmodifiableSet(inputs.keySet()) : Collections.emptySet();
 	}
 
 	/**
 	 * For a given word stem, get a list of word positions of its occurrences 
 	 * within a given file
-	 * 
+	 * @param word word stem to search for
 	 * @param input name of file
-	 * @param stem word stem to search for
+	 * 
 	 * @return unmodifiable collection of word positions of a given word stem in a given file,
 	 *         or an empty list if word stem has not occurred in given file
 	 */
-	public Collection<Integer> viewWordPositions(String input, String stem) { // TODO stem first
-		var inputs = invertedIndex.get(stem);
+	public Collection<Integer> viewWordPositions(String word, String input) {
+		var inputs = invertedIndex.get(word);
 		var positions = inputs != null ? inputs.get(input) : null;
 		return positions != null ? Collections.unmodifiableCollection(positions) : Collections.emptyList();
 	}
@@ -237,18 +246,12 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * View invertedIndex
+	 * Writes and formats invertedIndex into a JSON file
 	 * 
-	 * @return unmodifiable map of each word to files that contain them and their respective
-	 * 		word positions
+	 * @param indexFile the file path to use
+	 * @throws IOException IOException if an IO error occurs
 	 */
-	public Map<String, TreeMap<String, TreeSet<Integer>>> viewInvertedIndex() { // TODO Remove
-		return Collections.unmodifiableMap(invertedIndex);
+	public void indexJson(Path indexFile) throws IOException { 
+		JsonWriter.writeMapObjects(invertedIndex, indexFile);
 	}
-	
-	/* TODO 
-	public void indexJson(Path indexFile) throws IOException { // TODO Add this instead
-		JsonWriter.writeMapObjects(tracker, indexFile);
-	}
-	*/
 }

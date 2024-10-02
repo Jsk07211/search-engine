@@ -50,7 +50,7 @@ public class Driver {
 		if (cmdArgs.hasFlag("-index")) { 
 			Path indexFile = cmdArgs.getPath("-index", Path.of("index.json"));
 			try {
-				JsonWriter.writeMapObjects(tracker.viewInvertedIndex(), indexFile);
+				tracker.indexJson(indexFile);
 			} catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", indexFile.toString());
 			}
