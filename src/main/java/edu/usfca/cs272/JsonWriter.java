@@ -11,7 +11,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Outputs several simple data structures in "pretty" JSON format where newlines

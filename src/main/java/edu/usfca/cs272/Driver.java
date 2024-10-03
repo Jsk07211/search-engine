@@ -20,18 +20,18 @@ public class Driver {
 	 * @param args flag/value pairs used to start this program
 	 */
 	public static void main(String[] args) {
-		InvertedIndex tracker = new InvertedIndex();
+		InvertedIndex indexTracker = new InvertedIndex();
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
-			Path inputPath = cmdArgs.getPath("-text");
+			Path inputFile = cmdArgs.getPath("-text");
 			try {
-				FileIndexer.indexPaths(inputPath, tracker);
+				FileIndexer.indexPaths(inputFile, indexTracker);
 			} catch (NullPointerException e) {
 				System.out.println("The -text flag is missing a required value.\n");
 			} catch (IOException e) {
-				System.out.printf("Failed to index files at %s\n", inputPath);
+				System.out.printf("Failed to index files at %s\n", inputFile);
 			}
 		}
 
@@ -39,7 +39,7 @@ public class Driver {
 		if (cmdArgs.hasFlag("-counts")) { 
 			Path countFile = cmdArgs.getPath("-counts", Path.of("counts.json"));
 			try {
-				JsonWriter.writeObject(tracker.viewCounts(), countFile);
+				JsonWriter.writeObject(indexTracker.viewCounts(), countFile);
 			}
 			catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", countFile.toString());
@@ -47,13 +47,32 @@ public class Driver {
 		}
 
 		// Writing inverted index to file
-		if (cmdArgs.hasFlag("-index")) { 
+		if (cmdArgs.hasFlag("-index")) {
 			Path indexFile = cmdArgs.getPath("-index", Path.of("index.json"));
 			try {
-				tracker.indexJson(indexFile);
+				indexTracker.indexJson(indexFile);
 			} catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", indexFile.toString());
 			}
+		}
+		
+		// Handling queries
+		if (cmdArgs.hasFlag("-query")) {
+			QueryHandler queryTracker = new QueryHandler();
+			
+			Path queryFile = cmdArgs.getPath("-query");
+			try {
+				queryTracker.findExactMatches(queryFile, indexTracker);
+			} catch (NullPointerException e) {
+				System.out.println("The -query flag is missing a required value.\n");
+			} catch (IOException e) {
+				System.out.printf("Failed to read file at %s\n", queryFile);
+			}
+			
+			System.out.println(queryTracker);
+//			if (cmdArgs.hasFlag("-results")) {
+//				Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
+//			}
 		}
 	}
 }

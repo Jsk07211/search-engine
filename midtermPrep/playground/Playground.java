@@ -314,6 +314,5 @@ public class Playground {
 		printHash(four);
 		printHash(five);
 		printHash(five2);
-		
 	}
 }
