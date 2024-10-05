@@ -7,7 +7,9 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -140,5 +142,60 @@ public class QueryHandler {
 	@Override
 	public String toString() {
 		return queryIndex.toString();
+	}
+
+	/**
+	 * Check if query has been parsed
+	 * 
+	 * @param query query words to look for
+	 * @return true if query has been parsed, otherwise false
+	 */
+	public boolean hasQuery(String query) {
+		return queryIndex.containsKey(query);
+	}
+
+	/**
+	 * Check if file contains any of the given query words
+	 * 
+	 * @param query query words to look for
+	 * @param input name of file
+	 * @return true if file contains any query word, otherwise false
+	 */
+	public boolean hasInput(String query, String input) {
+		var metadata = queryIndex.get(query);
+		return metadata != null && metadata.containsKey(input);
+	}
+	
+	public Integer getCount(String query, String input) {
+		var inputs = queryIndex.get(query);
+		var inputMetadata = inputs != null ? inputs.get(input) : 0;
+		return inputMetadata;
+	}
+	
+	public Set<String> getQueries() {
+		return Collections.unmodifiableSet(queryIndex.keySet());
+	}
+
+	/**
+	 * For a given query, returns all files that contain words in query string
+	 * 
+	 * @param query query words to look for
+	 * @return a set of files that contains any word in query string
+	 */
+	public Set<String> getInputs(String query) {
+		var inputs = queryIndex.get(query);
+		return inputs != null? Collections.unmodifiableSet(inputs.keySet()) : Collections.emptySet();
+	}
+
+	/**
+	 * For a given query, returns all files and the total occurrence counts 
+	 * of words in the given query string
+	 * 
+	 * @param query query words to look for
+	 * @return a map of files to their respective total occurrence counts
+	 */
+	public Map<String, Integer> getInputsMetadata(String query) {
+		var inputs = queryIndex.get(query);
+		return inputs != null? Collections.unmodifiableMap(inputs) : Collections.emptyMap();
 	}
 }
