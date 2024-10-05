@@ -89,22 +89,26 @@ public class QueryHandler {
 		// CITE: https://stackoverflow.com/questions/599161/best-way-to-convert-an-arraylist-to-a-string
 		String key = String.join(" ", searchWords);
 
+		if (key.isBlank()) {
+			return;
+		}
+
 		var metadata = queryIndex.get(key);
 
 		if (metadata == null) {
 			// Never seen query; must parse
 			metadata = new TreeMap<>();
 			queryIndex.put(key, metadata);
+		}
 
-			// Search for exact matches
-			for (String word : searchWords) {
-				Set<String> files = tracker.viewWordInputs(word);
+		// Search for exact matches
+		for (String word : searchWords) {
+			Set<String> files = tracker.viewWordInputs(word);
 
-				for (String file : files) {
-					// Increments size
-					Integer size =  metadata.getOrDefault(key, 0) + tracker.numPositions(word, file);
-					metadata.put(file, size);
-				}
+			for (String file : files) {
+				// Increments size
+				Integer size =  metadata.getOrDefault(file, 0) + tracker.numPositions(word, file);
+				metadata.put(file, size);
 			}
 		}
 	}
@@ -165,13 +169,13 @@ public class QueryHandler {
 		var metadata = queryIndex.get(query);
 		return metadata != null && metadata.containsKey(input);
 	}
-	
+
 	public Integer getCount(String query, String input) {
 		var inputs = queryIndex.get(query);
 		var inputMetadata = inputs != null ? inputs.get(input) : 0;
 		return inputMetadata;
 	}
-	
+
 	public Set<String> getQueries() {
 		return Collections.unmodifiableSet(queryIndex.keySet());
 	}
