@@ -56,24 +56,30 @@ public class Driver {
 			}
 		}
 
-		// Handling queries
+		QueryHandler queryTracker = new QueryHandler();
+		QueryResults resultsTracker = new QueryResults();
+
+		// Handling exact query matching
 		if (cmdArgs.hasFlag("-query")) {
-			QueryHandler queryTracker = new QueryHandler();
-			QueryResults resultsTracker = new QueryResults();
 
 			Path queryFile = cmdArgs.getPath("-query");
 			try {
 				queryTracker.findExactMatches(queryFile, indexTracker);
 				resultsTracker.calculateScores(queryTracker, indexTracker);
-				
-				if (cmdArgs.hasFlag("-results")) {
-					Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
-					JsonWriter.writeQueryResults(resultsTracker, resultsFile);
-				}
 			} catch (NullPointerException e) {
 				System.out.println("The -query flag is missing a required value.\n");
 			} catch (IOException e) {
 				System.out.printf("Failed to read file at %s\n", queryFile);
+			}
+		}
+
+		// Writing query results to file
+		if (cmdArgs.hasFlag("-results")) {
+			Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
+			try {
+				JsonWriter.writeQueryResults(resultsTracker, resultsFile);
+			} catch (IOException e) {
+				System.out.printf("Failed to read file at %s\n", resultsFile);
 			}
 		}
 	}
