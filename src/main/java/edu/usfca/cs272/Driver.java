@@ -1,10 +1,6 @@
 package edu.usfca.cs272;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
@@ -69,7 +65,7 @@ public class Driver {
 			try {
 				queryTracker.findExactMatches(queryFile, indexTracker);
 				resultsTracker.calculateScores(queryTracker, indexTracker);
-				System.out.println(resultsTracker);
+				
 				if (cmdArgs.hasFlag("-results")) {
 					Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
 					JsonWriter.writeQueryResults(resultsTracker, resultsFile);

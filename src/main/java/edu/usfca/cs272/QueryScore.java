@@ -29,7 +29,7 @@ public class QueryScore implements Comparable<QueryScore>{
 
 	@Override
 	public int compareTo(QueryScore other) {
-		int diff = Double.compare(this.score, other.getScore());
+		int diff = Double.compare(other.getScore(), this.score);
 
 		if (diff == 0) {
 			diff = Integer.compare(other.getCount(), this.count);

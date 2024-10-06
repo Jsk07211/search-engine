@@ -89,7 +89,7 @@ public class QueryHandler {
 		// CITE: https://stackoverflow.com/questions/599161/best-way-to-convert-an-arraylist-to-a-string
 		String key = String.join(" ", searchWords);
 
-		if (key.isBlank()) {
+		if (key.isBlank() || queryIndex.containsKey(key)) {
 			return;
 		}
 
