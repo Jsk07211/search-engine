@@ -5,13 +5,13 @@ import java.text.DecimalFormat;
 public class QueryScore implements Comparable<QueryScore>{
 	/** Match count found within the text file location **/
 	private int count;
-	
+
 	/** Relevancy score of file for a query string **/
 	private double score;
-	
+
 	/** Name of file **/
 	private String location;
-	
+
 	/** Reusable decimal formatter */
 	private static final DecimalFormat FORMATTER = new DecimalFormat("0.00000000");
 
@@ -40,17 +40,17 @@ public class QueryScore implements Comparable<QueryScore>{
 		}
 		return diff;
 	}
-	
+
 	public String formatCount() {
-		return "\"count\": " + count;
+		return String.format("\"count\": %d\n", count);
 	}
-	
+
 	public String formatScore() {
-		return "\"score\": " + FORMATTER.format(score);
+		return String.format("\"score\": %s\n", FORMATTER.format(score));
 	}
-	
+
 	public String formatLocation() {
-		return "\"location\": " + location;
+		return String.format("\"where\": %s\n", location);
 	}
 
 	public int getCount() {

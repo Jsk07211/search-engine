@@ -428,6 +428,65 @@ public class JsonWriter {
 		}
 	}
 
+	public static void writeScore(QueryScore score, Writer writer, int indent) throws IOException {
+		writer.write("{\n");
+		JsonWriter.writeIndent(score.formatCount(), writer, indent+1);
+		JsonWriter.writeIndent(score.formatScore(), writer, indent+1);
+		JsonWriter.writeIndent(score.formatLocation(), writer, indent+1);
+		JsonWriter.writeIndent("}", writer, indent);
+		System.out.print(score.formatCount());
+		System.out.print(score.formatScore());
+	}
+
+	public static void writeScoreArrays(Collection<QueryScore> elements,
+			Writer writer, int indent) throws IOException {
+		writer.write("[");
+		var it = elements.iterator();
+
+		if (it.hasNext()) {
+			writer.write("\n");
+			JsonWriter.writeScore(it.next(), writer, indent+1);
+
+			while (it.hasNext()) {
+				writer.write(",\n");
+				JsonWriter.writeScore(it.next(), writer, indent+1);
+			}
+		}
+		writer.write("\n");
+		JsonWriter.writeIndent("]", writer, indent);		
+	}
+
+	public static void writeQueryResults(QueryResults results, Writer writer, 
+			int indent) throws IOException {
+		writer.write("{");
+
+		var it = results.viewQueries().iterator();
+
+		if (it.hasNext()) {
+			writer.write("\n");
+
+			String query = it.next();
+			JsonWriter.writeQuote(query, writer, indent+1);
+			writer.write(": ");
+			JsonWriter.writeScoreArrays(results.viewQueryScores(query), writer, indent+1);
+
+			while (it.hasNext()) {
+				query = it.next();
+				JsonWriter.writeQuote(query, writer, indent+1);
+				writer.write(": ");
+				JsonWriter.writeScoreArrays(results.viewQueryScores(query), writer, indent+1);
+			}
+		}
+		writer.write("\n");
+		JsonWriter.writeIndent("}", writer, indent);
+	}
+
+	public static void writeQueryResults(QueryResults results, Path path) throws IOException {
+		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
+			writeQueryResults(results, writer, 0);
+		}
+	}
+
 	/** Prevents instatiating this class of static methods **/
 	private JsonWriter() {}
 }

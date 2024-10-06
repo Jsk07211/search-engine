@@ -1,6 +1,10 @@
 package edu.usfca.cs272;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
@@ -55,20 +59,25 @@ public class Driver {
 				System.out.printf("Write to %s failed.\n", indexFile.toString());
 			}
 		}
-		
+
 		// Handling queries
 		if (cmdArgs.hasFlag("-query")) {
 			QueryHandler queryTracker = new QueryHandler();
 			QueryResults resultsTracker = new QueryResults();
-			
+
 			Path queryFile = cmdArgs.getPath("-query");
 			try {
 				queryTracker.findExactMatches(queryFile, indexTracker);
 				resultsTracker.calculateScores(queryTracker, indexTracker);
 				System.out.println(resultsTracker);
-//				if (cmdArgs.hasFlag("-results")) {
-//				Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
-//			}
+				if (cmdArgs.hasFlag("-results")) {
+					Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
+//					JsonWriter.writeQueryResults(resultsTracker, resultsFile);
+					resultsTracker.testJson(resultsFile);
+//					try (BufferedWriter writer = Files.newBufferedWriter(resultsFile, UTF_8)) {
+//						writer.write("WHAT");
+//					}
+				}
 			} catch (NullPointerException e) {
 				System.out.println("The -query flag is missing a required value.\n");
 			} catch (IOException e) {
