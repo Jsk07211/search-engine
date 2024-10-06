@@ -1,40 +1,43 @@
 package edu.usfca.cs272;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+/**
+ * Tracks results for all queries 
+ */
 public class QueryResults {
 	/** Map of query strings to sorted collection of query score objects **/
 	public final TreeMap<String, TreeSet<QueryScore>> results;
 
+	/** 
+	 *  Initializes the results map
+	 */
 	public QueryResults() {
 		this.results = new TreeMap<>();
 	}
 
-	public void testJson(Path path) throws IOException {
-		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
-			for (String key : results.keySet()) {
-				System.out.println(key);
-				for (QueryScore score : results.get(key)) {
-					JsonWriter.writeScore(score, writer, 0);
-				}
-			}
-		}
-	}
-
-	public void calculateScore(String query, TreeSet<QueryScore> scores, String input,
-			int count, int fileSize) {
+	/**
+	 * Calculates and adds the score for a query to a given list
+	 * 
+	 * @param scores a set of scores associated to a query
+	 * @param count word occurrences of query words within a given file
+	 * @param fileSize total size of file
+	 * @param input name of file
+	 */
+	public void calculateScore(TreeSet<QueryScore> scores, int count,
+			int fileSize, String input) {
 		scores.add(new QueryScore(count, fileSize, input));
 	}
 
+	/**
+	 * Calculates and adds the scores for multiple queries
+	 * 
+	 * @param queryTracker map of cleaned query string to their metadata
+	 * @param indexTracker map of word stems to their files and a list of word positions for mapped file
+	 */
 	public void calculateScores(QueryHandler queryTracker, InvertedIndex indexTracker) {
 		for (String query : queryTracker.getQueries()) {
 			var scores = results.get(query);
@@ -48,7 +51,7 @@ public class QueryResults {
 				var counts = indexTracker.viewCounts();
 
 				if (metadata != null) {
-					calculateScore(query, scores, input, metadata.get(input), counts.get(input));
+					calculateScore(scores, metadata.get(input), counts.get(input), input);
 				}
 			}
 		}

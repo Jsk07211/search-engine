@@ -61,7 +61,6 @@ public class Driver {
 
 		// Handling exact query matching
 		if (cmdArgs.hasFlag("-query")) {
-
 			Path queryFile = cmdArgs.getPath("-query");
 			try {
 				queryTracker.findExactMatches(queryFile, indexTracker);

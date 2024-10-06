@@ -170,12 +170,25 @@ public class QueryHandler {
 		return metadata != null && metadata.containsKey(input);
 	}
 
+	/**
+	 * For a given file containing words in a given query, get the number of occurrences
+	 * of those query words within the file
+	 * 
+	 * @param query query words to look for
+	 * @param input name of file
+	 * @return the number of occurrences of the given query words within the given file
+	 */
 	public Integer getCount(String query, String input) {
 		var inputs = queryIndex.get(query);
 		var inputMetadata = inputs != null ? inputs.get(input) : 0;
 		return inputMetadata;
 	}
 
+	/**
+	 * Return all unique parsed and cleaned queries
+	 * 
+	 * @return an unmodifiable set of parsed queries
+	 */
 	public Set<String> getQueries() {
 		return Collections.unmodifiableSet(queryIndex.keySet());
 	}

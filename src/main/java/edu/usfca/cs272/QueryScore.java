@@ -2,6 +2,9 @@ package edu.usfca.cs272;
 
 import java.text.DecimalFormat;
 
+/**
+ * Relevancy score of a file for a given search query
+ */
 public class QueryScore implements Comparable<QueryScore>{
 	/** Match count found within the text file location **/
 	private int count;
@@ -10,21 +13,26 @@ public class QueryScore implements Comparable<QueryScore>{
 	private double score;
 
 	/** Name of file **/
-	private String location;
+	private String input;
 
 	/** Reusable decimal formatter */
 	private static final DecimalFormat FORMATTER = new DecimalFormat("0.00000000");
 
-	public QueryScore(int count, int fileSize, String location) {
+	/**
+	 * @param count word occurrences of query words within a given file
+	 * @param fileSize total size of file
+	 * @param input name of file
+	 */
+	public QueryScore(int count, int fileSize, String input) {
 		this.count = count;
 		this.score = fileSize > 0 ? (double)count/fileSize : 0;
-		this.location = location;
+		this.input = input;
 	}
 
 	@Override
 	public String toString() {
 		return String.format("\"count\": %d,\n\"score\": %s,\n,\"where\": %s\n",
-				count, FORMATTER.format(score), location);
+				count, FORMATTER.format(score), input);
 	}
 
 	@Override
@@ -35,33 +43,63 @@ public class QueryScore implements Comparable<QueryScore>{
 			diff = Integer.compare(other.getCount(), this.count);
 
 			if (diff == 0) {
-				diff = this.location.compareToIgnoreCase(other.getLocation());
+				diff = this.input.compareToIgnoreCase(other.getInput());
 			}
 		}
 		return diff;
 	}
 
+	/**
+	 * JSON-formatted string for count
+	 * 
+	 * @return formatted count string
+	 */
 	public String formatCount() {
 		return String.format("\"count\": %d", count);
 	}
 
+	/**
+	 * JSON-formatted string for score
+	 * 
+	 * @return formatted score string
+	 */
 	public String formatScore() {
 		return String.format("\"score\": %s", FORMATTER.format(score));
 	}
 
+	/**
+	 * JSON-formatted string for input
+	 * 
+	 * @return formatted input string
+	 */
 	public String formatLocation() {
-		return String.format("\"where\": \"%s\"", location);
+		return String.format("\"where\": \"%s\"", input);
 	}
 
+	/**
+	 * Getter for count
+	 * 
+	 * @return count
+	 */
 	public int getCount() {
 		return count;
 	}
 
+	/**
+	 * Getter for score
+	 * 
+	 * @return score
+	 */
 	public double getScore() {
 		return score;
 	}
 
-	public String getLocation() {
-		return location;
+	/**
+	 * Getter for input
+	 * 
+	 * @return input
+	 */
+	public String getInput() {
+		return input;
 	}
 }

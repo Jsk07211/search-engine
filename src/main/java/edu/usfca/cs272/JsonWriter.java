@@ -428,6 +428,20 @@ public class JsonWriter {
 		}
 	}
 
+	/**
+	 * Writes the QueryScore object to file.
+	 * @param score score object for a particular query string for a particular file
+	 * @param writer the writer to use
+	 * @param indent the initial indent level; the first bracket is not indented,
+	 *   inner elements are indented by one, and the last bracket is indented at
+	 *   the initial indentation level
+	 *
+	 * @throws IOException if an IO error occurs 
+	 *
+	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
+	 * @see StandardCharsets#UTF_8
+	 * @see #writeArrayObjects(Collection)
+	 */
 	public static void writeScore(QueryScore score, Writer writer, int indent) throws IOException {
 		JsonWriter.writeIndent("{", writer, indent);
 		writer.write("\n");
@@ -440,6 +454,20 @@ public class JsonWriter {
 		JsonWriter.writeIndent("}", writer, indent);
 	}
 
+	/**
+	 * Writes the elements as a pretty JSON array with QueryScore object to file.
+	 * @param elements the elements to use
+	 * @param writer the writer to use
+	 * @param indent the initial indent level; the first bracket is not indented,
+	 *   inner elements are indented by one, and the last bracket is indented at
+	 *   the initial indentation level
+	 *
+	 * @throws IOException if an IO error occurs 
+	 *
+	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
+	 * @see StandardCharsets#UTF_8
+	 * @see #writeArrayObjects(Collection)
+	 */
 	public static void writeScoreArrays(Collection<QueryScore> elements,
 			Writer writer, int indent) throws IOException {
 		writer.write("[");
@@ -458,6 +486,20 @@ public class JsonWriter {
 		JsonWriter.writeIndent("]", writer, indent);		
 	}
 
+	/**
+	 * Writes the elements as a pretty JSON array with nested QueryScore object to file.
+	 * @param results the query results to use
+	 * @param writer the writer to use
+	 * @param indent the initial indent level; the first bracket is not indented,
+	 *   inner elements are indented by one, and the last bracket is indented at
+	 *   the initial indentation level
+	 *
+	 * @throws IOException if an IO error occurs 
+	 *
+	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
+	 * @see StandardCharsets#UTF_8
+	 * @see #writeArrayObjects(Collection)
+	 */
 	public static void writeQueryResults(QueryResults results, Writer writer, 
 			int indent) throws IOException {
 		writer.write("{");
@@ -484,6 +526,19 @@ public class JsonWriter {
 		JsonWriter.writeIndent("}", writer, indent);
 	}
 
+	/**
+	 * Writes the elements as a pretty JSON array with nested QueryScore object to file.
+	 * @param results the query results to use
+	 *   inner elements are indented by one, and the last bracket is indented at
+	 *   the initial indentation level
+	 * @param path the file path to use
+	 *
+	 * @throws IOException if an IO error occurs 
+	 *
+	 * @see Files#newBufferedReader(Path, java.nio.charset.Charset)
+	 * @see StandardCharsets#UTF_8
+	 * @see #writeArrayObjects(Collection)
+	 */
 	public static void writeQueryResults(QueryResults results, Path path) throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeQueryResults(results, writer, 0);
