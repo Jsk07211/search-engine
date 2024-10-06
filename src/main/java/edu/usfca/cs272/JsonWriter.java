@@ -429,13 +429,15 @@ public class JsonWriter {
 	}
 
 	public static void writeScore(QueryScore score, Writer writer, int indent) throws IOException {
-		writer.write("{\n");
+		JsonWriter.writeIndent("{", writer, indent);
+		writer.write("\n");
 		JsonWriter.writeIndent(score.formatCount(), writer, indent+1);
+		writer.write(",\n");
 		JsonWriter.writeIndent(score.formatScore(), writer, indent+1);
+		writer.write(",\n");
 		JsonWriter.writeIndent(score.formatLocation(), writer, indent+1);
+		writer.write("\n");
 		JsonWriter.writeIndent("}", writer, indent);
-		System.out.print(score.formatCount());
-		System.out.print(score.formatScore());
 	}
 
 	public static void writeScoreArrays(Collection<QueryScore> elements,
@@ -471,6 +473,7 @@ public class JsonWriter {
 			JsonWriter.writeScoreArrays(results.viewQueryScores(query), writer, indent+1);
 
 			while (it.hasNext()) {
+				writer.write(",\n");
 				query = it.next();
 				JsonWriter.writeQuote(query, writer, indent+1);
 				writer.write(": ");

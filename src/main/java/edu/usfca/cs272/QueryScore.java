@@ -42,15 +42,15 @@ public class QueryScore implements Comparable<QueryScore>{
 	}
 
 	public String formatCount() {
-		return String.format("\"count\": %d\n", count);
+		return String.format("\"count\": %d", count);
 	}
 
 	public String formatScore() {
-		return String.format("\"score\": %s\n", FORMATTER.format(score));
+		return String.format("\"score\": %s", FORMATTER.format(score));
 	}
 
 	public String formatLocation() {
-		return String.format("\"where\": %s\n", location);
+		return String.format("\"where\": \"%s\"", location);
 	}
 
 	public int getCount() {

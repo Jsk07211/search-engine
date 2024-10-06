@@ -72,11 +72,7 @@ public class Driver {
 				System.out.println(resultsTracker);
 				if (cmdArgs.hasFlag("-results")) {
 					Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
-//					JsonWriter.writeQueryResults(resultsTracker, resultsFile);
-					resultsTracker.testJson(resultsFile);
-//					try (BufferedWriter writer = Files.newBufferedWriter(resultsFile, UTF_8)) {
-//						writer.write("WHAT");
-//					}
+					JsonWriter.writeQueryResults(resultsTracker, resultsFile);
 				}
 			} catch (NullPointerException e) {
 				System.out.println("The -query flag is missing a required value.\n");
