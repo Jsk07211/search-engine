@@ -2,6 +2,8 @@ package edu.usfca.cs272;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Class responsible for running this project based on the provided command-line
@@ -63,8 +65,13 @@ public class Driver {
 		if (cmdArgs.hasFlag("-query")) {
 			Path queryFile = cmdArgs.getPath("-query");
 			try {
-				queryTracker.findExactMatches(queryFile, indexTracker);
-				resultsTracker.calculateScores(queryTracker, indexTracker);
+				if (cmdArgs.hasFlag("-partial")) {
+					queryTracker.findPartialMatches(queryFile, indexTracker);
+					resultsTracker.calculateScores(queryTracker, indexTracker);
+				} else {
+					queryTracker.findExactMatches(queryFile, indexTracker);
+					resultsTracker.calculateScores(queryTracker, indexTracker);
+				}
 			} catch (NullPointerException e) {
 				System.out.println("The -query flag is missing a required value.\n");
 			} catch (IOException e) {
