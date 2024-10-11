@@ -15,14 +15,14 @@ import opennlp.tools.stemmer.Stemmer;
 public class PartialMatcher implements QueryMatcher {
 	/** Map of cleaned query string to their metadata **/
 	private final TreeMap<String, TreeMap<String, Integer>> queryIndex;
-	
+
 	/** 
 	 *  Initializes searchWords map
 	 */
 	public PartialMatcher() {
 		queryIndex = new TreeMap<>();
 	}
-	
+
 	@Override
 	public void findMatch(String query, InvertedIndex tracker, Stemmer stemmer) {
 		TreeSet<String> searchWords = parseQuery(query, stemmer);
@@ -55,7 +55,7 @@ public class PartialMatcher implements QueryMatcher {
 			}
 		}
 	}
-	
+
 	@Override
 	public String toString() {
 		return queryIndex.toString();

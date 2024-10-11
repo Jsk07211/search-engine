@@ -32,7 +32,7 @@ public interface QueryMatcher {
 
 		return searchWords;
 	}
-	
+
 	/**
 	 * Populates queryIndex with matches for a single-line query
 	 * 
@@ -82,7 +82,7 @@ public interface QueryMatcher {
 			}
 		}
 	}
-	
+
 	/**
 	 * Check if query has been parsed
 	 * 
@@ -90,7 +90,7 @@ public interface QueryMatcher {
 	 * @return true if query has been parsed, otherwise false
 	 */
 	public boolean hasQuery(String query);
-	
+
 	/**
 	 * Check if file contains any of the given query words
 	 * 
@@ -99,7 +99,7 @@ public interface QueryMatcher {
 	 * @return true if file contains any query word, otherwise false
 	 */
 	public boolean hasInput(String query, String input);
-	
+
 	/**
 	 * For a given file containing words in a given query, get the number of occurrences
 	 * of those query words within the file
@@ -109,14 +109,14 @@ public interface QueryMatcher {
 	 * @return the number of occurrences of the given query words within the given file
 	 */
 	public Integer getCount(String query, String input);
-	
+
 	/**
 	 * Return all unique parsed and cleaned queries
 	 * 
 	 * @return an unmodifiable set of parsed queries
 	 */
 	public Set<String> getQueries();
-	
+
 	/**
 	 * For a given query, returns all files that contain words in query string
 	 * 
@@ -124,7 +124,7 @@ public interface QueryMatcher {
 	 * @return a set of files that contains any word in query string
 	 */
 	public Set<String> getInputs(String query);
-	
+
 	/**
 	 * For a given query, returns all files and the total occurrence counts 
 	 * of words in the given query string
