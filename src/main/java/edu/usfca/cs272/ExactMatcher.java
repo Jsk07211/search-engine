@@ -18,7 +18,8 @@ import opennlp.tools.stemmer.Stemmer;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
- * Parses queries and looks for metadata relating to string query
+ * For each unique multi-word query line, finds exact matches that start with a
+ * query word from the inverted index and generate a search result for each match.
  */
 public class ExactMatcher implements QueryMatcher {
 	/** Map of cleaned query string to their metadata **/
@@ -29,20 +30,6 @@ public class ExactMatcher implements QueryMatcher {
 	 */
 	public ExactMatcher() {
 		queryIndex = new TreeMap<>();
-	}
-
-	/**
-	 * Split and clean query tokens and populates a set with unique word stems
-	 * 
-	 * @param query multi-word query string
-	 * @param stemmer stemmer to use
-	 * @return a set of parsed unique search words
-	 */
-	public TreeSet<String> parseQuery(String query, Stemmer stemmer) {
-		TreeSet<String> searchWords = new TreeSet<>();
-		FileStemmer.addStems(query, stemmer, searchWords);
-
-		return searchWords;
 	}
 
 	@Override
@@ -71,39 +58,6 @@ public class ExactMatcher implements QueryMatcher {
 				// Increments size
 				Integer size =  metadata.getOrDefault(file, 0) + tracker.numPositions(word, file);
 				metadata.put(file, size);
-			}
-		}
-	}
-
-	// Partial searches
-	/**
-	 * Populates queryIndex with exact matches for a single-line query
-	 * 
-	 * @param query query string to get exact match for
-	 * @param tracker object that tracks data for a directory of files or a single file
-	 */
-	public void findPartialMatch(String query, InvertedIndex tracker) {
-		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
-		TreeSet<String> searchWords = parseQuery(query, stemmer);
-		// CITE: https://stackoverflow.com/questions/599161/best-way-to-convert-an-arraylist-to-a-string
-		String key = String.join(" ", searchWords);
-
-		var metadata = queryIndex.get(key);
-
-		if (metadata == null) {
-			// Never seen query; must parse
-			metadata = new TreeMap<>();
-			queryIndex.put(key, metadata);
-
-			// Search for exact matches
-			for (String word : searchWords) {
-				Set<String> files = tracker.viewWordInputs(word);
-
-				for (String file : files) {
-					// Increments size
-					Integer size =  metadata.getOrDefault(key, 0) + tracker.numPositions(word, file);
-					metadata.put(file, size);
-				}
 			}
 		}
 	}
