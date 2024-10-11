@@ -18,7 +18,7 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
 /**
  * Parses queries and looks for metadata relating to string query
  */
-public interface QueryMatcher {
+public abstract class QueryMatcher {
 	/**
 	 * Split and clean query tokens and populates a set with unique word stems
 	 * 
@@ -26,7 +26,7 @@ public interface QueryMatcher {
 	 * @param stemmer stemmer to use
 	 * @return a set of parsed unique search words
 	 */
-	public default TreeSet<String> parseQuery(String query, Stemmer stemmer) {
+	public TreeSet<String> parseQuery(String query, Stemmer stemmer) {
 		TreeSet<String> searchWords = new TreeSet<>();
 		FileStemmer.addStems(query, stemmer, searchWords);
 
@@ -40,7 +40,7 @@ public interface QueryMatcher {
 	 * @param tracker object that tracks data for a directory of files or a single file
 	 * @param stemmer stemmer to use
 	 */
-	public void findMatch(String query, InvertedIndex tracker, Stemmer stemmer);
+	public abstract void findMatch(String query, InvertedIndex tracker, Stemmer stemmer);
 
 	/**
 	 * Populates queryIndex with matches for a single-line query
@@ -48,7 +48,7 @@ public interface QueryMatcher {
 	 * @param query query string to get exact match for
 	 * @param tracker object that tracks data for a directory of files or a single file
 	 */
-	public default void findMatch(String query, InvertedIndex tracker) {
+	public void findMatch(String query, InvertedIndex tracker) {
 		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 		findMatch(query, tracker, stemmer);
 	}
@@ -59,7 +59,7 @@ public interface QueryMatcher {
 	 * @param queries list of queries to look for
 	 * @param tracker object that tracks data for a directory of files or a single file
 	 */
-	public default void findMatches(List<String> queries, InvertedIndex tracker) {
+	public void findMatches(List<String> queries, InvertedIndex tracker) {
 		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 		for (String query : queries) {
 			findMatch(query, tracker, stemmer);
@@ -73,7 +73,7 @@ public interface QueryMatcher {
 	 * @param tracker object that tracks data for a directory of files or a single file
 	 * @throws IOException if unable to read or parse file
 	 */
-	public default void findMatches(Path queryFile, InvertedIndex tracker) throws IOException {
+	public void findMatches(Path queryFile, InvertedIndex tracker) throws IOException {
 		String line;
 		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
@@ -89,7 +89,7 @@ public interface QueryMatcher {
 	 * @param query query words to look for
 	 * @return true if query has been parsed, otherwise false
 	 */
-	public boolean hasQuery(String query);
+	public abstract boolean hasQuery(String query);
 
 	/**
 	 * Check if file contains any of the given query words
@@ -98,7 +98,7 @@ public interface QueryMatcher {
 	 * @param input name of file
 	 * @return true if file contains any query word, otherwise false
 	 */
-	public boolean hasInput(String query, String input);
+	public abstract boolean hasInput(String query, String input);
 
 	/**
 	 * For a given file containing words in a given query, get the number of occurrences
@@ -108,14 +108,14 @@ public interface QueryMatcher {
 	 * @param input name of file
 	 * @return the number of occurrences of the given query words within the given file
 	 */
-	public Integer getCount(String query, String input);
+	public abstract Integer getCount(String query, String input);
 
 	/**
 	 * Return all unique parsed and cleaned queries
 	 * 
 	 * @return an unmodifiable set of parsed queries
 	 */
-	public Set<String> getQueries();
+	public abstract Set<String> getQueries();
 
 	/**
 	 * For a given query, returns all files that contain words in query string
@@ -123,7 +123,7 @@ public interface QueryMatcher {
 	 * @param query query words to look for
 	 * @return a set of files that contains any word in query string
 	 */
-	public Set<String> getInputs(String query);
+	public abstract Set<String> getInputs(String query);
 
 	/**
 	 * For a given query, returns all files and the total occurrence counts 
@@ -132,5 +132,5 @@ public interface QueryMatcher {
 	 * @param query query words to look for
 	 * @return a map of files to their respective total occurrence counts
 	 */
-	public Map<String, Integer> getInputsMetadata(String query);
+	public abstract Map<String, Integer> getInputsMetadata(String query);
 }

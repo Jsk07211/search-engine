@@ -12,7 +12,7 @@ import opennlp.tools.stemmer.Stemmer;
  * For each unique multi-word query line, finds exact matches that start with a
  * query word from the inverted index and generate a search result for each match.
  */
-public class ExactMatcher implements QueryMatcher {
+public class ExactMatcher extends QueryMatcher {
 	/** Map of cleaned query string to their metadata **/
 	private TreeMap<String, TreeMap<String, Integer>> queryIndex;
 
