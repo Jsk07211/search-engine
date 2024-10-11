@@ -56,11 +56,12 @@ public class Driver {
 			}
 		}
 
-		QueryMatcher queryTracker = cmdArgs.hasFlag("-partial") ? new PartialMatcher() : new ExactMatcher();
 		QueryResults resultsTracker = new QueryResults();
 
-		// Handling exact query matching
+		// Handling query matching
 		if (cmdArgs.hasFlag("-query")) {
+			// Deciding how to handle query word matching
+			QueryMatcher queryTracker = cmdArgs.hasFlag("-partial") ? new PartialMatcher() : new ExactMatcher();
 			Path queryFile = cmdArgs.getPath("-query");
 			try {
 				queryTracker.findMatches(queryFile, indexTracker);

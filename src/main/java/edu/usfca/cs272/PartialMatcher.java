@@ -41,7 +41,7 @@ public class PartialMatcher implements QueryMatcher {
 			queryIndex.put(key, metadata);
 		}
 
-		// Search for exact matches
+		// Search for partial matches
 		for (String word : searchWords) {
 			for (String partial : tracker.viewUniqueWords()) {
 				if (partial.startsWith(word)) {
