@@ -58,7 +58,7 @@ public class Driver {
 			}
 		}
 
-		QueryHandler queryTracker = new QueryHandler();
+		QueryMatcher queryTracker = new ExactMatcher();
 		QueryResults resultsTracker = new QueryResults();
 
 		// Handling exact query matching
@@ -66,10 +66,10 @@ public class Driver {
 			Path queryFile = cmdArgs.getPath("-query");
 			try {
 				if (cmdArgs.hasFlag("-partial")) {
-					queryTracker.findPartialMatches(queryFile, indexTracker);
+//					queryTracker.findPartialMatches(queryFile, indexTracker);
 					resultsTracker.calculateScores(queryTracker, indexTracker);
 				} else {
-					queryTracker.findExactMatches(queryFile, indexTracker);
+					queryTracker.findMatches(queryFile, indexTracker);
 					resultsTracker.calculateScores(queryTracker, indexTracker);
 				}
 			} catch (NullPointerException e) {

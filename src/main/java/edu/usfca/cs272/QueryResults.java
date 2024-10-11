@@ -38,7 +38,7 @@ public class QueryResults {
 	 * @param queryTracker map of cleaned query string to their metadata
 	 * @param indexTracker map of word stems to their files and a list of word positions for mapped file
 	 */
-	public void calculateScores(QueryHandler queryTracker, InvertedIndex indexTracker) {
+	public void calculateScores(QueryMatcher queryTracker, InvertedIndex indexTracker) {
 		for (String query : queryTracker.getQueries()) {
 			var scores = results.get(query);
 
