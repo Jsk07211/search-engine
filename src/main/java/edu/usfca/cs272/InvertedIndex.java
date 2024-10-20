@@ -279,4 +279,30 @@ public class InvertedIndex {
 	public void indexJson(Path indexFile) throws IOException { 
 		JsonWriter.writeMapObjects(invertedIndex, indexFile);
 	}
+	
+	/* TODO
+	public TreeSet<QueryScore> partialSearch(Set<String> searchWords) {
+		TreeMap<String, Integer> metadata = new TreeMap<>();
+		TreeSet<QueryScore> scores = new TreeSet<>();
+		
+		for (String word : searchWords) {
+			for (String partial : viewUniqueWords()) {
+				if (partial.startsWith(word)) {
+					Set<String> files = viewWordInputs(partial);
+					for (String file : files) {
+						// Increments size
+						Integer size =  metadata.getOrDefault(file, 0) + numPositions(partial, file);
+						metadata.put(file, size);
+					}
+				}
+			}
+		}
+		
+		...put the calc score logic here
+		
+		return scores;
+	}
+	
+	do this with exactSearch too
+	*/
 }

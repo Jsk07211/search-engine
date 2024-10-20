@@ -18,7 +18,8 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
 /**
  * Parses queries and looks for metadata relating to string query
  */
-public abstract class QueryMatcher {
+public interface QueryMatcher {
+	// TODO Use FileStemmer.uniqueStems(...)
 	/**
 	 * Split and clean query tokens and populates a set with unique word stems
 	 * 

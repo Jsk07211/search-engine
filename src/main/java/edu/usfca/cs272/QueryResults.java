@@ -5,6 +5,10 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+/*
+ * TODO Combine together the QueryMatcher and QueryResults classes into QueryProcessor
+ */
+
 /**
  * Tracks results for all queries 
  */
@@ -12,12 +16,39 @@ public class QueryResults {
 	/** Map of query strings to sorted collection of query score objects **/
 	public final TreeMap<String, TreeSet<QueryScore>> results;
 
+	// TODO public Function<Set<String>, ...> searchFunction;
+	
+	
 	/** 
 	 *  Initializes the results map
 	 */
 	public QueryResults() {
 		this.results = new TreeMap<>();
 	}
+	
+	/* TODO 
+	public QueryResults(boolean partial) {
+		this.results = new TreeMap<>();
+		
+		if (partial) {
+			searchFunction = index::partialSearch;
+		}
+		else {
+			...
+		}
+	}
+	
+	public void findMatches(Path queryFile, InvertedIndex tracker) throws IOException {
+		String line;
+		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
+		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
+			while ((line = reader.readLine()) != null) {
+				var queries = FileStemmer.uniqueStems(line, stemmer);
+				var results = call searchFunction
+			}
+		}
+	}
+	*/
 
 	/**
 	 * Calculates and adds the score for a query to a given list
@@ -31,7 +62,10 @@ public class QueryResults {
 			int fileSize, String input) {
 		scores.add(new QueryScore(count, fileSize, input));
 	}
+	
+	
 
+	// TODO This gets embedded into the exact/partial search methods instead 
 	/**
 	 * Calculates and adds the scores for multiple queries
 	 * 
