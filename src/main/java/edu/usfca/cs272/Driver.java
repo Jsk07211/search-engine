@@ -56,7 +56,7 @@ public class Driver {
 			}
 		}
 
-		QueryResults results = new QueryResults(cmdArgs.hasFlag("-partial"), indexTracker);
+		QueryProcessor results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
 
 		// Handling query matching
 		if (cmdArgs.hasFlag("-query")) {

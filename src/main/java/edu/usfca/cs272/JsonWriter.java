@@ -500,7 +500,7 @@ public class JsonWriter {
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeArrayObjects(Collection)
 	 */
-	public static void writeQueryResults(QueryResults results, Writer writer, 
+	public static void writeQueryResults(QueryProcessor results, Writer writer, 
 			int indent) throws IOException {
 		writer.write("{");
 
@@ -539,7 +539,7 @@ public class JsonWriter {
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeArrayObjects(Collection)
 	 */
-	public static void writeQueryResults(QueryResults results, Path path) throws IOException {
+	public static void writeQueryResults(QueryProcessor results, Path path) throws IOException {
 		try (BufferedWriter writer = Files.newBufferedWriter(path, UTF_8)) {
 			writeQueryResults(results, writer, 0);
 		}

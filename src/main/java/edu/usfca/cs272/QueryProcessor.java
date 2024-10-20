@@ -22,21 +22,29 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
 /**
  * Tracks results for all queries 
  */
-public class QueryResults {
+public class QueryProcessor {
 	/** Map of query strings to sorted collection of query score objects **/
 	public final TreeMap<String, TreeSet<QueryScore>> results;
 
+	/** Function to carry out either exact or partial search **/
 	public Function<Set<String>, TreeSet<QueryScore>> searchFunction;
 
 
 	/** 
 	 *  Initializes the results map
 	 */
-	public QueryResults() {
+	public QueryProcessor() {
 		this.results = new TreeMap<>();
 	}
 
-	public QueryResults(boolean partial, InvertedIndex tracker) {
+	
+	/**
+	 * Initializes the results map
+	 * 
+	 * @param partial true if search should be partial match, false if search should be exact match
+	 * @param tracker map of word stems to their files and a list of word positions for mapped file
+	 */
+	public QueryProcessor(boolean partial, InvertedIndex tracker) {
 		this.results = new TreeMap<>();
 
 		if (partial) {
@@ -47,6 +55,14 @@ public class QueryResults {
 		}
 	}
 
+	/**
+	 * Populates results with relevancy scores of each file for a given query 
+	 * in list of single-line queries
+	 * 
+	 * @param queryFile file containing queries to look for
+	 * @param tracker object that tracks data for a directory of files or a single file
+	 * @throws IOException if an IO error occurs 
+	 */
 	public void findMatches(Path queryFile, InvertedIndex tracker) throws IOException {
 		String line;
 		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
