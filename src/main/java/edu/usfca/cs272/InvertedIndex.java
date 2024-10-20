@@ -148,7 +148,8 @@ public class InvertedIndex {
 		for (String word : searchWords) {
 			for (String partial : invertedIndex.keySet()) {
 				if (partial.startsWith(word)) {
-					Set<String> inputs = invertedIndex.get(partial).keySet();
+					var inputsMetadata = invertedIndex.get(partial);
+					var inputs = inputsMetadata != null ? inputsMetadata.keySet() : null;
 					for (String input : inputs) {
 						// Increments size
 						Integer size =  metadata.getOrDefault(input, 0) + numPositions(partial, input);
