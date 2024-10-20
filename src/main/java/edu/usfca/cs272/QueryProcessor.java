@@ -37,7 +37,7 @@ public class QueryProcessor {
 		this.results = new TreeMap<>();
 	}
 
-	
+
 	/**
 	 * Initializes the results map
 	 * 
@@ -51,7 +51,6 @@ public class QueryProcessor {
 			searchFunction = tracker::partialSearch;
 		} else {
 			searchFunction = tracker::exactSearch;
-//			searchFunction = tracker::partialSearch;
 		}
 	}
 

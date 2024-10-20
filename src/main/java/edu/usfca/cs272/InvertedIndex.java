@@ -120,7 +120,6 @@ public class InvertedIndex {
 		wordPositions.add(position);
 	}
 
-	// TODO This gets embedded into the exact/partial search methods instead 
 	/**
 	 * Calculates and adds the scores for multiple files
 	 * @param metadata map of files to their relative occurrence frequency of query string words
