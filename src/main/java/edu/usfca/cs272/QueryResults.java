@@ -42,8 +42,8 @@ public class QueryResults {
 		if (partial) {
 			searchFunction = tracker::partialSearch;
 		} else {
-//			searchFunction = tracker::exactSearch;
-			searchFunction = tracker::partialSearch;
+			searchFunction = tracker::exactSearch;
+//			searchFunction = tracker::partialSearch;
 		}
 	}
 

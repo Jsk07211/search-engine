@@ -139,6 +139,32 @@ public class InvertedIndex {
 	 * @param searchWords query words to look for
 	 * @return scores for each file containing words from the given single-line query
 	 */
+	public TreeSet<QueryScore> exactSearch(Set<String> searchWords) {
+		// Maps files to their relative occurrence frequency of query string words
+		TreeMap<String, Integer> metadata = new TreeMap<>();
+		TreeSet<QueryScore> scores = new TreeSet<>();
+
+		// Search for exact matches
+		for (String word : searchWords) {
+			var inputsMetadata = invertedIndex.get(word);
+			if (inputsMetadata != null) {
+				for (String input : inputsMetadata.keySet()) {
+					// Increments size
+					Integer size =  metadata.getOrDefault(input, 0) + numPositions(word, input);
+					metadata.put(input, size);
+				}
+			}
+		}
+
+		calculateScores(metadata, scores);
+		return scores;
+	}
+
+	/**
+	 * Populates queryIndex with partial matches for a single-line query
+	 * @param searchWords query words to look for
+	 * @return scores for each file containing words from the given single-line query
+	 */
 	public TreeSet<QueryScore> partialSearch(Set<String> searchWords) {
 		// Maps files to their relative occurrence frequency of query string words
 		TreeMap<String, Integer> metadata = new TreeMap<>();
@@ -149,17 +175,18 @@ public class InvertedIndex {
 			for (String partial : invertedIndex.keySet()) {
 				if (partial.startsWith(word)) {
 					var inputsMetadata = invertedIndex.get(partial);
-					var inputs = inputsMetadata != null ? inputsMetadata.keySet() : null;
-					for (String input : inputs) {
-						// Increments size
-						Integer size =  metadata.getOrDefault(input, 0) + numPositions(partial, input);
-						metadata.put(input, size);
+					if (inputsMetadata != null) {
+						for (String input : inputsMetadata.keySet()) {
+							// Increments size
+							Integer size =  metadata.getOrDefault(input, 0) + numPositions(partial, input);
+							metadata.put(input, size);
+						}
 					}
 				}
 			}
 		}
-		calculateScores(metadata, scores);
 
+		calculateScores(metadata, scores);
 		return scores;
 	}
 
