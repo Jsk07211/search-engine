@@ -14,11 +14,6 @@ import java.util.TreeSet;
 import java.util.function.Function;
 
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
-
-/*
- * TODO Combine together the QueryMatcher and QueryResults classes into QueryProcessor
- */
-
 /**
  * Tracks results for all queries 
  */
