@@ -12,7 +12,7 @@ import opennlp.tools.stemmer.Stemmer;
  * For each unique multi-word query line, finds partial matches that start with a
  * query word from the inverted index and generate a search result for each match.
  */
-public class PartialMatcher implements QueryMatcher {
+public class PartialMatcher extends QueryMatcher {
 	/** Map of cleaned query string to their metadata **/
 	private final TreeMap<String, TreeMap<String, Integer>> queryIndex;
 
