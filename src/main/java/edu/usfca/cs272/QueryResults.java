@@ -1,9 +1,19 @@
 package edu.usfca.cs272;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static opennlp.tools.stemmer.snowball.SnowballStemmer.ALGORITHM.ENGLISH;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
+
+import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /*
  * TODO Combine together the QueryMatcher and QueryResults classes into QueryProcessor
@@ -16,76 +26,44 @@ public class QueryResults {
 	/** Map of query strings to sorted collection of query score objects **/
 	public final TreeMap<String, TreeSet<QueryScore>> results;
 
-	// TODO public Function<Set<String>, ...> searchFunction;
-	
-	
+	public Function<Set<String>, TreeSet<QueryScore>> searchFunction;
+
+
 	/** 
 	 *  Initializes the results map
 	 */
 	public QueryResults() {
 		this.results = new TreeMap<>();
 	}
-	
-	/* TODO 
-	public QueryResults(boolean partial) {
+
+	public QueryResults(boolean partial, InvertedIndex tracker) {
 		this.results = new TreeMap<>();
-		
+
 		if (partial) {
-			searchFunction = index::partialSearch;
-		}
-		else {
-			...
+			searchFunction = tracker::partialSearch;
+		} else {
+//			searchFunction = tracker::exactSearch;
+			searchFunction = tracker::partialSearch;
 		}
 	}
-	
+
 	public void findMatches(Path queryFile, InvertedIndex tracker) throws IOException {
 		String line;
 		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
-				var queries = FileStemmer.uniqueStems(line, stemmer);
-				var results = call searchFunction
-			}
-		}
-	}
-	*/
+				var searchWords = FileStemmer.uniqueStems(line, stemmer);
 
-	/**
-	 * Calculates and adds the score for a query to a given list
-	 * 
-	 * @param scores a set of scores associated to a query
-	 * @param count word occurrences of query words within a given file
-	 * @param fileSize total size of file
-	 * @param input name of file
-	 */
-	public void calculateScore(TreeSet<QueryScore> scores, int count,
-			int fileSize, String input) {
-		scores.add(new QueryScore(count, fileSize, input));
-	}
-	
-	
+				if (searchWords.size() != 0) {
+					String key = String.join(" ", searchWords);
 
-	// TODO This gets embedded into the exact/partial search methods instead 
-	/**
-	 * Calculates and adds the scores for multiple queries
-	 * 
-	 * @param queryTracker map of cleaned query string to their metadata
-	 * @param indexTracker map of word stems to their files and a list of word positions for mapped file
-	 */
-	public void calculateScores(QueryMatcher queryTracker, InvertedIndex indexTracker) {
-		for (String query : queryTracker.getQueries()) {
-			var scores = results.get(query);
+					var queryScores = results.get(key);
 
-			if (scores == null) {
-				scores = new TreeSet<>();
-				results.put(query, scores);
-			}
-			for (String input : queryTracker.getInputs(query)) {		
-				var metadata = queryTracker.getInputsMetadata(query);
-				var counts = indexTracker.viewCounts();
-
-				if (metadata != null) {
-					calculateScore(scores, metadata.get(input), counts.get(input), input);
+					if (queryScores == null) {
+						// Never seen before query, can parse
+						var scores = searchFunction.apply(searchWords);
+						results.put(key, scores);
+					}
 				}
 			}
 		}

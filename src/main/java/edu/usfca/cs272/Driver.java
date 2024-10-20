@@ -56,16 +56,14 @@ public class Driver {
 			}
 		}
 
-		QueryResults resultsTracker = new QueryResults();
+		QueryResults results = new QueryResults(cmdArgs.hasFlag("-partial"), indexTracker);
 
 		// Handling query matching
 		if (cmdArgs.hasFlag("-query")) {
 			// Deciding how to handle query word matching
-			QueryMatcher queryTracker = cmdArgs.hasFlag("-partial") ? new PartialMatcher() : new ExactMatcher();
 			Path queryFile = cmdArgs.getPath("-query");
 			try {
-				queryTracker.findMatches(queryFile, indexTracker);
-				resultsTracker.calculateScores(queryTracker, indexTracker);
+				results.findMatches(queryFile, indexTracker);
 			} catch (NullPointerException e) {
 				System.out.println("The -query flag is missing a required value.\n");
 			} catch (IOException e) {
@@ -77,7 +75,7 @@ public class Driver {
 		if (cmdArgs.hasFlag("-results")) {
 			Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
 			try {
-				JsonWriter.writeQueryResults(resultsTracker, resultsFile);
+				JsonWriter.writeQueryResults(results, resultsFile);
 			} catch (IOException e) {
 				System.out.printf("Failed to read file at %s\n", resultsFile);
 			}

@@ -103,21 +103,63 @@ public class InvertedIndex {
 	 */
 	public void addWord(String word, String input, Integer position) {
 		// Get HashMap of filename and respective line numbers for a given stem
-		var fileWords = invertedIndex.get(word); 
+		var inputWords = invertedIndex.get(word); 
 
-		if (fileWords == null) {
+		if (inputWords == null) {
 			// first time this any file encounters word stem, add to indexMap
-			fileWords = new TreeMap<>();
-			invertedIndex.put(word, fileWords);
+			inputWords = new TreeMap<>();
+			invertedIndex.put(word, inputWords);
 		}
-		var wordPositions = fileWords.get(input);
+		var wordPositions = inputWords.get(input);
 
 		if (wordPositions == null) {
 			// first time input file has this word stem, add to fileWords
 			wordPositions = new TreeSet<Integer>();
-			fileWords.put(input, wordPositions);
+			inputWords.put(input, wordPositions);
 		}
 		wordPositions.add(position);
+	}
+
+	// TODO This gets embedded into the exact/partial search methods instead 
+	/**
+	 * Calculates and adds the scores for multiple files
+	 * @param metadata map of files to their relative occurrence frequency of query string words
+	 * @param scores a set of scores associated to a query
+	 */
+	public void calculateScores(TreeMap<String, Integer> metadata, TreeSet<QueryScore> scores) {
+		for (String input : metadata.keySet()) {		
+			if (metadata != null) {
+				scores.add(new QueryScore(metadata.get(input), counts.get(input), input));
+			}
+		}
+	}
+
+	/**
+	 * Populates queryIndex with exact matches for a single-line query
+	 * @param searchWords query words to look for
+	 * @return scores for each file containing words from the given single-line query
+	 */
+	public TreeSet<QueryScore> partialSearch(Set<String> searchWords) {
+		// Maps files to their relative occurrence frequency of query string words
+		TreeMap<String, Integer> metadata = new TreeMap<>();
+		TreeSet<QueryScore> scores = new TreeSet<>();
+
+		// Search for partial matches
+		for (String word : searchWords) {
+			for (String partial : invertedIndex.keySet()) {
+				if (partial.startsWith(word)) {
+					Set<String> inputs = invertedIndex.get(partial).keySet();
+					for (String input : inputs) {
+						// Increments size
+						Integer size =  metadata.getOrDefault(input, 0) + numPositions(partial, input);
+						metadata.put(input, size);
+					}
+				}
+			}
+		}
+		calculateScores(metadata, scores);
+
+		return scores;
 	}
 
 	@Override
@@ -173,7 +215,7 @@ public class InvertedIndex {
 	 * 
 	 * @return number of files
 	 */
-	public int numFiles() {
+	public int numInputs() {
 		return counts.size();
 	}
 
@@ -183,7 +225,7 @@ public class InvertedIndex {
 	 * @param word word to look for
 	 * @return number of files that contain a given word
 	 */
-	public int numFiles(String word) {
+	public int numInputs(String word) {
 		var inputs = invertedIndex.get(word);
 		return inputs != null ? inputs.size() : 0;
 	}
@@ -279,30 +321,4 @@ public class InvertedIndex {
 	public void indexJson(Path indexFile) throws IOException { 
 		JsonWriter.writeMapObjects(invertedIndex, indexFile);
 	}
-	
-	/* TODO
-	public TreeSet<QueryScore> partialSearch(Set<String> searchWords) {
-		TreeMap<String, Integer> metadata = new TreeMap<>();
-		TreeSet<QueryScore> scores = new TreeSet<>();
-		
-		for (String word : searchWords) {
-			for (String partial : viewUniqueWords()) {
-				if (partial.startsWith(word)) {
-					Set<String> files = viewWordInputs(partial);
-					for (String file : files) {
-						// Increments size
-						Integer size =  metadata.getOrDefault(file, 0) + numPositions(partial, file);
-						metadata.put(file, size);
-					}
-				}
-			}
-		}
-		
-		...put the calc score logic here
-		
-		return scores;
-	}
-	
-	do this with exactSearch too
-	*/
 }
