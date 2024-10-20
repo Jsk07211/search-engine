@@ -10,7 +10,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 
 import opennlp.tools.stemmer.Stemmer;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
@@ -18,22 +17,7 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
 /**
  * Parses queries and looks for metadata relating to string query
  */
-public interface QueryMatcher {
-	// TODO Use FileStemmer.uniqueStems(...)
-	/**
-	 * Split and clean query tokens and populates a set with unique word stems
-	 * 
-	 * @param query multi-word query string
-	 * @param stemmer stemmer to use
-	 * @return a set of parsed unique search words
-	 */
-	public TreeSet<String> parseQuery(String query, Stemmer stemmer) {
-		TreeSet<String> searchWords = new TreeSet<>();
-		FileStemmer.addStems(query, stemmer, searchWords);
-
-		return searchWords;
-	}
-
+public abstract class QueryMatcher {
 	/**
 	 * Populates queryIndex with matches for a single-line query
 	 * 

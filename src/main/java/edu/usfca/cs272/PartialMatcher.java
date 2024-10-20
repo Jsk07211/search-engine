@@ -25,14 +25,14 @@ public class PartialMatcher extends QueryMatcher {
 
 	@Override
 	public void findMatch(String query, InvertedIndex tracker, Stemmer stemmer) {
-		TreeSet<String> searchWords = parseQuery(query, stemmer);
+		TreeSet<String> searchWords = FileStemmer.uniqueStems(query);
 		// CITE: https://stackoverflow.com/questions/599161/best-way-to-convert-an-arraylist-to-a-string
 		String key = String.join(" ", searchWords);
 
 		if (key.isBlank() || queryIndex.containsKey(key)) {
 			return;
 		}
-
+		
 		var metadata = queryIndex.get(key);
 
 		if (metadata == null) {
