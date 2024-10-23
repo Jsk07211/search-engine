@@ -126,7 +126,7 @@ public class InvertedIndex {
 	 * @param scores a set of scores associated to a query
 	 */
 	public void calculateScores(TreeMap<String, Integer> metadata, TreeSet<QueryScore> scores) {
-		for (String input : metadata.keySet()) {		
+		for (String input : metadata.keySet()) {
 			if (metadata != null) {
 				scores.add(new QueryScore(metadata.get(input), counts.get(input), input));
 			}
@@ -139,8 +139,34 @@ public class InvertedIndex {
 	 * @return scores for each file containing words from the given single-line query
 	 */
 	public TreeSet<QueryScore> exactSearch(Set<String> searchWords) {
+		/* TODO 
+		HashMap<String, QueryScore> lookup = new HashMap<>();
+		ArrayList<QueryScore> results = ...;
+		
+		for (String word : searchWords) {
+			var inputsMetadata = invertedIndex.get(word);
+			if (inputsMetadata != null) {
+				for (var entry : inputsMetata.entrySet()) {
+					QueryScore score = lookup.get(entry.getKey());
+					
+					if (score == null) {
+						create a new score
+						add it to the map
+						AND to the list
+					}
+					else {
+						update the value
+					}
+				}
+			}
+		}
+		
+		sort
+		return the list of results
+		*/
+		
 		// Maps files to their relative occurrence frequency of query string words
-		TreeMap<String, Integer> metadata = new TreeMap<>();
+		TreeMap<String, Integer> metadata = new TreeMap<>(); // TODO HashMap
 		TreeSet<QueryScore> scores = new TreeSet<>();
 
 		// Search for exact matches
@@ -171,7 +197,7 @@ public class InvertedIndex {
 
 		// Search for partial matches
 		for (String word : searchWords) {
-			for (String partial : invertedIndex.keySet()) {
+			for (String partial : invertedIndex.keySet()) { // TODO Use tailMap and then entrySet
 				if (partial.startsWith(word)) {
 					var inputsMetadata = invertedIndex.get(partial);
 					if (inputsMetadata != null) {

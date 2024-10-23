@@ -18,6 +18,8 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
  * Tracks results for all queries 
  */
 public class QueryProcessor {
+	// TODO Try to make these private, make searchFunction final too
+	
 	/** Map of query strings to sorted collection of query score objects **/
 	public final TreeMap<String, TreeSet<QueryScore>> results;
 
@@ -28,7 +30,7 @@ public class QueryProcessor {
 	/** 
 	 *  Initializes the results map
 	 */
-	public QueryProcessor() {
+	public QueryProcessor() { // TODO Remove this one!
 		this.results = new TreeMap<>();
 	}
 
@@ -57,11 +59,12 @@ public class QueryProcessor {
 	 * @param tracker object that tracks data for a directory of files or a single file
 	 * @throws IOException if an IO error occurs 
 	 */
-	public void findMatches(Path queryFile, InvertedIndex tracker) throws IOException {
+	public void findMatches(Path queryFile, InvertedIndex tracker) throws IOException { // TODO Remove tracker
 		String line;
-		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
+		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH); // TODO Make this a member of the class
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
+				// TODO Move the logic in here into findMatchs(String queryLine)
 				var searchWords = FileStemmer.uniqueStems(line, stemmer);
 
 				if (searchWords.size() != 0) {

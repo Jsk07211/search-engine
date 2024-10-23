@@ -2,6 +2,8 @@ package edu.usfca.cs272;
 
 import java.text.DecimalFormat;
 
+// TODO Make QueryScore a non-static inner class
+
 /**
  * Relevancy score of a file for a given search query
  */
