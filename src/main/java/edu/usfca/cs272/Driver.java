@@ -63,7 +63,7 @@ public class Driver {
 			// Deciding how to handle query word matching
 			Path queryFile = cmdArgs.getPath("-query");
 			try {
-				results.findMatches(queryFile, indexTracker);
+				results.findMatches(queryFile);
 			} catch (NullPointerException e) {
 				System.out.println("The -query flag is missing a required value.\n");
 			} catch (IOException e) {

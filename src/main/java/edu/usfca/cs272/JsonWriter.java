@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -430,7 +431,7 @@ public class JsonWriter {
 
 	/**
 	 * Writes the QueryScore object to file.
-	 * @param score score object for a particular query string for a particular file
+	 * @param queryScore score object for a particular query string for a particular file
 	 * @param writer the writer to use
 	 * @param indent the initial indent level; the first bracket is not indented,
 	 *   inner elements are indented by one, and the last bracket is indented at
@@ -442,21 +443,21 @@ public class JsonWriter {
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeArrayObjects(Collection)
 	 */
-	public static void writeScore(QueryScore score, Writer writer, int indent) throws IOException {
+	public static void writeScore(InvertedIndex.QueryScore queryScore, Writer writer, int indent) throws IOException {
 		JsonWriter.writeIndent("{", writer, indent);
 		writer.write("\n");
-		JsonWriter.writeIndent(score.formatCount(), writer, indent+1);
+		JsonWriter.writeIndent(queryScore.formatCount(), writer, indent+1);
 		writer.write(",\n");
-		JsonWriter.writeIndent(score.formatScore(), writer, indent+1);
+		JsonWriter.writeIndent(queryScore.formatScore(), writer, indent+1);
 		writer.write(",\n");
-		JsonWriter.writeIndent(score.formatLocation(), writer, indent+1);
+		JsonWriter.writeIndent(queryScore.formatLocation(), writer, indent+1);
 		writer.write("\n");
 		JsonWriter.writeIndent("}", writer, indent);
 	}
 
 	/**
 	 * Writes the elements as a pretty JSON array with QueryScore object to file.
-	 * @param elements the elements to use
+	 * @param list the elements to use
 	 * @param writer the writer to use
 	 * @param indent the initial indent level; the first bracket is not indented,
 	 *   inner elements are indented by one, and the last bracket is indented at
@@ -468,10 +469,10 @@ public class JsonWriter {
 	 * @see StandardCharsets#UTF_8
 	 * @see #writeArrayObjects(Collection)
 	 */
-	public static void writeScoreArrays(Collection<QueryScore> elements,
+	public static void writeScoreArrays(List<InvertedIndex.QueryScore> list,
 			Writer writer, int indent) throws IOException {
 		writer.write("[");
-		var it = elements.iterator();
+		var it = list.iterator();
 
 		if (it.hasNext()) {
 			writer.write("\n");

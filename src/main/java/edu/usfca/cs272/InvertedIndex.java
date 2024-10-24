@@ -2,9 +2,12 @@ package edu.usfca.cs272;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -121,67 +124,35 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * Calculates and adds the scores for multiple files
-	 * @param metadata map of files to their relative occurrence frequency of query string words
-	 * @param scores a set of scores associated to a query
-	 */
-	public void calculateScores(TreeMap<String, Integer> metadata, TreeSet<QueryScore> scores) {
-		for (String input : metadata.keySet()) {
-			if (metadata != null) {
-				scores.add(new QueryScore(metadata.get(input), counts.get(input), input));
-			}
-		}
-	}
-
-	/**
 	 * Populates queryIndex with exact matches for a single-line query
 	 * @param searchWords query words to look for
 	 * @return scores for each file containing words from the given single-line query
 	 */
-	public TreeSet<QueryScore> exactSearch(Set<String> searchWords) {
-		/* TODO 
+	public ArrayList<QueryScore> exactSearch(Set<String> searchWords) {
 		HashMap<String, QueryScore> lookup = new HashMap<>();
-		ArrayList<QueryScore> results = ...;
-		
+		ArrayList<QueryScore> scores = new ArrayList<>();
+
 		for (String word : searchWords) {
 			var inputsMetadata = invertedIndex.get(word);
 			if (inputsMetadata != null) {
-				for (var entry : inputsMetata.entrySet()) {
-					QueryScore score = lookup.get(entry.getKey());
-					
+				for (var entry : inputsMetadata.entrySet()) {
+					String input = entry.getKey();
+					QueryScore score = lookup.get(input);
+
 					if (score == null) {
-						create a new score
-						add it to the map
-						AND to the list
+						score = new QueryScore(entry.getValue().size(), input);
+						lookup.put(input, score);
+						scores.add(score);
 					}
 					else {
-						update the value
+						score.updateCount(entry.getValue().size());
+						score.setScore(input);
 					}
 				}
 			}
 		}
-		
-		sort
-		return the list of results
-		*/
-		
-		// Maps files to their relative occurrence frequency of query string words
-		TreeMap<String, Integer> metadata = new TreeMap<>(); // TODO HashMap
-		TreeSet<QueryScore> scores = new TreeSet<>();
 
-		// Search for exact matches
-		for (String word : searchWords) {
-			var inputsMetadata = invertedIndex.get(word);
-			if (inputsMetadata != null) {
-				for (String input : inputsMetadata.keySet()) {
-					// Increments size
-					Integer size =  metadata.getOrDefault(input, 0) + numPositions(word, input);
-					metadata.put(input, size);
-				}
-			}
-		}
-
-		calculateScores(metadata, scores);
+		Collections.sort(scores);
 		return scores;
 	}
 
@@ -190,29 +161,52 @@ public class InvertedIndex {
 	 * @param searchWords query words to look for
 	 * @return scores for each file containing words from the given single-line query
 	 */
-	public TreeSet<QueryScore> partialSearch(Set<String> searchWords) {
-		// Maps files to their relative occurrence frequency of query string words
-		TreeMap<String, Integer> metadata = new TreeMap<>();
-		TreeSet<QueryScore> scores = new TreeSet<>();
+	public ArrayList<QueryScore> partialSearch(Set<String> searchWords) {
+		HashMap<String, QueryScore> lookup = new HashMap<>();
+		ArrayList<QueryScore> scores = new ArrayList<>();
 
-		// Search for partial matches
 		for (String word : searchWords) {
 			for (String partial : invertedIndex.keySet()) { // TODO Use tailMap and then entrySet
 				if (partial.startsWith(word)) {
 					var inputsMetadata = invertedIndex.get(partial);
 					if (inputsMetadata != null) {
-						for (String input : inputsMetadata.keySet()) {
-							// Increments size
-							Integer size =  metadata.getOrDefault(input, 0) + numPositions(partial, input);
-							metadata.put(input, size);
+						for (var entry : inputsMetadata.entrySet()) {
+							String input = entry.getKey();
+							QueryScore score = lookup.get(input);
+
+							if (score == null) {
+								score = new QueryScore(entry.getValue().size(), input);
+								lookup.put(input, score);
+								scores.add(score);
+							}
+							else {
+								score.updateCount(entry.getValue().size());
+								score.setScore(input);
+							}
 						}
 					}
 				}
 			}
 		}
 
-		calculateScores(metadata, scores);
+		Collections.sort(scores);
 		return scores;
+		/** **/
+		// Search for partial matches
+		//		for (String word : searchWords) {
+		//			for (String partial : invertedIndex.keySet()) { // TODO Use tailMap and then entrySet
+		//				if (partial.startsWith(word)) {
+		//					var inputsMetadata = invertedIndex.get(partial);
+		//					if (inputsMetadata != null) {
+		//						for (String input : inputsMetadata.keySet()) {
+		//							// Increments size
+		//							Integer size =  metadata.getOrDefault(input, 0) + numPositions(partial, input);
+		//							metadata.put(input, size);
+		//						}
+		//					}
+		//				}
+		//			}
+		//		}
 	}
 
 	@Override
@@ -373,5 +367,147 @@ public class InvertedIndex {
 	 */
 	public void indexJson(Path indexFile) throws IOException { 
 		JsonWriter.writeMapObjects(invertedIndex, indexFile);
+	}
+
+	/**
+	 * Relevancy score of a file for a given search query
+	 */
+	// TODO: Ask Prof if I should keep it as protected or just keep it in separate class...
+	protected class QueryScore implements Comparable<QueryScore>{
+		/** Match count found within the text file location **/
+		private int count;
+
+		/** Relevancy score of file for a query string **/
+		private double score;
+
+		/** Name of file **/
+		private String input;
+
+		/** Reusable decimal formatter */
+		private static final DecimalFormat FORMATTER = new DecimalFormat("0.00000000");
+
+		/**
+		 * Initialize QueryScore object and calculates relevancy of given file
+		 * 
+		 * @param count word occurrences of query words within a given file
+		 * @param input name of file
+		 */
+		public QueryScore(int count, String input) {
+			this.count = count;
+			this.score = calculateScore(input);
+			this.input = input;
+		}
+
+		/**
+		 * Calculates the relevancy score of given file
+		 * 
+		 * @param input name of file
+		 * @return relevancy score of file
+		 */
+		private double calculateScore(String input) {
+			Integer size = counts.get(input);
+			return size > 0 ? (double)count/size : 0;
+		}
+
+		/**
+		 * Adds to current count 
+		 * 
+		 * @param count word frequency of word in query
+		 */
+		private void updateCount(int count) {
+			this.count += count;
+		}
+
+		@Override
+		public String toString() {
+			return String.format("\"count\": %d,\n\"score\": %s,\n,\"where\": %s\n",
+					count, FORMATTER.format(score), input);
+		}
+
+		@Override
+		public int compareTo(QueryScore other) {
+			int diff = Double.compare(other.getScore(), this.score);
+
+			if (diff == 0) {
+				diff = Integer.compare(other.getCount(), this.count);
+
+				if (diff == 0) {
+					diff = this.input.compareToIgnoreCase(other.getInput());
+				}
+			}
+			return diff;
+		}
+
+		/**
+		 * JSON-formatted string for count
+		 * 
+		 * @return formatted count string
+		 */
+		public String formatCount() {
+			return String.format("\"count\": %d", count);
+		}
+
+		/**
+		 * JSON-formatted string for score
+		 * 
+		 * @return formatted score string
+		 */
+		public String formatScore() {
+			return String.format("\"score\": %s", FORMATTER.format(score));
+		}
+
+		/**
+		 * JSON-formatted string for input
+		 * 
+		 * @return formatted input string
+		 */
+		public String formatLocation() {
+			return String.format("\"where\": \"%s\"", input);
+		}
+
+		/**
+		 * Getter for count
+		 * 
+		 * @return count
+		 */
+		public int getCount() {
+			return count;
+		}
+
+		/**
+		 * Getter for score
+		 * 
+		 * @return score
+		 */
+		public double getScore() {
+			return score;
+		}
+
+		/**
+		 * Getter for input
+		 * 
+		 * @return input
+		 */
+		public String getInput() {
+			return input;
+		}
+
+		/**
+		 * Setter for count
+		 * 
+		 * @param count updated count value
+		 */
+		public void setCount(Integer count) {
+			this.count = count;
+		}
+
+		/**
+		 * Setter for score for a given file
+		 * 
+		 * @param input name of file
+		 */
+		public void setScore(String input) {
+			this.score = calculateScore(input);
+		}
 	}
 }

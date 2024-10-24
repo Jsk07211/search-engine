@@ -7,33 +7,28 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
 
+import opennlp.tools.stemmer.Stemmer;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 /**
  * Tracks results for all queries 
  */
 public class QueryProcessor {
-	// TODO Try to make these private, make searchFunction final too
-	
+	/** The stemmer to use **/
+	private final SnowballStemmer stemmer;
+
 	/** Map of query strings to sorted collection of query score objects **/
-	public final TreeMap<String, TreeSet<QueryScore>> results;
+	private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
 
 	/** Function to carry out either exact or partial search **/
-	public Function<Set<String>, TreeSet<QueryScore>> searchFunction;
-
-
-	/** 
-	 *  Initializes the results map
-	 */
-	public QueryProcessor() { // TODO Remove this one!
-		this.results = new TreeMap<>();
-	}
-
+	private final Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction;
 
 	/**
 	 * Initializes the results map
@@ -42,6 +37,7 @@ public class QueryProcessor {
 	 * @param tracker map of word stems to their files and a list of word positions for mapped file
 	 */
 	public QueryProcessor(boolean partial, InvertedIndex tracker) {
+		this.stemmer = new SnowballStemmer(ENGLISH);
 		this.results = new TreeMap<>();
 
 		if (partial) {
@@ -53,31 +49,37 @@ public class QueryProcessor {
 
 	/**
 	 * Populates results with relevancy scores of each file for a given query 
+	 * 
+	 * @param query query words to look for
+	 */
+	public void findMatch(String query) {
+		var searchWords = FileStemmer.uniqueStems(query, stemmer);
+
+		if (searchWords.size() != 0) {
+			String key = String.join(" ", searchWords);
+
+			var queryScores = results.get(key);
+
+			if (queryScores == null) {
+				// Never seen before query, can parse
+				var scores = searchFunction.apply(searchWords);
+				results.put(key, scores);
+			}
+		}
+	}
+
+	/**
+	 * Populates results with relevancy scores of each file for a given query 
 	 * in list of single-line queries
 	 * 
 	 * @param queryFile file containing queries to look for
-	 * @param tracker object that tracks data for a directory of files or a single file
 	 * @throws IOException if an IO error occurs 
 	 */
-	public void findMatches(Path queryFile, InvertedIndex tracker) throws IOException { // TODO Remove tracker
+	public void findMatches(Path queryFile) throws IOException { 
 		String line;
-		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH); // TODO Make this a member of the class
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
-				// TODO Move the logic in here into findMatchs(String queryLine)
-				var searchWords = FileStemmer.uniqueStems(line, stemmer);
-
-				if (searchWords.size() != 0) {
-					String key = String.join(" ", searchWords);
-
-					var queryScores = results.get(key);
-
-					if (queryScores == null) {
-						// Never seen before query, can parse
-						var scores = searchFunction.apply(searchWords);
-						results.put(key, scores);
-					}
-				}
+				findMatch(line);
 			}
 		}
 	}
@@ -89,7 +91,7 @@ public class QueryProcessor {
 
 	/**
 	 * View parsed queries
-	 * 
+	 *
 	 * @return unmodifiable set of queries parsed
 	 */
 	public Set<String> viewQueries() {
@@ -98,12 +100,12 @@ public class QueryProcessor {
 
 	/**
 	 * For a given query, get relevancy scores of files containing words from query string
-	 * 
+	 *
 	 * @param query query words to look for
 	 * @return set of QueryScore objects for files containing words from query string
 	 */
-	public Set<QueryScore> viewQueryScores(String query) {
+	public List<InvertedIndex.QueryScore> viewQueryScores(String query) {
 		var scores = results.get(query);
-		return scores != null ? Collections.unmodifiableSet(scores) : Collections.emptySet();
+		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 	}
 }
