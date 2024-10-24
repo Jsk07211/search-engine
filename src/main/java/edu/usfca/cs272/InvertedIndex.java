@@ -143,10 +143,9 @@ public class InvertedIndex {
 						score = new QueryScore(entry.getValue().size(), input);
 						lookup.put(input, score);
 						scores.add(score);
-					}
-					else {
+					} else {
 						score.updateCount(entry.getValue().size());
-						score.setScore(input);
+						score.updateScore();
 					}
 				}
 			}
@@ -181,7 +180,7 @@ public class InvertedIndex {
 							}
 							else {
 								score.updateCount(entry.getValue().size());
-								score.setScore(input);
+								score.updateScore();
 							}
 						}
 					}
@@ -191,22 +190,6 @@ public class InvertedIndex {
 
 		Collections.sort(scores);
 		return scores;
-		/** **/
-		// Search for partial matches
-		//		for (String word : searchWords) {
-		//			for (String partial : invertedIndex.keySet()) { // TODO Use tailMap and then entrySet
-		//				if (partial.startsWith(word)) {
-		//					var inputsMetadata = invertedIndex.get(partial);
-		//					if (inputsMetadata != null) {
-		//						for (String input : inputsMetadata.keySet()) {
-		//							// Increments size
-		//							Integer size =  metadata.getOrDefault(input, 0) + numPositions(partial, input);
-		//							metadata.put(input, size);
-		//						}
-		//					}
-		//				}
-		//			}
-		//		}
 	}
 
 	@Override
@@ -394,17 +377,16 @@ public class InvertedIndex {
 		 */
 		public QueryScore(int count, String input) {
 			this.count = count;
-			this.score = calculateScore(input);
 			this.input = input;
+			this.score = calculateScore();
 		}
 
 		/**
 		 * Calculates the relevancy score of given file
 		 * 
-		 * @param input name of file
 		 * @return relevancy score of file
 		 */
-		private double calculateScore(String input) {
+		private double calculateScore() {
 			Integer size = counts.get(input);
 			return size > 0 ? (double)count/size : 0;
 		}
@@ -416,6 +398,13 @@ public class InvertedIndex {
 		 */
 		private void updateCount(int count) {
 			this.count += count;
+		}
+
+		/**
+		 * Recalculates score
+		 */
+		private void updateScore() {
+			this.score = calculateScore();
 		}
 
 		@Override
@@ -499,15 +488,6 @@ public class InvertedIndex {
 		 */
 		public void setCount(Integer count) {
 			this.count = count;
-		}
-
-		/**
-		 * Setter for score for a given file
-		 * 
-		 * @param input name of file
-		 */
-		public void setScore(String input) {
-			this.score = calculateScore(input);
 		}
 	}
 }
