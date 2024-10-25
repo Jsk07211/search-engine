@@ -100,6 +100,7 @@ public class InvertedIndex {
 	/**
 	 * For a given word, adds to the list of files containing word stem and
 	 * for the given file, the position of the word in the file text
+	 * 
 	 * @param word word stem 
 	 * @param input name of file
 	 * @param position word position of given word stem
@@ -144,8 +145,7 @@ public class InvertedIndex {
 						lookup.put(input, score);
 						scores.add(score);
 					} else {
-						score.updateCount(entry.getValue().size());
-						score.updateScore();
+						score.updateQueryScore(entry.getValue().size());
 					}
 				}
 			}
@@ -165,23 +165,24 @@ public class InvertedIndex {
 		ArrayList<QueryScore> scores = new ArrayList<>();
 
 		for (String word : searchWords) {
-			for (String partial : invertedIndex.keySet()) { // TODO Use tailMap and then entrySet
-				if (partial.startsWith(word)) {
-					var inputsMetadata = invertedIndex.get(partial);
-					if (inputsMetadata != null) {
-						for (var entry : inputsMetadata.entrySet()) {
-							String input = entry.getKey();
-							QueryScore score = lookup.get(input);
+			for (var partial : invertedIndex.tailMap(word).entrySet()) { 
+				if (!partial.getKey().startsWith(word)) {
+					// Does not match prefix; stop iterating
+					break;
+				}
 
-							if (score == null) {
-								score = new QueryScore(entry.getValue().size(), input);
-								lookup.put(input, score);
-								scores.add(score);
-							}
-							else {
-								score.updateCount(entry.getValue().size());
-								score.updateScore();
-							}
+				var inputsMetadata = partial.getValue();
+				if (inputsMetadata != null) {
+					for (var entry : inputsMetadata.entrySet()) {
+						String input = entry.getKey();
+						QueryScore score = lookup.get(input);
+
+						if (score == null) {
+							score = new QueryScore(entry.getValue().size(), input);
+							lookup.put(input, score);
+							scores.add(score);
+						} else {
+							score.updateQueryScore(entry.getValue().size());
 						}
 					}
 				}
@@ -355,8 +356,7 @@ public class InvertedIndex {
 	/**
 	 * Relevancy score of a file for a given search query
 	 */
-	// TODO: Ask Prof if I should keep it as protected or just keep it in separate class...
-	protected class QueryScore implements Comparable<QueryScore>{
+	public class QueryScore implements Comparable<QueryScore>{
 		/** Match count found within the text file location **/
 		private int count;
 
@@ -364,7 +364,7 @@ public class InvertedIndex {
 		private double score;
 
 		/** Name of file **/
-		private String input;
+		private final String input;
 
 		/** Reusable decimal formatter */
 		private static final DecimalFormat FORMATTER = new DecimalFormat("0.00000000");
@@ -386,24 +386,18 @@ public class InvertedIndex {
 		 * 
 		 * @return relevancy score of file
 		 */
-		private double calculateScore() {
+		public double calculateScore() {
 			Integer size = counts.get(input);
 			return size > 0 ? (double)count/size : 0;
 		}
 
 		/**
-		 * Adds to current count 
+		 * Adds to current count and updates both count and score
 		 * 
 		 * @param count word frequency of word in query
 		 */
-		private void updateCount(int count) {
+		public void updateQueryScore(int count) {
 			this.count += count;
-		}
-
-		/**
-		 * Recalculates score
-		 */
-		private void updateScore() {
 			this.score = calculateScore();
 		}
 
@@ -479,15 +473,6 @@ public class InvertedIndex {
 		 */
 		public String getInput() {
 			return input;
-		}
-
-		/**
-		 * Setter for count
-		 * 
-		 * @param count updated count value
-		 */
-		public void setCount(Integer count) {
-			this.count = count;
 		}
 	}
 }
