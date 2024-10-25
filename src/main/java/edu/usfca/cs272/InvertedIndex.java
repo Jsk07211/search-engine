@@ -356,7 +356,7 @@ public class InvertedIndex {
 	/**
 	 * Relevancy score of a file for a given search query
 	 */
-	public class QueryScore implements Comparable<QueryScore>{
+	public class QueryScore implements Comparable<QueryScore> {
 		/** Match count found within the text file location **/
 		private int count;
 
@@ -378,7 +378,10 @@ public class InvertedIndex {
 		public QueryScore(int count, String input) {
 			this.count = count;
 			this.input = input;
-			this.score = calculateScore();
+			
+			// Calculate within constructor
+			Integer size = counts.get(input);
+			this.score = size > 0 ? (double)count/size : 0;
 		}
 
 		/**
