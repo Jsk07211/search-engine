@@ -38,7 +38,7 @@ public class InvertedIndex {
 	 * @param input name of file
 	 * @param count total number of words in a given file
 	 */
-	public void addCount(String input, Integer count) {
+	public void addCount(String input, Integer count) { // TODO Either private or remove
 		if (count > 0) {
 			counts.put(input, count);
 		}
@@ -121,6 +121,16 @@ public class InvertedIndex {
 			wordPositions = new TreeSet<Integer>();
 			inputWords.put(input, wordPositions);
 		}
+		
+		/*
+		 * TODO If add(position) is true, we modified the index. Increment the 
+		 * word count by 1.
+		 * 
+		 * -or-
+		 * 
+		 * Use the max position seen as if it were the word count.
+		 */
+		
 		wordPositions.add(position);
 	}
 
@@ -172,7 +182,7 @@ public class InvertedIndex {
 				}
 
 				var inputsMetadata = partial.getValue();
-				if (inputsMetadata != null) {
+				if (inputsMetadata != null) { // TODO Move this duplicate logic into a private helper method that you call in both search methods
 					for (var entry : inputsMetadata.entrySet()) {
 						String input = entry.getKey();
 						QueryScore score = lookup.get(input);
@@ -184,6 +194,10 @@ public class InvertedIndex {
 						} else {
 							score.updateQueryScore(entry.getValue().size());
 						}
+						
+						/* TODO Always do this (instead of being inside of the else
+						score.updateQueryScore(entry.getValue().size());
+						*/
 					}
 				}
 			}
@@ -375,8 +389,9 @@ public class InvertedIndex {
 		 * @param count word occurrences of query words within a given file
 		 * @param input name of file
 		 */
+		// TODO public QueryScore(String input) {
 		public QueryScore(int count, String input) {
-			this.count = count;
+			this.count = count; // TODO Set to 0 to start...
 			this.input = input;
 			
 			// Calculate within constructor
@@ -389,7 +404,7 @@ public class InvertedIndex {
 		 * 
 		 * @return relevancy score of file
 		 */
-		public double calculateScore() {
+		public double calculateScore() { // TODO remove
 			Integer size = counts.get(input);
 			return size > 0 ? (double)count/size : 0;
 		}
@@ -399,9 +414,10 @@ public class InvertedIndex {
 		 * 
 		 * @param count word frequency of word in query
 		 */
-		public void updateQueryScore(int count) {
+		public void updateQueryScore(int count) { // TODO private
 			this.count += count;
 			this.score = calculateScore();
+			// TODO this.score = (double) count / counts.get(input);
 		}
 
 		@Override
