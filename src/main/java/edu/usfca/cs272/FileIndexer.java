@@ -43,6 +43,8 @@ public class FileIndexer {
 				}
 			} 
 		}
+		
+		// TODO This gives us untrustworthy search rankings
 		tracker.addCount(input.toString(), position);
 	}
 
