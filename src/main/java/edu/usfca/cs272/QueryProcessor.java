@@ -50,7 +50,7 @@ public class QueryProcessor {
 	 * 
 	 * @param query query words to look for
 	 */
-	public void queryLine(String query) { // TODO queryLine
+	public void queryLine(String query) {
 		var searchWords = FileStemmer.uniqueStems(query, stemmer);
 
 		if (searchWords.size() != 0) {
@@ -103,12 +103,8 @@ public class QueryProcessor {
 	 * @return set of QueryScore objects for files containing words from query string
 	 */
 	public List<InvertedIndex.QueryScore> viewQueryScores(String query) {
-		/* TODO Use the key for the get...
 		var searchWords = FileStemmer.uniqueStems(query, stemmer);
-		String key = String.join(" ", searchWords);
-		 */
-
-		var scores = results.get(query);
+		var scores = results.get(String.join(" ", searchWords));
 		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 	}
 }

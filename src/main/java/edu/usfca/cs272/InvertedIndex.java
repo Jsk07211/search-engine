@@ -33,18 +33,6 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * Maps a given file to its total word count
-	 * 
-	 * @param input name of file
-	 * @param count total number of words in a given file
-	 */
-	public void addCount(String input, Integer count) { // TODO Either private or remove
-		if (count > 0) {
-			counts.put(input, count);
-		}
-	}
-
-	/**
 	 * The list of stems are all the word stems found in the given file.
 	 * For each stem, update the relevant entry in maps.
 	 * 
@@ -122,15 +110,8 @@ public class InvertedIndex {
 			inputWords.put(input, wordPositions);
 		}
 
-		/*
-		 * TODO If add(position) is true, we modified the index. Increment the 
-		 * word count by 1.
-		 * 
-		 * -or-
-		 * 
-		 * Use the max position seen as if it were the word count.
-		 */
-
+		// Use max position as word count
+		counts.put(input, Math.max(counts.getOrDefault(input, 0), position));
 		wordPositions.add(position);
 	}
 
@@ -382,7 +363,6 @@ public class InvertedIndex {
 		 * 
 		 * @param input name of file
 		 */
-		// TODO public QueryScore(String input) {
 		public QueryScore(String input) {
 			this.count = 0;
 			this.score = 0;
