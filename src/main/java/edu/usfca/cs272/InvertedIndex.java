@@ -121,7 +121,7 @@ public class InvertedIndex {
 			wordPositions = new TreeSet<Integer>();
 			inputWords.put(input, wordPositions);
 		}
-		
+
 		/*
 		 * TODO If add(position) is true, we modified the index. Increment the 
 		 * word count by 1.
@@ -130,8 +130,34 @@ public class InvertedIndex {
 		 * 
 		 * Use the max position seen as if it were the word count.
 		 */
-		
+
 		wordPositions.add(position);
+	}
+
+	/**
+	 * Adds the relevancy score of a file for a given query string. If no prior score exists, a new score object
+	 * is created. Otherwise, the score is updated.
+	 * 
+	 * @param lookup map of files to their query score for a given query 
+	 * @param scores list of scores for a given query
+	 * @param inputsMetadata map of files to a list of word positions for a given word
+	 */
+	public void addScore(Map<String, QueryScore> lookup, ArrayList<QueryScore> scores, 
+			Map<String, TreeSet<Integer>> inputsMetadata) {
+		if (inputsMetadata == null) {
+			return;
+		}
+		for (var entry : inputsMetadata.entrySet()) {
+			String input = entry.getKey();
+			QueryScore score = lookup.get(input);
+
+			if (score == null) {
+				score = new QueryScore(input);
+				lookup.put(input, score);
+				scores.add(score);
+			}
+			score.updateQueryScore(entry.getValue().size());
+		}
 	}
 
 	/**
@@ -144,21 +170,7 @@ public class InvertedIndex {
 		ArrayList<QueryScore> scores = new ArrayList<>();
 
 		for (String word : searchWords) {
-			var inputsMetadata = invertedIndex.get(word);
-			if (inputsMetadata != null) {
-				for (var entry : inputsMetadata.entrySet()) {
-					String input = entry.getKey();
-					QueryScore score = lookup.get(input);
-
-					if (score == null) {
-						score = new QueryScore(entry.getValue().size(), input);
-						lookup.put(input, score);
-						scores.add(score);
-					} else {
-						score.updateQueryScore(entry.getValue().size());
-					}
-				}
-			}
+			addScore(lookup, scores, invertedIndex.get(word));
 		}
 
 		Collections.sort(scores);
@@ -181,25 +193,7 @@ public class InvertedIndex {
 					break;
 				}
 
-				var inputsMetadata = partial.getValue();
-				if (inputsMetadata != null) { // TODO Move this duplicate logic into a private helper method that you call in both search methods
-					for (var entry : inputsMetadata.entrySet()) {
-						String input = entry.getKey();
-						QueryScore score = lookup.get(input);
-
-						if (score == null) {
-							score = new QueryScore(entry.getValue().size(), input);
-							lookup.put(input, score);
-							scores.add(score);
-						} else {
-							score.updateQueryScore(entry.getValue().size());
-						}
-						
-						/* TODO Always do this (instead of being inside of the else
-						score.updateQueryScore(entry.getValue().size());
-						*/
-					}
-				}
+				addScore(lookup, scores, partial.getValue());
 			}
 		}
 
@@ -386,27 +380,13 @@ public class InvertedIndex {
 		/**
 		 * Initialize QueryScore object and calculates relevancy of given file
 		 * 
-		 * @param count word occurrences of query words within a given file
 		 * @param input name of file
 		 */
 		// TODO public QueryScore(String input) {
-		public QueryScore(int count, String input) {
-			this.count = count; // TODO Set to 0 to start...
+		public QueryScore(String input) {
+			this.count = 0;
+			this.score = 0;
 			this.input = input;
-			
-			// Calculate within constructor
-			Integer size = counts.get(input);
-			this.score = size > 0 ? (double)count/size : 0;
-		}
-
-		/**
-		 * Calculates the relevancy score of given file
-		 * 
-		 * @return relevancy score of file
-		 */
-		public double calculateScore() { // TODO remove
-			Integer size = counts.get(input);
-			return size > 0 ? (double)count/size : 0;
 		}
 
 		/**
@@ -414,10 +394,9 @@ public class InvertedIndex {
 		 * 
 		 * @param count word frequency of word in query
 		 */
-		public void updateQueryScore(int count) { // TODO private
+		private void updateQueryScore(int count) {
 			this.count += count;
-			this.score = calculateScore();
-			// TODO this.score = (double) count / counts.get(input);
+			this.score = (double)this.count/counts.get(input);
 		}
 
 		@Override
