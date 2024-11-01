@@ -110,11 +110,8 @@ public class InvertedIndex {
 			inputWords.put(input, wordPositions);
 		}
 
-		if (position > counts.getOrDefault(input, 0)) {
-			// Update max position if needed
-			counts.put(input, position);
-		}
-
+		// Use max position as word count
+		counts.put(input, Math.max(counts.getOrDefault(input, 0), position));
 		wordPositions.add(position);
 	}
 
