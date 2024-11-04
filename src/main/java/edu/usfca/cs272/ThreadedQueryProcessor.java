@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 
+import edu.usfca.edu.utils.WorkQueue;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
@@ -25,15 +26,19 @@ public class ThreadedQueryProcessor {
 
 	/** Function to carry out either exact or partial search **/
 	private final Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction;
+	
+	private final WorkQueue tasks;
 
 	/**
 	 * Initializes the results map
 	 * 
 	 * @param partial true if search should be partial match, false if search should be exact match
+	 * @param threads number of worker threads to use in a work queue
 	 * @param tracker map of word stems to their files and a list of word positions for mapped file
 	 */
-	public ThreadedQueryProcessor(boolean partial, ThreadSafeInvertedIndex tracker) {
+	public ThreadedQueryProcessor(boolean partial, int threads, ThreadSafeInvertedIndex tracker) {
 		this.results = new TreeMap<>();
+		this.tasks = new WorkQueue(threads);
 
 		// Safe for sharing if implementations are threadsafe
 		if (partial) {
@@ -47,9 +52,12 @@ public class ThreadedQueryProcessor {
 	 * Populates results with relevancy scores of each file for a given query 
 	 * 
 	 * @param query query words to look for
+	 * @param results map of query strings to sorted collection of query score objects
+	 * @param searchFunction function to carry out either exact or partial search
 	 */
 	// TODO: Convert this into a static method somehow
-	public void queryLine(String query) {
+	public static void queryLine(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results, 
+			Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
 		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
 
 		if (searchWords.size() != 0) {
@@ -60,7 +68,7 @@ public class ThreadedQueryProcessor {
 			if (queryScores == null) {
 				// Never seen before query, can parse
 				var scores = searchFunction.apply(searchWords);
-				
+
 				synchronized (results) {
 					results.put(key, scores);
 				}
@@ -77,12 +85,14 @@ public class ThreadedQueryProcessor {
 	 */
 	public void findMatches(Path queryFile) throws IOException { 
 		String line;
+		
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
-				// TODO: I think this is probably where I add stuff to a WorkQueue
-				queryLine(line);
+				tasks.execute(new Task(line, results, searchFunction));
 			}
 		}
+		
+		tasks.join();
 	}
 
 	@Override
@@ -110,17 +120,33 @@ public class ThreadedQueryProcessor {
 		var scores = results.get(String.join(" ", searchWords));
 		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 	}
-	
+
 	private static class Task implements Runnable {
+		/** Query words to look for */
 		private final String query;
 		
-		private Task(String query) {
-			this.query = query;
-		}
+		/** Map of query strings to sorted collection of query score objects */
+		private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
 		
+		/** Function to carry out either exact or partial search */
+		private final Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction;
+
+
+		/**
+		 * @param query query words to look for
+		 * @param results map of query strings to sorted collection of query score objects
+		 * @param searchFunction function to carry out either exact or partial search
+		 */
+		private Task(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>>results,
+				Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
+			this.query = query;
+			this.results = results;
+			this.searchFunction = searchFunction;
+		}
+
 		@Override
 		public void run() {
-//			queryLine(query);
+			queryLine(query, results, searchFunction);
 		}
 	}
 }
