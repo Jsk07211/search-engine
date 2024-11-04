@@ -73,12 +73,12 @@ public class WorkQueue {
 		if (shutdown) {
 			throw new IllegalStateException("Work queue is shutdown.");
 		}
+		
+		// Increments when new task is added; Don't nest the synchronization
+		incrementPending();
 
 		synchronized (tasks) {
 			tasks.addLast(task);
-
-			// Increments when new task is added
-			incrementPending();
 			tasks.notifyAll();
 		}
 	}
@@ -87,14 +87,12 @@ public class WorkQueue {
 	 * Waits for all pending work (or tasks) to be finished. Does not terminate the
 	 * worker threads so that the work queue can continue to be used.
 	 */
-	public void finish() {
+	public synchronized void finish() {
 		log.debug("Waiting for work...");
 
 		while (pending > 0) {
 			try {
-				synchronized (this) {
-					this.wait();
-				}
+				this.wait();
 			} catch (InterruptedException e) {
 				log.debug("Interrupted");
 			}
@@ -119,15 +117,8 @@ public class WorkQueue {
 		assert pending > 0;
 		pending--;
 
-		/*
-		 * How often should we call notifyAll()? We don't want to overdo it. (See
-		 * log if we take out the if pending == 0.)
-		 */
-
 		if (pending == 0) {
-			synchronized (this) {
-				this.notifyAll();
-			}
+			this.notifyAll();
 		}
 	}
 
@@ -238,4 +229,5 @@ public class WorkQueue {
 		}
 	}
 }
+
 

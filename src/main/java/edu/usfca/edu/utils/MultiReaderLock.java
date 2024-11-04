@@ -185,13 +185,13 @@ public class MultiReaderLock {
 		 */
 		@Override
 		public void unlock() throws IllegalStateException {
-			if (readers < 1) {
-				throw new IllegalStateException("No readers to unlock");
-			}
-
 			synchronized (lock) {
-				readers--;
+				if (readers < 1) {
+					throw new IllegalStateException("No readers to unlock");
+				}
 				
+				readers--;
+
 				if (readers == 0) {
 					// Notify writer if needed
 					lock.notifyAll();
@@ -239,23 +239,22 @@ public class MultiReaderLock {
 		 */
 		@Override
 		public void unlock() throws IllegalStateException, ConcurrentModificationException {
-			if (writers < 1) {
-				throw new IllegalStateException("No writers to unlock");
-			}
-
-			if (!isActiveWriter()) {
-				throw new ConcurrentModificationException("Current thread does not hold the write lock");
-			}
-
 			synchronized (lock) {
+				if (writers < 1) {
+					throw new IllegalStateException("No writers to unlock");
+				}
+
+				if (!isActiveWriter()) {
+					throw new ConcurrentModificationException("Current thread does not hold the write lock");
+				}
+
 				writers--;
 				if (writers == 0) {
 					// Fully released lock; no more writers
 					activeWriter = null;
+					lock.notifyAll();
 				}
-				lock.notifyAll();
 			}
 		}
 	}
 }
-
