@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.TreeSet;
 
 import edu.usfca.edu.utils.MultiReaderLock;
@@ -15,12 +14,6 @@ import edu.usfca.edu.utils.MultiReaderLock;
  * A thread-safe version of {@link InvertedIndex} using a read/write lock.
  */
 public class ThreadSafeInvertedIndex extends InvertedIndex {
-	// CITE: https://www.baeldung.com/java-treemap-vs-hashmap
-	/** Map of file to their total word count **/
-	private final TreeMap<String, Integer> counts;
-	/** Map of word stems to their files and a list of word positions for mapped file **/
-	private final TreeMap<String, TreeMap<String, TreeSet<Integer>>> invertedIndex; 
-	
 	/** The lock object to use */
 	private MultiReaderLock lock;
 	
@@ -28,8 +21,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	 *  Initializes the counts and tracker maps
 	 */
 	public ThreadSafeInvertedIndex() {
-		this.counts = new TreeMap<>();
-		this.invertedIndex = new TreeMap<>();
+		super();
 	}
 	
 	@Override
@@ -46,76 +38,210 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public void addScore(Map<String, QueryScore> lookup, ArrayList<QueryScore> scores, 
 			Map<String, TreeSet<Integer>> inputsMetadata) {
+		lock.writeLock().lock();
+		
+		try {
+			super.addScore(lookup, scores, inputsMetadata);
+		} finally {
+			lock.writeLock().unlock();
+		}
 	}
 
 	@Override
 	public ArrayList<QueryScore> exactSearch(Set<String> searchWords) {
+		lock.readLock().lock();
+		
+		try {
+			return super.exactSearch(searchWords);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public ArrayList<QueryScore> partialSearch(Set<String> searchWords) {
+		lock.readLock().lock();
+		
+		try {
+			return super.partialSearch(searchWords);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public String toString() {
+		lock.readLock().lock();
+		
+		try {
+			return super.toString();
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public boolean hasInput(String input) { 
+		lock.readLock().lock();
+		
+		try {
+			return super.hasInput(input);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public boolean hasInput(String word, String input) { 
+		lock.readLock().lock();
+		
+		try {
+			return super.hasInput(word, input);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public boolean hasWord(String word) {
+		lock.readLock().lock();
+		
+		try {
+			return super.hasWord(word);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public boolean hasPosition(String word, String input, int position) {
+		lock.readLock().lock();
+		
+		try {
+			return super.hasPosition(input, input, position);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public int numInputs() {
+		lock.readLock().lock();
+		
+		try {
+			return super.numInputs();
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public int numInputs(String word) {
+		lock.readLock().lock();
+		
+		try {
+			return super.numInputs(word);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 	
 	@Override
 	public int numWords(String input) {
+		lock.readLock().lock();
+		
+		try {
+			return super.numWords(input);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public int numWords() {
+		lock.readLock().lock();
+		
+		try {
+			return super.numWords();
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public int numPositions(String word, String input) {
+		lock.readLock().lock();
+		
+		try {
+			return super.numPositions(input, input);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public Collection<String> viewFiles() {
+		lock.readLock().lock();
+		
+		try {
+			return super.viewFiles();
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public Collection<String> viewUniqueWords() {
+		lock.readLock().lock();
+		
+		try {
+			return super.viewUniqueWords();
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public Set<String> viewWordInputs(String word) {
+		lock.readLock().lock();
+		
+		try {
+			return super.viewWordInputs(word);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public Collection<Integer> viewWordPositions(String word, String input) {
+		lock.readLock().lock();
+		
+		try {
+			return super.viewWordPositions(word, input);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	@Override
 	public Map<String, Integer> viewCounts() {
+		lock.readLock().lock();
+		
+		try {
+			return super.viewCounts();
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
-	public void indexJson(Path indexFile) throws IOException { 
+	@Override
+	public void indexJson(Path indexFile) throws IOException {
+		lock.readLock().lock();
+		
+		try {
+			super.indexJson(indexFile);
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 }
