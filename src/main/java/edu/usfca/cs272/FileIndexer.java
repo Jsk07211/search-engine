@@ -36,6 +36,7 @@ public class FileIndexer {
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
 				String[] words = FileStemmer.parse(line);
+				
 
 				for (String word : words) {
 					String stem = stemmer.stem(word).toString();
@@ -57,7 +58,6 @@ public class FileIndexer {
 	public static void indexPaths(Path input, InvertedIndex tracker) throws IOException {
 		ArrayList<Path> paths = DirectoryTraverser.listPaths(input);
 		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
-
 		// Getting stem count for each file
 		for (Path path : paths) {
 			addIndex(path, stemmer, tracker);

@@ -13,6 +13,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
+import java.util.regex.Pattern;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import edu.usfca.edu.utils.WorkQueue;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
@@ -20,14 +24,21 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
 /**
  * Tracks results for all queries using threads
  */
-public class ThreadedQueryProcessor {
+public class ThreadedQueryProcessor extends QueryProcessor {
+	// CITE: https://stackoverflow.com/questions/1360113/is-java-regex-thread-safe
+	/** Regular expression that matches any number. **/
+	public static final Pattern NUMBER_REGEX = Pattern.compile("^-?[0-9]+");
+
 	/** Map of query strings to sorted collection of query score objects **/
 	private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
 
 	/** Function to carry out either exact or partial search **/
 	private final Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction;
-	
+
 	private final WorkQueue tasks;
+
+	/** The log4j2 logger. */
+	private static final Logger log = LogManager.getLogger();
 
 	/**
 	 * Initializes the results map
@@ -36,9 +47,22 @@ public class ThreadedQueryProcessor {
 	 * @param threads number of worker threads to use in a work queue
 	 * @param tracker map of word stems to their files and a list of word positions for mapped file
 	 */
-	public ThreadedQueryProcessor(boolean partial, int threads, ThreadSafeInvertedIndex tracker) {
+	public ThreadedQueryProcessor(boolean partial, String threads, InvertedIndex tracker) {
+		super(partial, tracker);
+
 		this.results = new TreeMap<>();
-		this.tasks = new WorkQueue(threads);
+
+		if (NUMBER_REGEX.matcher(threads).matches()) {
+			int numThreads = Integer.parseInt(threads);
+
+			if (numThreads < 1) {
+				tasks = new WorkQueue(5);
+			} else {
+				tasks = new WorkQueue(numThreads);
+			}
+		} else {
+			tasks = new WorkQueue(5);
+		}
 
 		// Safe for sharing if implementations are threadsafe
 		if (partial) {
@@ -83,15 +107,17 @@ public class ThreadedQueryProcessor {
 	 * @param queryFile file containing queries to look for
 	 * @throws IOException if an IO error occurs 
 	 */
+	@Override
 	public void findMatches(Path queryFile) throws IOException { 
 		String line;
-		
+
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
+				log.debug("Creating task for {}", line);
 				tasks.execute(new Task(line, results, searchFunction));
 			}
 		}
-		
+
 		tasks.join();
 	}
 
@@ -124,10 +150,10 @@ public class ThreadedQueryProcessor {
 	private static class Task implements Runnable {
 		/** Query words to look for */
 		private final String query;
-		
+
 		/** Map of query strings to sorted collection of query score objects */
 		private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
-		
+
 		/** Function to carry out either exact or partial search */
 		private final Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction;
 
@@ -146,7 +172,12 @@ public class ThreadedQueryProcessor {
 
 		@Override
 		public void run() {
+			log.debug("Running {}", this);
 			queryLine(query, results, searchFunction);
+		}
+
+		public String toString() {
+			return this.query;
 		}
 	}
 }

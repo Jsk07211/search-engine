@@ -205,9 +205,11 @@ public class WorkQueue {
 						}
 
 						task = tasks.removeFirst();
+						log.debug("Getting Query {}", task);
 					}
 
 					try {
+						log.debug("Running {}.", Thread.currentThread());
 						task.run();
 					}
 					catch (RuntimeException e) {

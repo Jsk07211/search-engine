@@ -22,6 +22,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	 */
 	public ThreadSafeInvertedIndex() {
 		super();
+		lock = new MultiReaderLock();
 	}
 	
 	@Override
