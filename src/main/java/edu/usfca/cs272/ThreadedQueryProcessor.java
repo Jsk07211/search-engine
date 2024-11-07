@@ -25,15 +25,8 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
  * Tracks results for all queries using threads
  */
 public class ThreadedQueryProcessor extends QueryProcessor {
-	// CITE: https://stackoverflow.com/questions/1360113/is-java-regex-thread-safe
-	/** Regular expression that matches any number. **/
-	public static final Pattern NUMBER_REGEX = Pattern.compile("^-?[0-9]+");
-
 	/** Map of query strings to sorted collection of query score objects **/
 	private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
-
-	/** Function to carry out either exact or partial search **/
-	private final Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction;
 
 	private final WorkQueue tasks;
 
@@ -47,66 +40,12 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	 * @param threads number of worker threads to use in a work queue
 	 * @param tracker map of word stems to their files and a list of word positions for mapped file
 	 */
-	public ThreadedQueryProcessor(boolean partial, String threads, InvertedIndex tracker) {
+	public ThreadedQueryProcessor(boolean partial, int threads, InvertedIndex tracker) {
 		super(partial, tracker);
-
 		this.results = new TreeMap<>();
-
-		if (NUMBER_REGEX.matcher(threads).matches()) {
-			int numThreads = Integer.parseInt(threads);
-
-			if (numThreads < 1) {
-				tasks = new WorkQueue(5);
-			} else {
-				tasks = new WorkQueue(numThreads);
-			}
-		} else {
-			tasks = new WorkQueue(5);
-		}
-
-		// Safe for sharing if implementations are threadsafe
-		if (partial) {
-			searchFunction = tracker::partialSearch;
-		} else {
-			searchFunction = tracker::exactSearch;
-		}
+		this.tasks = threads < 1 ? new WorkQueue(5) : new WorkQueue(threads);
 	}
 
-	/**
-	 * Populates results with relevancy scores of each file for a given query 
-	 * 
-	 * @param query query words to look for
-	 * @param results map of query strings to sorted collection of query score objects
-	 * @param searchFunction function to carry out either exact or partial search
-	 */
-	// TODO: Convert this into a static method somehow
-	public static void queryLine(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results, 
-			Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
-		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
-
-		if (searchWords.size() != 0) {
-			String key = String.join(" ", searchWords);
-
-			var queryScores = results.get(key);
-
-			if (queryScores == null) {
-				// Never seen before query, can parse
-				var scores = searchFunction.apply(searchWords);
-
-				synchronized (results) {
-					results.put(key, scores);
-				}
-			}
-		}
-	}
-
-	/**
-	 * Populates results with relevancy scores of each file for a given query 
-	 * in list of single-line queries
-	 * 
-	 * @param queryFile file containing queries to look for
-	 * @throws IOException if an IO error occurs 
-	 */
 	@Override
 	public void findMatches(Path queryFile) throws IOException { 
 		String line;
@@ -114,7 +53,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
 				log.debug("Creating task for {}", line);
-				tasks.execute(new Task(line, results, searchFunction));
+				tasks.execute(new Task(line, results, super.getSearchFunction()));
 			}
 		}
 

@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 
+import edu.usfca.cs272.InvertedIndex.QueryScore;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 /**
  * Tracks results for all queries 
@@ -37,31 +38,33 @@ public class QueryProcessor {
 	public QueryProcessor(boolean partial, InvertedIndex tracker) {
 		this.stemmer = new SnowballStemmer(ENGLISH);
 		this.results = new TreeMap<>();
-
-		if (partial) {
-			searchFunction = tracker::partialSearch;
-		} else {
-			searchFunction = tracker::exactSearch;
-		}
+		this.searchFunction = partial ? tracker::partialSearch : tracker::exactSearch;
 	}
 
 	/**
 	 * Populates results with relevancy scores of each file for a given query 
 	 * 
 	 * @param query query words to look for
+	 * @param results map of query strings to sorted collection of query score objects
+	 * @param searchFunction function to carry out either exact or partial search
 	 */
-	public void queryLine(String query) {
-		var searchWords = FileStemmer.uniqueStems(query, stemmer);
+	public static void queryLine(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results, 
+			Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
+		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
 
 		if (searchWords.size() != 0) {
 			String key = String.join(" ", searchWords);
 
 			var queryScores = results.get(key);
 
+
 			if (queryScores == null) {
 				// Never seen before query, can parse
 				var scores = searchFunction.apply(searchWords);
-				results.put(key, scores);
+
+				synchronized (results) {
+					results.put(key, scores);
+				}
 			}
 		}
 	}
@@ -77,7 +80,7 @@ public class QueryProcessor {
 		String line;
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
-				queryLine(line);
+				queryLine(line, results, searchFunction);
 			}
 		}
 	}
@@ -106,5 +109,9 @@ public class QueryProcessor {
 		var searchWords = FileStemmer.uniqueStems(query, stemmer);
 		var scores = results.get(String.join(" ", searchWords));
 		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
+	}
+
+	public Function<Set<String>, ArrayList<QueryScore>> getSearchFunction() {
+		return this.searchFunction;
 	}
 }

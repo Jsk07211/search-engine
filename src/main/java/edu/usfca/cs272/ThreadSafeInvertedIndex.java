@@ -50,23 +50,23 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 
 	@Override
 	public ArrayList<QueryScore> exactSearch(Set<String> searchWords) {
-		lock.readLock().lock();
+		lock.writeLock().lock();
 		
 		try {
 			return super.exactSearch(searchWords);
 		} finally {
-			lock.readLock().unlock();
+			lock.writeLock().unlock();
 		}
 	}
 
 	@Override
 	public ArrayList<QueryScore> partialSearch(Set<String> searchWords) {
-		lock.readLock().lock();
+		lock.writeLock().lock();
 		
 		try {
 			return super.partialSearch(searchWords);
 		} finally {
-			lock.readLock().unlock();
+			lock.writeLock().unlock();
 		}
 	}
 

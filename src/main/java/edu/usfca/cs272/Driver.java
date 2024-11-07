@@ -21,8 +21,7 @@ public class Driver {
 	 */
 	public static void main(String[] args) {
 		ArgumentParser cmdArgs = new ArgumentParser(args);
-		// TODO: Failure is in threadsafe indexing?
-		InvertedIndex indexTracker = cmdArgs.hasFlag("-threads") ? new InvertedIndex() : new InvertedIndex();
+		InvertedIndex indexTracker = cmdArgs.hasFlag("-threads") ? new ThreadSafeInvertedIndex() : new InvertedIndex();
 
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
@@ -60,7 +59,7 @@ public class Driver {
 		QueryProcessor results;
 		
 		if (cmdArgs.hasFlag("-threads")) {
-			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), cmdArgs.getString("-threads", "5"), indexTracker);
+			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), cmdArgs.getInteger("-threads", 5), indexTracker);
 		} else {
 			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
 		}

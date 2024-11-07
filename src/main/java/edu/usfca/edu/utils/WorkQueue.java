@@ -209,7 +209,7 @@ public class WorkQueue {
 					}
 
 					try {
-						log.debug("Running {}.", Thread.currentThread());
+						log.debug("Starting to run {}.", Thread.currentThread());
 						task.run();
 					}
 					catch (RuntimeException e) {
@@ -218,6 +218,7 @@ public class WorkQueue {
 						log.catching(Level.ERROR, e);
 					} finally {
 						// Decrements regardless of task success
+						log.debug("Finished {}", Thread.currentThread());
 						decrementPending();
 					}
 				}
