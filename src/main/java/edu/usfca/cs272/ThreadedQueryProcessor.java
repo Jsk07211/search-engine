@@ -52,7 +52,6 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
-				log.debug("Creating task for {}", line);
 				tasks.execute(new Task(line, results, super.getSearchFunction()));
 			}
 		}

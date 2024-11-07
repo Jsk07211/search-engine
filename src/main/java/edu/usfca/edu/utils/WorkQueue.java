@@ -56,7 +56,7 @@ public class WorkQueue {
 		this.shutdown = false;
 
 		// start the threads so they are waiting in the background
-		for (int i = 0; i < threads; i++) {
+		for (int i = 0; i < workers.length; i++) {
 			workers[i] = new Worker();
 			workers[i].start();
 		}
@@ -208,7 +208,7 @@ public class WorkQueue {
 						}
 
 						task = tasks.removeFirst();
-						log.debug("Getting Query {}", task);
+						log.debug("Getting Task {}", task);
 					}
 
 					try {

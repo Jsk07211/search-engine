@@ -22,7 +22,7 @@ public class ThreadedFileIndexer extends FileIndexer {
 	/**
 	 * Creates a multi-threading file indexer
 	 * 
-	 * @param tasks the work queue that will handle all of the tasks
+	 * @param threads number of worker threads to use in a work queue
 	 */
 	public ThreadedFileIndexer(int threads) {
 		this.tasks = new WorkQueue(threads);
@@ -54,8 +54,8 @@ public class ThreadedFileIndexer extends FileIndexer {
 		 * Calculates query scores for every relevant file given a query and adds it to a 
 		 * shared collection of query to list of query scores
 		 * 
-		 * @param path 
-		 * @param tracker 
+		 * @param path path to file
+		 * @param tracker object that tracks data for a directory of files or a single file
 		 * 
 		 */
 		private Task(Path path, InvertedIndex tracker) {

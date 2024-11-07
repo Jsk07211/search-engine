@@ -9,17 +9,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
-import edu.usfca.edu.utils.WorkQueue;
 import opennlp.tools.stemmer.Stemmer;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
  * Used to add indexing information for files
  */
-public class FileIndexer {	
+public class FileIndexer {
 	/**
 	 * Reads a file and creates a reverse index. Word stems found in file are mapped to the file,
 	 * and index of word stem occurring in file are stored as a list, mapped to the filename.
@@ -39,7 +35,6 @@ public class FileIndexer {
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
 				String[] words = FileStemmer.parse(line);
-
 
 				for (String word : words) {
 					tracker.addWord(stemmer.stem(word).toString(), file, ++position);
