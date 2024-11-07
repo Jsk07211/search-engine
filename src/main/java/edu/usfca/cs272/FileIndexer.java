@@ -9,13 +9,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import edu.usfca.edu.utils.WorkQueue;
 import opennlp.tools.stemmer.Stemmer;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
  * Used to add indexing information for files
  */
-public class FileIndexer {
+public class FileIndexer {	
 	/**
 	 * Reads a file and creates a reverse index. Word stems found in file are mapped to the file,
 	 * and index of word stem occurring in file are stored as a list, mapped to the filename.
@@ -25,8 +29,7 @@ public class FileIndexer {
 	 * @param tracker object that tracks data for a directory of files or a single file
 	 * @throws IOException if an IO error occurs
 	 */
-	public static void addIndex(Path input,
-			Stemmer stemmer, InvertedIndex tracker) throws IOException { 
+	public static void addIndex(Path input, Stemmer stemmer, InvertedIndex tracker) throws IOException { 
 		int position = 0;
 
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
@@ -36,11 +39,10 @@ public class FileIndexer {
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
 				String[] words = FileStemmer.parse(line);
-				
+
 
 				for (String word : words) {
-					String stem = stemmer.stem(word).toString();
-					tracker.addWord(stem, file, ++position);
+					tracker.addWord(stemmer.stem(word).toString(), file, ++position);
 				}
 			} 
 		}
@@ -55,9 +57,9 @@ public class FileIndexer {
 	 * @param tracker object that tracks data for a directory of files or a single file
 	 * @throws IOException if an IO error occurs
 	 */
-	public static void indexPaths(Path input, InvertedIndex tracker) throws IOException {
+	public void indexPaths(Path input, InvertedIndex tracker) throws IOException {
 		ArrayList<Path> paths = DirectoryTraverser.listPaths(input);
-		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
+		Stemmer stemmer = new SnowballStemmer(ENGLISH);
 		// Getting stem count for each file
 		for (Path path : paths) {
 			addIndex(path, stemmer, tracker);

@@ -21,13 +21,17 @@ public class Driver {
 	 */
 	public static void main(String[] args) {
 		ArgumentParser cmdArgs = new ArgumentParser(args);
+		// TODO: Failure is in threadsafe indexing?
 		InvertedIndex indexTracker = cmdArgs.hasFlag("-threads") ? new ThreadSafeInvertedIndex() : new InvertedIndex();
 
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
 			Path inputFile = cmdArgs.getPath("-text");
+			
+			FileIndexer indexer = cmdArgs.hasFlag("-threads") ? new ThreadedFileIndexer(cmdArgs.getInteger("-threads", 0)) : new FileIndexer();
+			
 			try {
-				FileIndexer.indexPaths(inputFile, indexTracker);
+				indexer.indexPaths(inputFile, indexTracker);
 			} catch (NullPointerException e) {
 				System.out.println("The -text flag is missing a required value.\n");
 			} catch (IOException e) {
@@ -57,7 +61,7 @@ public class Driver {
 		}
 
 		QueryProcessor results;
-
+		
 		if (cmdArgs.hasFlag("-threads")) {
 			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), cmdArgs.getInteger("-threads", 0), indexTracker);
 		} else {

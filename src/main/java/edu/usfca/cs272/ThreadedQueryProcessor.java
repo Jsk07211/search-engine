@@ -27,9 +27,6 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	/** Map of query strings to sorted collection of query score objects */
 	private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
 
-	/** The default number of threads to use when not specified. */
-	public static final int DEFAULT = 5;
-
 	/** The work queue that will handle all of the tasks. */
 	private final WorkQueue tasks;
 
@@ -46,7 +43,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	public ThreadedQueryProcessor(boolean partial, int threads, InvertedIndex tracker) {
 		super(partial, tracker);
 		this.results = new TreeMap<>();
-		this.tasks = threads < 1 ? new WorkQueue(DEFAULT) : new WorkQueue(threads);
+		this.tasks = new WorkQueue(threads);
 	}
 
 	@Override
@@ -81,7 +78,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	}
 
 	/**
-	 * 
+	 * Gets scores for a given query
 	 */
 	private static class Task implements Runnable {
 		/** Query words to look for */

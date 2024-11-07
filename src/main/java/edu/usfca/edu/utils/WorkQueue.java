@@ -17,6 +17,9 @@ import org.apache.logging.log4j.Logger;
  * @version Fall 2024
  */
 public class WorkQueue {
+	/** The default number of threads to use when not specified. */
+	public static final int DEFAULT = 5;
+	
 	/** Workers that wait until work (or tasks) are available. */
 	private final Worker[] workers;
 
@@ -48,7 +51,7 @@ public class WorkQueue {
 	 */
 	public WorkQueue(int threads) {
 		this.tasks = new LinkedList<Runnable>();
-		this.workers = new Worker[threads];
+		this.workers = threads < 1 ? new Worker[DEFAULT] : new Worker[threads];
 		this.pending = 0;
 		this.shutdown = false;
 
