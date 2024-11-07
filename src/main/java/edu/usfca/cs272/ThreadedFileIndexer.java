@@ -12,6 +12,9 @@ import org.apache.logging.log4j.Logger;
 import edu.usfca.edu.utils.WorkQueue;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
+/**
+ * Multi-threading version of adding indexing information for files
+ */
 public class ThreadedFileIndexer extends FileIndexer {
 	/** The work queue that will handle all of the tasks. */
 	private final WorkQueue tasks;
