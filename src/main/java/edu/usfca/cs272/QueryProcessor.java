@@ -111,6 +111,11 @@ public class QueryProcessor {
 		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 	}
 
+	/**
+	 * Search function to use
+	 * 
+	 * @return if "-partial" flag exists, returns partial search function, otherwise returns exact search function
+	 */
 	public Function<Set<String>, ArrayList<QueryScore>> getSearchFunction() {
 		return this.searchFunction;
 	}

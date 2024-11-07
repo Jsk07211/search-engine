@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -25,9 +24,13 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
  * Tracks results for all queries using threads
  */
 public class ThreadedQueryProcessor extends QueryProcessor {
-	/** Map of query strings to sorted collection of query score objects **/
+	/** Map of query strings to sorted collection of query score objects */
 	private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
 
+	/** The default number of threads to use when not specified. */
+	public static final int DEFAULT = 5;
+
+	/** The work queue that will handle all of the tasks. */
 	private final WorkQueue tasks;
 
 	/** The log4j2 logger. */
@@ -43,7 +46,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	public ThreadedQueryProcessor(boolean partial, int threads, InvertedIndex tracker) {
 		super(partial, tracker);
 		this.results = new TreeMap<>();
-		this.tasks = threads < 1 ? new WorkQueue(5) : new WorkQueue(threads);
+		this.tasks = threads < 1 ? new WorkQueue(DEFAULT) : new WorkQueue(threads);
 	}
 
 	@Override
@@ -65,27 +68,21 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 		return results.toString();
 	}
 
-	/**
-	 * View parsed queries
-	 *
-	 * @return unmodifiable set of queries parsed
-	 */
+	@Override
 	public Set<String> viewQueries() {
 		return Collections.unmodifiableSet(results.keySet());
 	}
 
-	/**
-	 * For a given query, get relevancy scores of files containing words from query string
-	 *
-	 * @param query query words to look for
-	 * @return set of QueryScore objects for files containing words from query string
-	 */
+	@Override
 	public List<InvertedIndex.QueryScore> viewQueryScores(String query) {
 		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
 		var scores = results.get(String.join(" ", searchWords));
 		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 	}
 
+	/**
+	 * 
+	 */
 	private static class Task implements Runnable {
 		/** Query words to look for */
 		private final String query;
@@ -98,6 +95,9 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 
 
 		/**
+		 * Calculates query scores for every relevant file given a query and adds it to a 
+		 * shared collection of query to list of query scores
+		 * 
 		 * @param query query words to look for
 		 * @param results map of query strings to sorted collection of query score objects
 		 * @param searchFunction function to carry out either exact or partial search
@@ -115,6 +115,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 			queryLine(query, results, searchFunction);
 		}
 
+		@Override
 		public String toString() {
 			return this.query;
 		}

@@ -57,9 +57,9 @@ public class Driver {
 		}
 
 		QueryProcessor results;
-		
+
 		if (cmdArgs.hasFlag("-threads")) {
-			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), cmdArgs.getInteger("-threads", 5), indexTracker);
+			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), cmdArgs.getInteger("-threads", 0), indexTracker);
 		} else {
 			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
 		}

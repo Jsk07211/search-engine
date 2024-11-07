@@ -16,7 +16,7 @@ import edu.usfca.edu.utils.MultiReaderLock;
 public class ThreadSafeInvertedIndex extends InvertedIndex {
 	/** The lock object to use */
 	private MultiReaderLock lock;
-	
+
 	/** 
 	 *  Initializes the counts and tracker maps
 	 */
@@ -24,11 +24,11 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 		super();
 		lock = new MultiReaderLock();
 	}
-	
+
 	@Override
 	public void addWord(String word, String input, Integer position) {
 		lock.writeLock().lock();
-		
+
 		try {
 			super.addWord(word, input, position);
 		} finally {
@@ -40,7 +40,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	public void addScore(Map<String, QueryScore> lookup, ArrayList<QueryScore> scores, 
 			Map<String, TreeSet<Integer>> inputsMetadata) {
 		lock.writeLock().lock();
-		
+
 		try {
 			super.addScore(lookup, scores, inputsMetadata);
 		} finally {
@@ -51,7 +51,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public ArrayList<QueryScore> exactSearch(Set<String> searchWords) {
 		lock.writeLock().lock();
-		
+
 		try {
 			return super.exactSearch(searchWords);
 		} finally {
@@ -62,7 +62,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public ArrayList<QueryScore> partialSearch(Set<String> searchWords) {
 		lock.writeLock().lock();
-		
+
 		try {
 			return super.partialSearch(searchWords);
 		} finally {
@@ -73,7 +73,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public String toString() {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.toString();
 		} finally {
@@ -84,7 +84,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public boolean hasInput(String input) { 
 		lock.readLock().lock();
-		
+
 		try {
 			return super.hasInput(input);
 		} finally {
@@ -95,7 +95,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public boolean hasInput(String word, String input) { 
 		lock.readLock().lock();
-		
+
 		try {
 			return super.hasInput(word, input);
 		} finally {
@@ -106,7 +106,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public boolean hasWord(String word) {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.hasWord(word);
 		} finally {
@@ -117,7 +117,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public boolean hasPosition(String word, String input, int position) {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.hasPosition(input, input, position);
 		} finally {
@@ -128,7 +128,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public int numInputs() {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.numInputs();
 		} finally {
@@ -139,18 +139,18 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public int numInputs(String word) {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.numInputs(word);
 		} finally {
 			lock.readLock().unlock();
 		}
 	}
-	
+
 	@Override
 	public int numWords(String input) {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.numWords(input);
 		} finally {
@@ -161,7 +161,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public int numWords() {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.numWords();
 		} finally {
@@ -172,7 +172,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public int numPositions(String word, String input) {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.numPositions(input, input);
 		} finally {
@@ -183,7 +183,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public Collection<String> viewFiles() {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.viewFiles();
 		} finally {
@@ -194,7 +194,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public Collection<String> viewUniqueWords() {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.viewUniqueWords();
 		} finally {
@@ -205,7 +205,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public Set<String> viewWordInputs(String word) {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.viewWordInputs(word);
 		} finally {
@@ -216,7 +216,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public Collection<Integer> viewWordPositions(String word, String input) {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.viewWordPositions(word, input);
 		} finally {
@@ -227,7 +227,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public Map<String, Integer> viewCounts() {
 		lock.readLock().lock();
-		
+
 		try {
 			return super.viewCounts();
 		} finally {
@@ -238,7 +238,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	@Override
 	public void indexJson(Path indexFile) throws IOException {
 		lock.readLock().lock();
-		
+
 		try {
 			super.indexJson(indexFile);
 		} finally {
