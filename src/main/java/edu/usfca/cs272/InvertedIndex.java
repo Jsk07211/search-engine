@@ -131,6 +131,7 @@ public class InvertedIndex {
 		if (inputsMetadata == null) {
 			return;
 		}
+		
 		for (var entry : inputsMetadata.entrySet()) {
 			String input = entry.getKey();
 			QueryScore score = lookup.get(input);
@@ -140,6 +141,7 @@ public class InvertedIndex {
 				lookup.put(input, score);
 				scores.add(score);
 			}
+			
 			score.updateQueryScore(entry.getValue().size());
 		}
 	}
