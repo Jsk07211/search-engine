@@ -48,10 +48,11 @@ public class ThreadedFileIndexer {
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
 			String line;
 			String file = input.toString();
+			int position = 0;
 
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
-				tracker.addWords(FileStemmer.listStems(line), file);
+				position = tracker.addWords(FileStemmer.listStems(line), file, position);
 			} 
 		}
 	}

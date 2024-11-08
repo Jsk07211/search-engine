@@ -43,7 +43,7 @@ public class InvertedIndex {
 	 */
 	public int addWords(List<String> words, String input, int position) {
 		for (String word : words) {
-			addWord(word, input, position++);
+			addWord(word, input, ++position);
 		}
 		return position;
 	}

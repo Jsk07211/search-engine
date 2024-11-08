@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -30,6 +31,17 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 
 		try {
 			super.addWord(word, input, position);
+		} finally {
+			lock.writeLock().unlock();
+		}
+	}
+	
+	@Override
+	public int addWords(List<String> words, String input, int position) {
+		lock.writeLock().lock();
+
+		try {
+			return super.addWords(words, input, position);
 		} finally {
 			lock.writeLock().unlock();
 		}
