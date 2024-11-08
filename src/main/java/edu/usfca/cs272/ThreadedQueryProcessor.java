@@ -45,7 +45,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 		this.results = new TreeMap<>();
 		this.tasks = new WorkQueue(threads);
 	}
-	
+
 	/**
 	 * Populates results with relevancy scores of each file for a given query 
 	 * 
@@ -55,13 +55,13 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	 */
 	public static void queryLine(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results, 
 			Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
-		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
+		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
+		var searchWords = FileStemmer.uniqueStems(query, stemmer);
 
 		if (searchWords.size() != 0) {
 			String key = String.join(" ", searchWords);
 
 			var queryScores = results.get(key);
-
 
 			if (queryScores == null) {
 				// Never seen before query, can parse

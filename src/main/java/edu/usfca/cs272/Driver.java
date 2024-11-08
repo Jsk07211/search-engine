@@ -28,12 +28,12 @@ public class Driver {
 			Path inputFile = cmdArgs.getPath("-text");
 
 			try {
-				if (cmdArgs.hasFlag("-threads")) {
-					ThreadedFileIndexer indexer = new ThreadedFileIndexer(cmdArgs.getInteger("-threads", 0));
-					indexer.indexPaths(inputFile, indexTracker);
-				} else {
+//				if (cmdArgs.hasFlag("-threads")) {
+//					ThreadedFileIndexer indexer = new ThreadedFileIndexer(cmdArgs.getInteger("-threads", 0));
+//					indexer.indexPaths(inputFile, indexTracker);
+//				} else {
 					FileIndexer.indexPaths(inputFile, indexTracker);
-				}
+//				}
 			} catch (NullPointerException e) {
 				System.out.println("The -text flag is missing a required value.\n");
 			} catch (IOException e) {

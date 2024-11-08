@@ -34,9 +34,7 @@ public class FileIndexer {
 
 			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
-				String[] words = FileStemmer.parse(line);
-
-				for (String word : words) {
+				for (String word : FileStemmer.parse(line)) {
 					tracker.addWord(stemmer.stem(word).toString(), file, ++position);
 				}
 			} 

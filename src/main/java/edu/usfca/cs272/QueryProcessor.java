@@ -47,21 +47,17 @@ public class QueryProcessor {
 	 * @param query query words to look for
 	 */
 	public void queryLine(String query) {
-		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
+		var searchWords = FileStemmer.uniqueStems(query, stemmer);
 
 		if (searchWords.size() != 0) {
 			String key = String.join(" ", searchWords);
 
 			var queryScores = results.get(key);
 
-
 			if (queryScores == null) {
 				// Never seen before query, can parse
 				var scores = searchFunction.apply(searchWords);
-
-				synchronized (results) {
-					results.put(key, scores);
-				}
+				results.put(key, scores);
 			}
 		}
 	}
