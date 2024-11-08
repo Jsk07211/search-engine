@@ -4,6 +4,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -15,7 +16,7 @@ import edu.usfca.edu.utils.WorkQueue;
 /**
  * Multi-threading version of adding indexing information for files
  */
-public class ThreadedFileIndexer {
+public class ThreadedIndexBuilder {
 	/** The work queue that will handle all of the tasks. */
 	private final WorkQueue tasks;
 
@@ -27,7 +28,7 @@ public class ThreadedFileIndexer {
 	 * 
 	 * @param threads number of worker threads to use in a work queue
 	 */
-	public ThreadedFileIndexer(int threads) {
+	public ThreadedIndexBuilder(int threads) {
 		this.tasks = new WorkQueue(threads);
 	}
 
@@ -56,6 +57,38 @@ public class ThreadedFileIndexer {
 	}
 
 	/**
+	 * Traverses recursively through a directory and adds file paths to a provided
+	 * collection
+	 * 
+	 * @param directory directory of paths to add to list
+	 * @param tracker   object that tracks data for a directory of files or a single
+	 *                  file
+	 * @throws IOException IOException if an IO error occurs
+	 */
+	public void traverseDirectory(Path directory, InvertedIndex tracker) throws IOException {
+		try (DirectoryStream<Path> listing = Files.newDirectoryStream(directory)) {
+			for (Path path : listing) {
+				if (Files.isDirectory(path)) {
+					traverseDirectory(path, tracker);
+				} else if (isText(path)) {
+					tasks.execute(new Task(path, tracker));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Determines if a given file is a text file
+	 * 
+	 * @param path path of given file
+	 * @return true if text file, otherwise false
+	 */
+	public static boolean isText(Path path) {
+		String pathName = path.toString().toLowerCase();
+		return (pathName.endsWith(".txt") || pathName.endsWith(".text"));
+	}
+
+	/**
 	 * @param input   name of root
 	 * @param tracker object that tracks data for a directory of files or a single
 	 *                file
@@ -63,10 +96,11 @@ public class ThreadedFileIndexer {
 	 */
 	public void indexPaths(Path input, InvertedIndex tracker) throws IOException {
 		// Getting stem count for each file
-		for (Path path : DirectoryTraverser.listPaths(input)) {
-			tasks.execute(new Task(path, tracker));
+		if (Files.isDirectory(input)) {
+			traverseDirectory(input, tracker);
+		} else if (input != null) {
+			tasks.execute(new Task(input, tracker));
 		}
-
 		tasks.join();
 	}
 

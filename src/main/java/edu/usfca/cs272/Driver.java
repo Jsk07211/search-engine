@@ -29,7 +29,7 @@ public class Driver {
 
 			try {
 				if (cmdArgs.hasFlag("-threads")) {
-					ThreadedFileIndexer indexer = new ThreadedFileIndexer(cmdArgs.getInteger("-threads", 0));
+					ThreadedIndexBuilder indexer = new ThreadedIndexBuilder(cmdArgs.getInteger("-threads", 0));
 					indexer.indexPaths(inputFile, indexTracker);
 				} else {
 					FileIndexer.indexPaths(inputFile, indexTracker);
