@@ -21,7 +21,6 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	 *  Initializes the counts and tracker maps
 	 */
 	public ThreadSafeInvertedIndex() {
-		super();
 		lock = new MultiReaderLock();
 	}
 

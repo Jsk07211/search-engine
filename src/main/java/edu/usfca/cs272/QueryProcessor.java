@@ -45,11 +45,8 @@ public class QueryProcessor {
 	 * Populates results with relevancy scores of each file for a given query 
 	 * 
 	 * @param query query words to look for
-	 * @param results map of query strings to sorted collection of query score objects
-	 * @param searchFunction function to carry out either exact or partial search
 	 */
-	public static void queryLine(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results, 
-			Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
+	public void queryLine(String query) {
 		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
 
 		if (searchWords.size() != 0) {
@@ -80,7 +77,7 @@ public class QueryProcessor {
 		String line;
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
-				queryLine(line, results, searchFunction);
+				queryLine(line);
 			}
 		}
 	}

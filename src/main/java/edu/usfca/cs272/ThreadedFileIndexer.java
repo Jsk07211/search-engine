@@ -15,7 +15,7 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
 /**
  * Multi-threading version of adding indexing information for files
  */
-public class ThreadedFileIndexer extends FileIndexer {
+public class ThreadedFileIndexer {
 	/** The work queue that will handle all of the tasks. */
 	private final WorkQueue tasks;
 
@@ -31,7 +31,11 @@ public class ThreadedFileIndexer extends FileIndexer {
 		this.tasks = new WorkQueue(threads);
 	}
 
-	@Override
+	/**
+	 * @param input name of root 
+	 * @param tracker object that tracks data for a directory of files or a single file
+	 * @throws IOException if an IO error occurs
+	 */
 	public void indexPaths(Path input, InvertedIndex tracker) throws IOException {
 		ArrayList<Path> paths = DirectoryTraverser.listPaths(input);
 		// Getting stem count for each file
@@ -46,10 +50,10 @@ public class ThreadedFileIndexer extends FileIndexer {
 	 * 
 	 */
 	private static class Task implements Runnable {
-		/** Query words to look for */
+		/** Name of file */
 		private final Path path;
 
-		/** Function to carry out either exact or partial search */
+		/** Object that tracks data for a directory of files or a single file */
 		private final InvertedIndex tracker;
 
 
@@ -70,7 +74,7 @@ public class ThreadedFileIndexer extends FileIndexer {
 		public void run() {
 			log.debug("Running {}", this);
 			try {
-				addIndex(path, new SnowballStemmer(ENGLISH), tracker);
+				FileIndexer.addIndex(path, new SnowballStemmer(ENGLISH), tracker);
 			} catch (IOException e) {
 				log.debug("Invalid path {}", path.toString());
 			}

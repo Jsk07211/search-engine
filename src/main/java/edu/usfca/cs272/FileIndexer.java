@@ -52,7 +52,7 @@ public class FileIndexer {
 	 * @param tracker object that tracks data for a directory of files or a single file
 	 * @throws IOException if an IO error occurs
 	 */
-	public void indexPaths(Path input, InvertedIndex tracker) throws IOException {
+	public static void indexPaths(Path input, InvertedIndex tracker) throws IOException {
 		ArrayList<Path> paths = DirectoryTraverser.listPaths(input);
 		Stemmer stemmer = new SnowballStemmer(ENGLISH);
 		// Getting stem count for each file
