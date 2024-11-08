@@ -98,10 +98,10 @@ public class ThreadedIndexBuilder {
 		// Getting stem count for each file
 		if (Files.isDirectory(input)) {
 			traverseDirectory(input, tracker);
+			tasks.join();
 		} else if (input != null) {
-			tasks.execute(new Task(input, tracker));
+			addIndex(input, tracker);
 		}
-		tasks.join();
 	}
 
 	/**
