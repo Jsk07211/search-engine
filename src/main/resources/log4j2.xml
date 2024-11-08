@@ -23,7 +23,7 @@
         </Logger>
 
         <!-- This is the configuration used by all other loggers. -->
-        <Root level="ALL">
+        <Root level="off">
             <AppenderRef ref="Console" level="INFO" />
             <AppenderRef ref="FileLog" level="ALL"  />
         </Root>

@@ -18,8 +18,8 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	/** The lock object to use */
 	private MultiReaderLock lock;
 
-	/** 
-	 *  Initializes the counts and tracker maps
+	/**
+	 * Initializes the counts and tracker maps
 	 */
 	public ThreadSafeInvertedIndex() {
 		lock = new MultiReaderLock();
@@ -35,7 +35,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 			lock.writeLock().unlock();
 		}
 	}
-	
+
 	@Override
 	public int addWords(List<String> words, String input, int position) {
 		lock.writeLock().lock();
@@ -48,7 +48,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	}
 
 	@Override
-	public void addScore(Map<String, QueryScore> lookup, ArrayList<QueryScore> scores, 
+	public void addScore(Map<String, QueryScore> lookup, ArrayList<QueryScore> scores,
 			Map<String, TreeSet<Integer>> inputsMetadata) {
 		lock.writeLock().lock();
 
@@ -93,7 +93,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	}
 
 	@Override
-	public boolean hasInput(String input) { 
+	public boolean hasInput(String input) {
 		lock.readLock().lock();
 
 		try {
@@ -104,7 +104,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	}
 
 	@Override
-	public boolean hasInput(String word, String input) { 
+	public boolean hasInput(String word, String input) {
 		lock.readLock().lock();
 
 		try {

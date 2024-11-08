@@ -42,12 +42,11 @@ public class Driver {
 		}
 
 		// Write count to file
-		if (cmdArgs.hasFlag("-counts")) { 
+		if (cmdArgs.hasFlag("-counts")) {
 			Path countFile = cmdArgs.getPath("-counts", Path.of("counts.json"));
 			try {
 				JsonWriter.writeObject(indexTracker.viewCounts(), countFile);
-			}
-			catch (IOException e) {
+			} catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", countFile.toString());
 			}
 		}
@@ -65,7 +64,8 @@ public class Driver {
 		QueryProcessor results;
 
 		if (cmdArgs.hasFlag("-threads")) {
-			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), cmdArgs.getInteger("-threads", 0), indexTracker);
+			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), cmdArgs.getInteger("-threads", 0),
+					indexTracker);
 		} else {
 			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
 		}

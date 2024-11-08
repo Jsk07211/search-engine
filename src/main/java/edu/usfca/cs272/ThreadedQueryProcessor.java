@@ -36,9 +36,11 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	/**
 	 * Initializes the results map
 	 * 
-	 * @param partial true if search should be partial match, false if search should be exact match
+	 * @param partial true if search should be partial match, false if search should
+	 *                be exact match
 	 * @param threads number of worker threads to use in a work queue
-	 * @param tracker map of word stems to their files and a list of word positions for mapped file
+	 * @param tracker map of word stems to their files and a list of word positions
+	 *                for mapped file
 	 */
 	public ThreadedQueryProcessor(boolean partial, int threads, InvertedIndex tracker) {
 		super(partial, tracker);
@@ -47,13 +49,14 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	}
 
 	/**
-	 * Populates results with relevancy scores of each file for a given query 
+	 * Populates results with relevancy scores of each file for a given query
 	 * 
-	 * @param query query words to look for
-	 * @param results map of query strings to sorted collection of query score objects
+	 * @param query          query words to look for
+	 * @param results        map of query strings to sorted collection of query
+	 *                       score objects
 	 * @param searchFunction function to carry out either exact or partial search
 	 */
-	public static void queryLine(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results, 
+	public static void queryLine(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results,
 			Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
 		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 		var searchWords = FileStemmer.uniqueStems(query, stemmer);
@@ -75,7 +78,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	}
 
 	@Override
-	public void findMatches(Path queryFile) throws IOException { 
+	public void findMatches(Path queryFile) throws IOException {
 		String line;
 
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
@@ -117,16 +120,16 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 		/** Function to carry out either exact or partial search */
 		private final Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction;
 
-
 		/**
-		 * Calculates query scores for every relevant file given a query and adds it to a 
-		 * shared collection of query to list of query scores
+		 * Calculates query scores for every relevant file given a query and adds it to
+		 * a shared collection of query to list of query scores
 		 * 
-		 * @param query query words to look for
-		 * @param results map of query strings to sorted collection of query score objects
+		 * @param query          query words to look for
+		 * @param results        map of query strings to sorted collection of query
+		 *                       score objects
 		 * @param searchFunction function to carry out either exact or partial search
 		 */
-		private Task(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>>results,
+		private Task(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results,
 				Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
 			this.query = query;
 			this.results = results;
@@ -135,13 +138,8 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 
 		@Override
 		public void run() {
-			log.debug("Running {}", this);
+			log.debug("Running {}", query);
 			queryLine(query, results, searchFunction);
-		}
-
-		@Override
-		public String toString() {
-			return this.query;
 		}
 	}
 }
