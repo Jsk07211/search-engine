@@ -1,12 +1,9 @@
 package edu.usfca.cs272;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -43,49 +40,8 @@ public class ThreadedIndexBuilder {
 	 * @throws IOException if an IO error occurs
 	 */
 	public static void addIndex(Path input, InvertedIndex tracker) throws IOException {
-		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
-			String line;
-			String file = input.toString();
-			int position = 0;
-
-			// CITE:
-			// https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
-			while ((line = reader.readLine()) != null) {
-				position = tracker.addWords(FileStemmer.listStems(line), file, position);
-			}
-		}
-	}
-
-	/**
-	 * Traverses recursively through a directory and adds file paths to a provided
-	 * collection
-	 * 
-	 * @param directory directory of paths to add to list
-	 * @param tracker   object that tracks data for a directory of files or a single
-	 *                  file
-	 * @throws IOException IOException if an IO error occurs
-	 */
-	public void traverseDirectory(Path directory, InvertedIndex tracker) throws IOException {
-		try (DirectoryStream<Path> listing = Files.newDirectoryStream(directory)) {
-			for (Path path : listing) {
-				if (Files.isDirectory(path)) {
-					traverseDirectory(path, tracker);
-				} else if (isText(path)) {
-					tasks.execute(new Task(path, tracker));
-				}
-			}
-		}
-	}
-
-	/**
-	 * Determines if a given file is a text file
-	 * 
-	 * @param path path of given file
-	 * @return true if text file, otherwise false
-	 */
-	public static boolean isText(Path path) {
-		String pathName = path.toString().toLowerCase();
-		return (pathName.endsWith(".txt") || pathName.endsWith(".text"));
+		String text = Files.readString(input);
+		tracker.addWords(FileStemmer.listStems(text), input.toString());
 	}
 
 	/**
@@ -95,13 +51,13 @@ public class ThreadedIndexBuilder {
 	 * @throws IOException if an IO error occurs
 	 */
 	public void indexPaths(Path input, InvertedIndex tracker) throws IOException {
+		ArrayList<Path> paths = DirectoryTraverser.listPaths(input);
 		// Getting stem count for each file
-		if (Files.isDirectory(input)) {
-			traverseDirectory(input, tracker);
-			tasks.join();
-		} else if (input != null) {
-			addIndex(input, tracker);
+		for (Path path : paths) {
+			tasks.execute(new Task(path, tracker));
 		}
+
+		tasks.join();
 	}
 
 	/**
