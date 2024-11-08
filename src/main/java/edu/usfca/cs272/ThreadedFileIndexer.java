@@ -1,8 +1,11 @@
 package edu.usfca.cs272;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static opennlp.tools.stemmer.snowball.SnowballStemmer.ALGORITHM.ENGLISH;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 
@@ -10,6 +13,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import edu.usfca.edu.utils.WorkQueue;
+import opennlp.tools.stemmer.Stemmer;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
@@ -32,6 +36,27 @@ public class ThreadedFileIndexer {
 	}
 
 	/**
+	 * Reads a file and creates a reverse index. Word stems found in file are mapped to the file,
+	 * and index of word stem occurring in file are stored as a list, mapped to the filename.
+	 * 
+	 * @param input name of file
+	 * @param stemmer the stemmer to use
+	 * @param tracker object that tracks data for a directory of files or a single file
+	 * @throws IOException if an IO error occurs
+	 */
+	public static void addIndex(Path input, Stemmer stemmer, InvertedIndex tracker) throws IOException { 
+		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
+			String line;
+			String file = input.toString();
+
+			// CITE: https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
+			while ((line = reader.readLine()) != null) {
+				tracker.addWords(FileStemmer.listStems(line), file);
+			} 
+		}
+	}
+
+	/**
 	 * @param input name of root 
 	 * @param tracker object that tracks data for a directory of files or a single file
 	 * @throws IOException if an IO error occurs
@@ -42,7 +67,7 @@ public class ThreadedFileIndexer {
 		for (Path path : paths) {
 			tasks.execute(new Task(path, tracker));
 		}
-		
+
 		tasks.join();
 	}
 
@@ -74,7 +99,7 @@ public class ThreadedFileIndexer {
 		public void run() {
 			log.debug("Running {}", this);
 			try {
-				FileIndexer.addIndex(path, new SnowballStemmer(ENGLISH), tracker);
+				ThreadedFileIndexer.addIndex(path, new SnowballStemmer(ENGLISH), tracker);
 			} catch (IOException e) {
 				log.debug("Invalid path {}", path.toString());
 			}
