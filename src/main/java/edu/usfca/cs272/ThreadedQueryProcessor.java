@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Function;
 
 import org.apache.logging.log4j.LogManager;
@@ -38,41 +39,37 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	 * 
 	 * @param partial true if search should be partial match, false if search should
 	 *                be exact match
-	 * @param threads number of worker threads to use in a work queue
+	 * @param tasks   work queue to use
 	 * @param tracker map of word stems to their files and a list of word positions
 	 *                for mapped file
 	 */
-	public ThreadedQueryProcessor(boolean partial, int threads, InvertedIndex tracker) {
+	public ThreadedQueryProcessor(boolean partial, WorkQueue tasks, InvertedIndex tracker) {
 		super(partial, tracker);
 		this.results = new TreeMap<>();
-		this.tasks = new WorkQueue(threads);
+		this.tasks = tasks;
 	}
 
 	/**
 	 * Populates results with relevancy scores of each file for a given query
 	 * 
-	 * @param query          query words to look for
+	 * @param searchWords    list of unique words in search query
 	 * @param results        map of query strings to sorted collection of query
 	 *                       score objects
 	 * @param searchFunction function to carry out either exact or partial search
 	 */
-	public static void queryLine(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results,
+	public static void queryLine(TreeSet<String> searchWords,
+			TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results,
 			Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
-		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
-		var searchWords = FileStemmer.uniqueStems(query, stemmer);
+		String key = String.join(" ", searchWords);
 
-		if (searchWords.size() != 0) {
-			String key = String.join(" ", searchWords);
+		var queryScores = results.get(key);
 
-			var queryScores = results.get(key);
+		if (queryScores == null) {
+			// Never seen before query, can parse
+			var scores = searchFunction.apply(searchWords);
 
-			if (queryScores == null) {
-				// Never seen before query, can parse
-				var scores = searchFunction.apply(searchWords);
-
-				synchronized (results) {
-					results.put(key, scores);
-				}
+			synchronized (results) {
+				results.put(key, scores);
 			}
 		}
 	}
@@ -83,7 +80,12 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
-				tasks.execute(new Task(line, results, super.getSearchFunction()));
+				var searchWords = FileStemmer.uniqueStems(line);
+
+				// Check if query is valid before creating task
+				if (searchWords.size() != 0) {
+					tasks.execute(new Task(searchWords, results, super.getSearchFunction()));
+				}
 			}
 		}
 
@@ -112,7 +114,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	 */
 	private static class Task implements Runnable {
 		/** Query words to look for */
-		private final String query;
+		private final TreeSet<String> searchWords;
 
 		/** Map of query strings to sorted collection of query score objects */
 		private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
@@ -124,22 +126,22 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 		 * Calculates query scores for every relevant file given a query and adds it to
 		 * a shared collection of query to list of query scores
 		 * 
-		 * @param query          query words to look for
+		 * @param searchWords    list of unique words in search query
 		 * @param results        map of query strings to sorted collection of query
 		 *                       score objects
 		 * @param searchFunction function to carry out either exact or partial search
 		 */
-		private Task(String query, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results,
+		private Task(TreeSet<String> searchWords, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results,
 				Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
-			this.query = query;
+			this.searchWords = searchWords;
 			this.results = results;
 			this.searchFunction = searchFunction;
 		}
 
 		@Override
 		public void run() {
-			log.debug("Running {}", query);
-			queryLine(query, results, searchFunction);
+			log.debug("Running {}", searchWords.toString());
+			queryLine(searchWords, results, searchFunction);
 		}
 	}
 }

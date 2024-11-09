@@ -23,10 +23,10 @@ public class ThreadedIndexBuilder {
 	/**
 	 * Creates a multi-threading file indexer
 	 * 
-	 * @param threads number of worker threads to use in a work queue
+	 * @param tasks number of worker threads to use in a work queue
 	 */
-	public ThreadedIndexBuilder(int threads) {
-		this.tasks = new WorkQueue(threads);
+	public ThreadedIndexBuilder(WorkQueue tasks) {
+		this.tasks = tasks;
 	}
 
 	/**
@@ -57,7 +57,7 @@ public class ThreadedIndexBuilder {
 			tasks.execute(new Task(path, tracker));
 		}
 
-		tasks.join();
+		tasks.finish();
 	}
 
 	/**

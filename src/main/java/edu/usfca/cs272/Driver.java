@@ -3,6 +3,8 @@ package edu.usfca.cs272;
 import java.io.IOException;
 import java.nio.file.Path;
 
+import edu.usfca.edu.utils.WorkQueue;
+
 /**
  * Class responsible for running this project based on the provided command-line
  * arguments. See the README for details.
@@ -22,6 +24,7 @@ public class Driver {
 	public static void main(String[] args) {
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 		InvertedIndex indexTracker = cmdArgs.hasFlag("-threads") ? new ThreadSafeInvertedIndex() : new InvertedIndex();
+		WorkQueue tasks = cmdArgs.hasFlag("-threads") ? new WorkQueue(cmdArgs.getInteger("-threads", 0)) : null;
 
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
@@ -29,7 +32,7 @@ public class Driver {
 
 			try {
 				if (cmdArgs.hasFlag("-threads")) {
-					ThreadedIndexBuilder indexer = new ThreadedIndexBuilder(cmdArgs.getInteger("-threads", 0));
+					ThreadedIndexBuilder indexer = new ThreadedIndexBuilder(tasks);
 					indexer.indexPaths(inputFile, indexTracker);
 				} else {
 					FileIndexer.indexPaths(inputFile, indexTracker);
@@ -64,8 +67,7 @@ public class Driver {
 		QueryProcessor results;
 
 		if (cmdArgs.hasFlag("-threads")) {
-			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), cmdArgs.getInteger("-threads", 0),
-					indexTracker);
+			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, indexTracker);
 		} else {
 			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
 		}
