@@ -32,8 +32,7 @@ public class Driver {
 
 			try {
 				if (cmdArgs.hasFlag("-threads")) {
-					ThreadedIndexBuilder indexer = new ThreadedIndexBuilder(tasks);
-					indexer.indexPaths(inputFile, indexTracker);
+					ThreadedFileIndexer.indexPaths(inputFile, tasks, indexTracker);
 				} else {
 					FileIndexer.indexPaths(inputFile, indexTracker);
 				}
@@ -93,6 +92,10 @@ public class Driver {
 			} catch (IOException e) {
 				System.out.printf("Failed to read file at %s\n", resultsFile);
 			}
+		}
+
+		if (tasks != null) {
+			tasks.join();
 		}
 	}
 }

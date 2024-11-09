@@ -3,7 +3,6 @@ package edu.usfca.cs272;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -13,21 +12,9 @@ import edu.usfca.edu.utils.WorkQueue;
 /**
  * Multi-threading version of adding indexing information for files
  */
-public class ThreadedIndexBuilder {
-	/** The work queue that will handle all of the tasks. */
-	private final WorkQueue tasks;
-
+public class ThreadedFileIndexer {
 	/** The log4j2 logger. */
 	private static final Logger log = LogManager.getLogger();
-
-	/**
-	 * Creates a multi-threading file indexer
-	 * 
-	 * @param tasks number of worker threads to use in a work queue
-	 */
-	public ThreadedIndexBuilder(WorkQueue tasks) {
-		this.tasks = tasks;
-	}
 
 	/**
 	 * Reads a file and creates a reverse index. Word stems found in file are mapped
@@ -40,20 +27,21 @@ public class ThreadedIndexBuilder {
 	 * @throws IOException if an IO error occurs
 	 */
 	public static void addIndex(Path input, InvertedIndex tracker) throws IOException {
-		String text = Files.readString(input);
-		tracker.addWords(FileStemmer.listStems(text), input.toString());
+		var stems = FileStemmer.listStems(Files.readString(input));
+		String file = input.toString();
+		tracker.addWords(stems, file);
 	}
 
 	/**
 	 * @param input   name of root
+	 * @param tasks   the work queue that will handle all of the tasks
 	 * @param tracker object that tracks data for a directory of files or a single
 	 *                file
 	 * @throws IOException if an IO error occurs
 	 */
-	public void indexPaths(Path input, InvertedIndex tracker) throws IOException {
-		ArrayList<Path> paths = DirectoryTraverser.listPaths(input);
+	public static void indexPaths(Path input, WorkQueue tasks, InvertedIndex tracker) throws IOException {
 		// Getting stem count for each file
-		for (Path path : paths) {
+		for (Path path : DirectoryTraverser.listPaths(input)) {
 			tasks.execute(new Task(path, tracker));
 		}
 

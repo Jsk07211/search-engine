@@ -1,7 +1,6 @@
 package edu.usfca.cs272;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static opennlp.tools.stemmer.snowball.SnowballStemmer.ALGORITHM.ENGLISH;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -19,7 +18,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import edu.usfca.edu.utils.WorkQueue;
-import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
  * Tracks results for all queries using threads
@@ -61,16 +59,10 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 			TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results,
 			Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
 		String key = String.join(" ", searchWords);
+		var scores = searchFunction.apply(searchWords);
 
-		var queryScores = results.get(key);
-
-		if (queryScores == null) {
-			// Never seen before query, can parse
-			var scores = searchFunction.apply(searchWords);
-
-			synchronized (results) {
-				results.put(key, scores);
-			}
+		synchronized (results) {
+			results.put(key, scores);
 		}
 	}
 
@@ -82,14 +74,14 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 			while ((line = reader.readLine()) != null) {
 				var searchWords = FileStemmer.uniqueStems(line);
 
-				// Check if query is valid before creating task
-				if (searchWords.size() != 0) {
+				// Check if query is valid and new before creating task
+				if (searchWords.size() != 0 && results.get(String.join(" ", searchWords)) == null) {
 					tasks.execute(new Task(searchWords, results, super.getSearchFunction()));
 				}
 			}
 		}
 
-		tasks.join();
+		tasks.finish();
 	}
 
 	@Override
@@ -104,7 +96,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 
 	@Override
 	public List<InvertedIndex.QueryScore> viewQueryScores(String query) {
-		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
+		var searchWords = FileStemmer.uniqueStems(query);
 		var scores = results.get(String.join(" ", searchWords));
 		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 	}
