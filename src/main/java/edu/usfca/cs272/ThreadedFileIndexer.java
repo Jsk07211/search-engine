@@ -1,5 +1,7 @@
 package edu.usfca.cs272;
 
+import static opennlp.tools.stemmer.snowball.SnowballStemmer.ALGORITHM.ENGLISH;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -8,6 +10,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import edu.usfca.edu.utils.WorkQueue;
+import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
  * Multi-threading version of adding indexing information for files
@@ -40,12 +43,19 @@ public class ThreadedFileIndexer {
 	 * @throws IOException if an IO error occurs
 	 */
 	public static void indexPaths(Path input, WorkQueue tasks, InvertedIndex tracker) throws IOException {
-		// Getting stem count for each file
-		for (Path path : DirectoryTraverser.listPaths(input)) {
-			tasks.execute(new Task(path, tracker));
-		}
+		var paths = DirectoryTraverser.listPaths(input);
 
-		tasks.finish();
+		if (paths.size() > 1) {
+			// Getting stem count for each file
+			for (Path path : paths) {
+				tasks.execute(new Task(path, tracker));
+			}
+
+			tasks.finish();
+		} else {
+			// Single file, no need to multithread
+			FileIndexer.addIndex(input, new SnowballStemmer(ENGLISH), tracker);
+		}
 	}
 
 	/**
