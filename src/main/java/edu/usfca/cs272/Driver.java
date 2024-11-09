@@ -32,7 +32,7 @@ public class Driver {
 
 			try {
 				if (cmdArgs.hasFlag("-threads")) {
-					ThreadedFileIndexer.indexPaths(inputFile, tasks, indexTracker);
+					ThreadedIndexBuilder.indexPaths(inputFile, tasks, indexTracker);
 				} else {
 					FileIndexer.indexPaths(inputFile, indexTracker);
 				}

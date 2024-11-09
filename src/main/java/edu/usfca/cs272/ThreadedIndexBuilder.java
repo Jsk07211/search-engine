@@ -1,7 +1,6 @@
 package edu.usfca.cs272;
 
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -13,7 +12,7 @@ import edu.usfca.edu.utils.WorkQueue;
 /**
  * Multi-threading version of adding indexing information for files
  */
-public class ThreadedFileIndexer {
+public class ThreadedIndexBuilder {
 	/** The log4j2 logger. */
 	private static final Logger log = LogManager.getLogger();
 
@@ -34,28 +33,6 @@ public class ThreadedFileIndexer {
 	}
 
 	/**
-	 * Traverses recursively through a directory and adds file paths to a provided
-	 * collection
-	 * 
-	 * @param directory directory of paths to add to list
-	 * @param tasks     the work queue that will handle all of the tasks
-	 * @param tracker   object that tracks data for a directory of files or a single
-	 *                  file
-	 * @throws IOException IOException if an IO error occurs
-	 */
-	public static void traverseDirectory(Path directory, WorkQueue tasks, InvertedIndex tracker) throws IOException {
-		try (DirectoryStream<Path> listing = Files.newDirectoryStream(directory)) {
-			for (Path path : listing) {
-				if (Files.isDirectory(path)) {
-					traverseDirectory(path, tasks, tracker);
-				} else if (DirectoryTraverser.isText(path)) {
-					tasks.execute(new Task(path, tracker));
-				}
-			}
-		}
-	}
-
-	/**
 	 * @param input   name of root
 	 * @param tasks   the work queue that will handle all of the tasks
 	 * @param tracker object that tracks data for a directory of files or a single
@@ -65,7 +42,10 @@ public class ThreadedFileIndexer {
 	public static void indexPaths(Path input, WorkQueue tasks, InvertedIndex tracker) throws IOException {
 		if (Files.isDirectory(input)) {
 			// Getting stem count for each file
-			traverseDirectory(input, tasks, tracker);
+			for (Path path : DirectoryTraverser.listPaths(input)) {
+				tasks.execute(new Task(path, tracker));
+			}
+
 			tasks.finish();
 		} else if (DirectoryTraverser.isText(input)) {
 			// Single file, no need to multithread
