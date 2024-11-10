@@ -16,8 +16,9 @@ import java.util.function.Function;
 
 import edu.usfca.cs272.InvertedIndex.QueryScore;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
+
 /**
- * Tracks results for all queries 
+ * Tracks results for all queries
  */
 public class QueryProcessor {
 	/** The stemmer to use **/
@@ -32,8 +33,10 @@ public class QueryProcessor {
 	/**
 	 * Initializes the results map
 	 * 
-	 * @param partial true if search should be partial match, false if search should be exact match
-	 * @param tracker map of word stems to their files and a list of word positions for mapped file
+	 * @param partial true if search should be partial match, false if search should
+	 *                be exact match
+	 * @param tracker map of word stems to their files and a list of word positions
+	 *                for mapped file
 	 */
 	public QueryProcessor(boolean partial, InvertedIndex tracker) {
 		this.stemmer = new SnowballStemmer(ENGLISH);
@@ -42,7 +45,7 @@ public class QueryProcessor {
 	}
 
 	/**
-	 * Populates results with relevancy scores of each file for a given query 
+	 * Populates results with relevancy scores of each file for a given query
 	 * 
 	 * @param query query words to look for
 	 */
@@ -63,13 +66,13 @@ public class QueryProcessor {
 	}
 
 	/**
-	 * Populates results with relevancy scores of each file for a given query 
-	 * in list of single-line queries
+	 * Populates results with relevancy scores of each file for a given query in
+	 * list of single-line queries
 	 * 
 	 * @param queryFile file containing queries to look for
-	 * @throws IOException if an IO error occurs 
+	 * @throws IOException if an IO error occurs
 	 */
-	public void findMatches(Path queryFile) throws IOException { 
+	public void findMatches(Path queryFile) throws IOException {
 		String line;
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
@@ -93,10 +96,12 @@ public class QueryProcessor {
 	}
 
 	/**
-	 * For a given query, get relevancy scores of files containing words from query string
+	 * For a given query, get relevancy scores of files containing words from query
+	 * string
 	 *
 	 * @param query query words to look for
-	 * @return set of QueryScore objects for files containing words from query string
+	 * @return set of QueryScore objects for files containing words from query
+	 *         string
 	 */
 	public List<InvertedIndex.QueryScore> viewQueryScores(String query) {
 		var searchWords = FileStemmer.uniqueStems(query, stemmer);
@@ -107,7 +112,8 @@ public class QueryProcessor {
 	/**
 	 * Search function to use
 	 * 
-	 * @return if "-partial" flag exists, returns partial search function, otherwise returns exact search function
+	 * @return if "-partial" flag exists, returns partial search function, otherwise
+	 *         returns exact search function
 	 */
 	public Function<Set<String>, ArrayList<QueryScore>> getSearchFunction() {
 		return this.searchFunction;

@@ -56,7 +56,6 @@ public class FileIndexer {
 	 * @throws IOException if an IO error occurs
 	 */
 	public static void indexPaths(Path input, InvertedIndex tracker) throws IOException {
-		// Getting stem count for each file
 		for (Path path : DirectoryTraverser.listPaths(input)) {
 			addIndex(path, tracker);
 		}
