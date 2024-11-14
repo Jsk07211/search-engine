@@ -7,7 +7,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 
 import edu.usfca.edu.utils.MultiReaderLock;
 
@@ -38,6 +37,8 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 
 	@Override
 	public int addWords(List<String> words, String input, int position) {
+		// Acquire write lock here so addWord in loop does not have to keep changing
+		// active writer
 		lock.writeLock().lock();
 
 		try {
@@ -48,36 +49,24 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	}
 
 	@Override
-	public void addScore(Map<String, QueryScore> lookup, ArrayList<QueryScore> scores,
-			Map<String, TreeSet<Integer>> inputsMetadata) { // TODO Remove, this should be a private method
-		lock.writeLock().lock();
-
-		try {
-			super.addScore(lookup, scores, inputsMetadata);
-		} finally {
-			lock.writeLock().unlock();
-		}
-	}
-
-	@Override
 	public ArrayList<QueryScore> exactSearch(Set<String> searchWords) {
-		lock.writeLock().lock(); // TODO read lock
+		lock.readLock().lock();
 
 		try {
 			return super.exactSearch(searchWords);
 		} finally {
-			lock.writeLock().unlock();
+			lock.readLock().unlock();
 		}
 	}
 
 	@Override
 	public ArrayList<QueryScore> partialSearch(Set<String> searchWords) {
-		lock.writeLock().lock(); // TODO read lock
+		lock.readLock().lock();
 
 		try {
 			return super.partialSearch(searchWords);
 		} finally {
-			lock.writeLock().unlock();
+			lock.readLock().unlock();
 		}
 	}
 

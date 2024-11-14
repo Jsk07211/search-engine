@@ -11,7 +11,9 @@ import org.apache.logging.log4j.Logger;
  * Brian Goetz. It is up to the user of this class to keep track of whether
  * there is any pending work remaining.
  *
- * @see <a href="https://web.archive.org/web/20210126172022/https://www.ibm.com/developerworks/library/j-jtp0730/index.html">Java Theory and Practice: Thread Pools and Work Queues</a>
+ * @see <a href=
+ *      "https://web.archive.org/web/20210126172022/https://www.ibm.com/developerworks/library/j-jtp0730/index.html">Java
+ *      Theory and Practice: Thread Pools and Work Queues</a>
  *
  * @author CS 272 Software Development (University of San Francisco)
  * @version Fall 2024
@@ -19,7 +21,7 @@ import org.apache.logging.log4j.Logger;
 public class WorkQueue {
 	/** The default number of threads to use when not specified. */
 	public static final int DEFAULT = 5;
-	
+
 	/** Workers that wait until work (or tasks) are available. */
 	private final Worker[] workers;
 
@@ -76,7 +78,7 @@ public class WorkQueue {
 		if (shutdown) {
 			throw new IllegalStateException("Work queue is shutdown.");
 		}
-		
+
 		// Increments when new task is added; Don't nest the synchronization
 		incrementPending();
 
@@ -93,16 +95,15 @@ public class WorkQueue {
 	public synchronized void finish() {
 		log.debug("Waiting for work...");
 
-		while (pending > 0) { // TODO Put while inside of the try
-			try {
+		try {
+			while (pending > 0) {
 				this.wait();
-			} catch (InterruptedException e) {
-				log.debug("Interrupted");
 			}
-			log.debug("Woke up with pending at {}.", pending);
+			log.debug("Work finished.");
+		} catch (InterruptedException e) {
+			log.debug("Interrupted");
 		}
-
-		log.debug("Work finished.");
+		log.debug("Woke up with pending at {}.", pending);
 	}
 
 	/**
@@ -140,8 +141,7 @@ public class WorkQueue {
 			}
 
 			log.debug("All {} worker thread(s) terminated.", workers.length);
-		}
-		catch (InterruptedException e) {
+		} catch (InterruptedException e) {
 			System.err.println("Warning: Work queue interrupted while joining.");
 			log.catching(Level.WARN, e);
 			Thread.currentThread().interrupt();
@@ -214,8 +214,7 @@ public class WorkQueue {
 					try {
 						log.debug("Starting to run {}.", Thread.currentThread());
 						task.run();
-					}
-					catch (RuntimeException e) {
+					} catch (RuntimeException e) {
 						// catch runtime exceptions to avoid leaking threads
 						System.err.printf("Error: %s encountered an exception while running.%n", this.getName());
 						log.catching(Level.ERROR, e);
@@ -225,8 +224,7 @@ public class WorkQueue {
 						decrementPending();
 					}
 				}
-			}
-			catch (InterruptedException e) {
+			} catch (InterruptedException e) {
 				// causes early termination of worker threads
 				System.err.printf("Warning: %s interrupted while waiting.%n", this.getName());
 				log.catching(Level.WARN, e);
@@ -235,5 +233,3 @@ public class WorkQueue {
 		}
 	}
 }
-
-

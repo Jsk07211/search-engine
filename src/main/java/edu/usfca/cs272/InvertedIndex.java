@@ -21,11 +21,13 @@ public class InvertedIndex {
 	// CITE: https://www.baeldung.com/java-treemap-vs-hashmap
 	/** Map of file to their total word count **/
 	private final TreeMap<String, Integer> counts;
-	/** Map of word stems to their files and a list of word positions for mapped file **/
-	private final TreeMap<String, TreeMap<String, TreeSet<Integer>>> invertedIndex; 
+	/**
+	 * Map of word stems to their files and a list of word positions for mapped file
+	 **/
+	private final TreeMap<String, TreeMap<String, TreeSet<Integer>>> invertedIndex;
 
-	/** 
-	 *  Initializes the counts and tracker maps
+	/**
+	 * Initializes the counts and tracker maps
 	 */
 	public InvertedIndex() {
 		this.counts = new TreeMap<>();
@@ -33,11 +35,11 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * The list of stems are all the word stems found in the given file.
-	 * For each stem, update the relevant entry in maps.
+	 * The list of stems are all the word stems found in the given file. For each
+	 * stem, update the relevant entry in maps.
 	 * 
-	 * @param input name of file
-	 * @param words list of word stems for a given file
+	 * @param input    name of file
+	 * @param words    list of word stems for a given file
 	 * @param position current word position
 	 * @return the last position calculated
 	 */
@@ -49,8 +51,8 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * The list of stems are all the word stems found in the given file.
-	 * For each stem, update the relevant entry in maps.
+	 * The list of stems are all the word stems found in the given file. For each
+	 * stem, update the relevant entry in maps.
 	 * 
 	 * @param input name of file
 	 * @param words list of word stems for a given file
@@ -61,11 +63,11 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * The String array of stems are all the word stems found in the given file.
-	 * For each stem, update the relevant entry in maps.
+	 * The String array of stems are all the word stems found in the given file. For
+	 * each stem, update the relevant entry in maps.
 	 * 
-	 * @param input name of file
-	 * @param words list of word stems for a given file
+	 * @param input    name of file
+	 * @param words    list of word stems for a given file
 	 * @param position current word position
 	 * @return number of words added
 	 */
@@ -74,8 +76,8 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * The String array of stems are all the word stems found in the given file.
-	 * For each stem, update the relevant entry in maps.
+	 * The String array of stems are all the word stems found in the given file. For
+	 * each stem, update the relevant entry in maps.
 	 * 
 	 * @param input name of file
 	 * @param words list of word stems for a given file
@@ -86,16 +88,16 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * For a given word, adds to the list of files containing word stem and
-	 * for the given file, the position of the word in the file text
+	 * For a given word, adds to the list of files containing word stem and for the
+	 * given file, the position of the word in the file text
 	 * 
-	 * @param word word stem 
-	 * @param input name of file
+	 * @param word     word stem
+	 * @param input    name of file
 	 * @param position word position of given word stem
 	 */
 	public void addWord(String word, String input, Integer position) {
 		// Get HashMap of filename and respective line numbers for a given stem
-		var inputWords = invertedIndex.get(word); 
+		var inputWords = invertedIndex.get(word);
 
 		if (inputWords == null) {
 			// first time this any file encounters word stem, add to indexMap
@@ -119,14 +121,15 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * Adds the relevancy score of a file for a given query string. If no prior score exists, a new score object
-	 * is created. Otherwise, the score is updated.
+	 * Adds the relevancy score of a file for a given query string. If no prior
+	 * score exists, a new score object is created. Otherwise, the score is updated.
 	 * 
-	 * @param lookup map of files to their query score for a given query 
-	 * @param scores list of scores for a given query
-	 * @param inputsMetadata map of files to a list of word positions for a given word
+	 * @param lookup         map of files to their query score for a given query
+	 * @param scores         list of scores for a given query
+	 * @param inputsMetadata map of files to a list of word positions for a given
+	 *                       word
 	 */
-	public void addScore(Map<String, QueryScore> lookup, ArrayList<QueryScore> scores, 
+	private void addScore(Map<String, QueryScore> lookup, ArrayList<QueryScore> scores,
 			Map<String, TreeSet<Integer>> inputsMetadata) {
 		if (inputsMetadata == null) {
 			return;
@@ -148,8 +151,10 @@ public class InvertedIndex {
 
 	/**
 	 * Populates queryIndex with exact matches for a single-line query
+	 * 
 	 * @param searchWords query words to look for
-	 * @return scores for each file containing words from the given single-line query
+	 * @return scores for each file containing words from the given single-line
+	 *         query
 	 */
 	public ArrayList<QueryScore> exactSearch(Set<String> searchWords) {
 		HashMap<String, QueryScore> lookup = new HashMap<>();
@@ -165,15 +170,17 @@ public class InvertedIndex {
 
 	/**
 	 * Populates queryIndex with partial matches for a single-line query
+	 * 
 	 * @param searchWords query words to look for
-	 * @return scores for each file containing words from the given single-line query
+	 * @return scores for each file containing words from the given single-line
+	 *         query
 	 */
 	public ArrayList<QueryScore> partialSearch(Set<String> searchWords) {
 		HashMap<String, QueryScore> lookup = new HashMap<>();
 		ArrayList<QueryScore> scores = new ArrayList<>();
 
 		for (String word : searchWords) {
-			for (var partial : invertedIndex.tailMap(word).entrySet()) { 
+			for (var partial : invertedIndex.tailMap(word).entrySet()) {
 				if (!partial.getKey().startsWith(word)) {
 					// Does not match prefix; stop iterating
 					break;
@@ -198,24 +205,26 @@ public class InvertedIndex {
 	 * @param input name of file
 	 * @return true if file exists in maps, otherwise false
 	 */
-	public boolean hasInput(String input) { 
+	public boolean hasInput(String input) {
 		return counts.containsKey(input);
 	}
 
 	/**
 	 * For a given word, check if file exists
-	 * @param word word stem
+	 * 
+	 * @param word  word stem
 	 * @param input name of file
 	 * 
 	 * @return true if word stem exists in file, otherwise false
 	 */
-	public boolean hasInput(String word, String input) { 
+	public boolean hasInput(String word, String input) {
 		var inputs = invertedIndex.get(word);
 		return inputs != null && inputs.containsKey(input);
 	}
 
 	/**
 	 * Check if word exists in any file
+	 * 
 	 * @param word word stem
 	 * @return true if word stem exists in any file, otherwise false
 	 */
@@ -224,8 +233,8 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * @param word word stem
-	 * @param input name of file
+	 * @param word     word stem
+	 * @param input    name of file
 	 * @param position word position to look for
 	 * @return true if word exists at given position within a file, otherwise false
 	 */
@@ -254,6 +263,7 @@ public class InvertedIndex {
 		var inputs = invertedIndex.get(word);
 		return inputs != null ? inputs.size() : 0;
 	}
+
 	/**
 	 * Word count of a given file
 	 * 
@@ -274,8 +284,9 @@ public class InvertedIndex {
 	}
 
 	/**
-	 * Total occurences of a word within a file 
-	 * @param word word stem
+	 * Total occurences of a word within a file
+	 * 
+	 * @param word  word stem
 	 * @param input name of file
 	 * @return number of times given word occurs in given file
 	 */
@@ -305,22 +316,24 @@ public class InvertedIndex {
 
 	/**
 	 * @param word word stem
-	 * @return unmodifiable collection of files that contain given word,
-	 *         or an empty list if word stem has not occurred in given file
+	 * @return unmodifiable collection of files that contain given word, or an empty
+	 *         list if word stem has not occurred in given file
 	 */
 	public Set<String> viewWordInputs(String word) {
 		var inputs = invertedIndex.get(word);
-		return inputs != null? Collections.unmodifiableSet(inputs.keySet()) : Collections.emptySet();
+		return inputs != null ? Collections.unmodifiableSet(inputs.keySet()) : Collections.emptySet();
 	}
 
 	/**
-	 * For a given word stem, get a list of word positions of its occurrences 
-	 * within a given file
-	 * @param word word stem to search for
+	 * For a given word stem, get a list of word positions of its occurrences within
+	 * a given file
+	 * 
+	 * @param word  word stem to search for
 	 * @param input name of file
 	 * 
-	 * @return unmodifiable collection of word positions of a given word stem in a given file,
-	 *         or an empty list if word stem has not occurred in given file
+	 * @return unmodifiable collection of word positions of a given word stem in a
+	 *         given file, or an empty list if word stem has not occurred in given
+	 *         file
 	 */
 	public Collection<Integer> viewWordPositions(String word, String input) {
 		var inputs = invertedIndex.get(word);
@@ -343,7 +356,7 @@ public class InvertedIndex {
 	 * @param indexFile the file path to use
 	 * @throws IOException IOException if an IO error occurs
 	 */
-	public void indexJson(Path indexFile) throws IOException { 
+	public void indexJson(Path indexFile) throws IOException {
 		JsonWriter.writeMapObjects(invertedIndex, indexFile);
 	}
 
@@ -381,13 +394,13 @@ public class InvertedIndex {
 		 */
 		private void updateQueryScore(int count) {
 			this.count += count;
-			this.score = (double)this.count/counts.get(input);
+			this.score = (double) this.count / counts.get(input);
 		}
 
 		@Override
 		public String toString() {
-			return String.format("\"count\": %d,\n\"score\": %s,\n,\"where\": %s\n",
-					count, FORMATTER.format(score), input);
+			return String.format("\"count\": %d,\n\"score\": %s,\n,\"where\": %s\n", count, FORMATTER.format(score),
+					input);
 		}
 
 		@Override
