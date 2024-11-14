@@ -10,6 +10,10 @@ import org.apache.logging.log4j.Logger;
 
 import edu.usfca.edu.utils.WorkQueue;
 
+/*
+ * TODO Only multithread the indexing not the traversing
+ */
+
 /**
  * Multi-threading version of adding indexing information for files
  */
@@ -28,6 +32,7 @@ public class ThreadedIndexBuilder {
 	 * @throws IOException if an IO error occurs
 	 */
 	public static void addIndex(Path input, InvertedIndex tracker) throws IOException {
+		// TODO Move into the task itself
 		var stems = FileStemmer.listStems(Files.readString(input));
 		String file = input.toString();
 		tracker.addWords(stems, file);
@@ -66,12 +71,13 @@ public class ThreadedIndexBuilder {
 	 *                file
 	 * @throws IOException if an IO error occurs
 	 */
-	public static void indexPaths(Path input, WorkQueue tasks, InvertedIndex tracker) throws IOException {
+	public static void indexPaths(Path input, WorkQueue tasks, InvertedIndex tracker) throws IOException { // TODO Must pass in a thread-safe index
 		if (Files.isDirectory(input)) {
 			traverseDirectory(input, tasks, tracker);
 
 			tasks.finish();
 		} else if (DirectoryTraverser.isText(input)) {
+			// TODO This does need to be a task
 			// Single file, no need to multithread
 			FileIndexer.addIndex(input, tracker);
 		}
@@ -105,8 +111,20 @@ public class ThreadedIndexBuilder {
 			log.debug("Running {}", path);
 			try {
 				addIndex(path, tracker);
+				
+				var stems = FileStemmer.listStems(path);
+				String file = path.toString();
+				tracker.addWords(stems, file);
+				
+				/* TODO 
+				InvertedIndex local = new InvertedIndex();
+				FileIndexer.addIndex(path, local);
+				tracker.addAll(local); <-- make this as simple as possible!
+				*/
+
 			} catch (IOException e) {
 				log.debug("Invalid path {}", path);
+				// TODO throw new UncheckedIOException(e);
 			}
 		}
 	}

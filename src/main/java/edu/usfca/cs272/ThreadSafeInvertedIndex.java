@@ -49,7 +49,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 
 	@Override
 	public void addScore(Map<String, QueryScore> lookup, ArrayList<QueryScore> scores,
-			Map<String, TreeSet<Integer>> inputsMetadata) {
+			Map<String, TreeSet<Integer>> inputsMetadata) { // TODO Remove, this should be a private method
 		lock.writeLock().lock();
 
 		try {
@@ -61,7 +61,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 
 	@Override
 	public ArrayList<QueryScore> exactSearch(Set<String> searchWords) {
-		lock.writeLock().lock();
+		lock.writeLock().lock(); // TODO read lock
 
 		try {
 			return super.exactSearch(searchWords);
@@ -72,7 +72,7 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 
 	@Override
 	public ArrayList<QueryScore> partialSearch(Set<String> searchWords) {
-		lock.writeLock().lock();
+		lock.writeLock().lock(); // TODO read lock
 
 		try {
 			return super.partialSearch(searchWords);

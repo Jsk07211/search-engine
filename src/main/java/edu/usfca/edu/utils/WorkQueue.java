@@ -93,7 +93,7 @@ public class WorkQueue {
 	public synchronized void finish() {
 		log.debug("Waiting for work...");
 
-		while (pending > 0) {
+		while (pending > 0) { // TODO Put while inside of the try
 			try {
 				this.wait();
 			} catch (InterruptedException e) {
