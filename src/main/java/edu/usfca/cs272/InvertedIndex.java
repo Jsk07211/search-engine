@@ -367,9 +367,22 @@ public class InvertedIndex {
 	 * @param other elements to be stored in this inverted index
 	 */
 	public void addAll(InvertedIndex other) {
-		// TODO: putAll calls put, that overrides current mapping
+		// Counts can be overwritten since a given file will always have same length
 		counts.putAll(other.counts);
-		invertedIndex.putAll(other.invertedIndex);
+
+		// CITE:
+		// https://stackoverflow.com/questions/25267176/overwriting-when-using-map-putall/25267332
+		for (var pair : other.invertedIndex.entrySet()) {
+			var inputsMetadata = invertedIndex.get(pair.getKey());
+			if (inputsMetadata == null) {
+				// Never seen before, can directly add
+				invertedIndex.put(pair.getKey(), pair.getValue());
+			} else {
+				// Each task responsible for one file, so they won't overwrite existing file
+				// value
+				inputsMetadata.putAll(pair.getValue());
+			}
+		}
 	}
 
 	/**

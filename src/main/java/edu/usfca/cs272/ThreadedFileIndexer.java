@@ -74,11 +74,7 @@ public class ThreadedFileIndexer {
 				String file = path.toString();
 				local.addWords(stems, file);
 
-				log.debug("Local for {}: {}", Thread.currentThread(), local);
-				log.debug("Before tracker for {}: {}", Thread.currentThread(), tracker);
 				tracker.addAll(local);
-				log.debug("After tracker for {}: {}", Thread.currentThread(), tracker);
-
 			} catch (IOException e) {
 				log.debug("Invalid path {}", path);
 				throw new UncheckedIOException(e);
