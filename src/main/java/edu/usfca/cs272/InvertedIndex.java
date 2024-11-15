@@ -131,6 +131,7 @@ public class InvertedIndex {
 	 */
 	private void addScore(Map<String, QueryScore> lookup, ArrayList<QueryScore> scores,
 			Map<String, TreeSet<Integer>> inputsMetadata) {
+		// Does not deal with shared data
 		if (inputsMetadata == null) {
 			return;
 		}
@@ -358,6 +359,16 @@ public class InvertedIndex {
 	 */
 	public void indexJson(Path indexFile) throws IOException {
 		JsonWriter.writeMapObjects(invertedIndex, indexFile);
+	}
+
+	/**
+	 * Adds all of the specified elements to the specified collection.
+	 * 
+	 * @param other elements to be stored in this inverted index
+	 */
+	public void addAll(InvertedIndex other) {
+		counts.putAll(other.counts);
+		invertedIndex.putAll(other.invertedIndex);
 	}
 
 	/**

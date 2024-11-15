@@ -236,6 +236,17 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	}
 
 	@Override
+	public void addAll(InvertedIndex other) {
+		lock.writeLock().lock();
+
+		try {
+			super.addAll(other);
+		} finally {
+			lock.writeLock().unlock();
+		}
+	}
+
+	@Override
 	public void indexJson(Path indexFile) throws IOException {
 		lock.readLock().lock();
 

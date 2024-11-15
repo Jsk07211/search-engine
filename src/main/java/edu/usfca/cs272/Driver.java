@@ -22,9 +22,21 @@ public class Driver {
 	 * @param args flag/value pairs used to start this program
 	 */
 	public static void main(String[] args) {
+		InvertedIndex indexTracker;
+		WorkQueue tasks;
+		QueryProcessor results;
+
 		ArgumentParser cmdArgs = new ArgumentParser(args);
-		InvertedIndex indexTracker = cmdArgs.hasFlag("-threads") ? new ThreadSafeInvertedIndex() : new InvertedIndex();
-		WorkQueue tasks = cmdArgs.hasFlag("-threads") ? new WorkQueue(cmdArgs.getInteger("-threads", 0)) : null;
+
+		if (cmdArgs.hasFlag("-threads")) {
+			indexTracker = new ThreadSafeInvertedIndex();
+			tasks = new WorkQueue(cmdArgs.getInteger("-threads", 0));
+			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, indexTracker);
+		} else {
+			indexTracker = new InvertedIndex();
+			tasks = null;
+			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
+		}
 
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
@@ -32,7 +44,8 @@ public class Driver {
 
 			try {
 				if (cmdArgs.hasFlag("-threads")) {
-					ThreadedIndexBuilder.indexPaths(inputFile, tasks, indexTracker);
+					// TODO: Fix this
+					ThreadedFileIndexer.indexPaths(inputFile, tasks, (ThreadSafeInvertedIndex) indexTracker);
 				} else {
 					FileIndexer.indexPaths(inputFile, indexTracker);
 				}
@@ -61,14 +74,6 @@ public class Driver {
 			} catch (IOException e) {
 				System.out.printf("Write to %s failed.\n", indexFile.toString());
 			}
-		}
-
-		QueryProcessor results;
-
-		if (cmdArgs.hasFlag("-threads")) {
-			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, indexTracker);
-		} else {
-			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
 		}
 
 		// Handling query matching
