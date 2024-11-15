@@ -367,6 +367,7 @@ public class InvertedIndex {
 	 * @param other elements to be stored in this inverted index
 	 */
 	public void addAll(InvertedIndex other) {
+		// TODO: putAll calls put, that overrides current mapping
 		counts.putAll(other.counts);
 		invertedIndex.putAll(other.invertedIndex);
 	}
