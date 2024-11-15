@@ -44,7 +44,6 @@ public class Driver {
 
 			try {
 				if (cmdArgs.hasFlag("-threads")) {
-					// TODO: Fix this
 					ThreadedFileIndexer.indexPaths(inputFile, tasks, (ThreadSafeInvertedIndex) indexTracker);
 				} else {
 					FileIndexer.indexPaths(inputFile, indexTracker);

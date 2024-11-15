@@ -9,10 +9,6 @@ import org.apache.logging.log4j.Logger;
 
 import edu.usfca.edu.utils.WorkQueue;
 
-/*
- * TODO Only multithread the indexing not the traversing
- */
-
 /**
  * Multi-threading version of adding indexing information for files
  */
