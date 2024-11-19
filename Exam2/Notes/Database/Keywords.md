@@ -2,7 +2,32 @@
 1. ISNULL(<column name>)
     - Used to find NULL values
 2. CONCAT
-    
+3. IFNULL(<column if not null>, <alt value>)
+4. GROUPCONCAT(<column name> ?SEPARATOR <optional separator>)
+
+## AGGREGATE FUNCTIONS
+- If we use aggregate functions, we need a **GROUP BY** clause
+
+```
+SELECT
+    course,
+    COUNT(usfid) AS numProfessors
+FROM faculty_courses
+GROUP BY course
+ORDER BY course;
+```
+- We group the professors by the courses they teach and see how many professors teach for each class offered
+
+```
+SELECT
+    course,
+    COUNT(DISTINCT(usfid)) AS 'numProfessors'
+FROM faculty_courses
+GROUP BY course
+ORDER BY course;
+```
+- We can use the distinct clause here to ensure each professor only gets counted once (some professors can teach multiple sections of the same course)
+
 ## JOINS
 1. INNER JOIN
     - INTERSECTION (AND)
@@ -35,3 +60,42 @@ ON posts.user_id = users.id
 ^In the above example:
     - Left table: Users
     - Right table: Posts
+
+## Class Example: AGGREGATE + JOIN
+```
+SELECT
+  course,
+  GROUP_CONCAT(
+    CONCAT(
+      first, ' ',
+      IFNULL(CONCAT(middle, '. '), ''),
+      last
+    )
+    ORBER BY last  -- Ordering for group concat
+    SEPARATOR ', ' -- Separator for group concat
+  ) AS 'professors'
+FROM faculty_courses
+NATURAL RIGHT OUTER JOIN
+faculty_names      -- faculty_names is RIGHT table
+GROUP BY course
+ORDER BY course;
+```
+
+## Class Example: Multiple Table Joins
+```
+SELECT
+  CONCAT(
+    first, ' ',
+    IFNULL(CONCAT(middle, '. '), ''),
+    last
+  ) AS 'name',
+  CONCAT(faculty_names.usfid, '@usfca.edu') AS 'email',
+  IFNULL(CONCAT('@', githubid), '') AS 'github',
+  COUNT(DISTINCT(course)) AS 'courses'
+FROM faculty_names
+NATURAL LEFT OUTER JOIN faculty_github
+NATURAL LEFT OUTER JOIN faculty_courses
+GROUP BY faculty_names.usfid     -- Group by professor ID
+ORBER BY last;
+```
+- We get the lists of the courses taught by each professor
