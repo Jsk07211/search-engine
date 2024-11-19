@@ -15,7 +15,7 @@ import org.eclipse.jetty.server.handler.DefaultHandler;
 @SuppressWarnings("javadoc")
 public class ServletContext {
 	/** The hard-coded port to run this server. */
-	public static final int PORT = 8080;
+	public static final int PORT = 4000;
 
 	/**
 	 * The logger to use (Jetty is configured via the pom.xml to use Log4j2 as well)
@@ -24,10 +24,10 @@ public class ServletContext {
 
 	public static Handler createGreetingHandler() throws IOException {
 		ServletContextHandler handler = new ServletContextHandler();
-		handler.setContextPath("/handler");
+		handler.setContextPath("/saved");
 
 		// If we use the class, constructor does not get called
-		handler.addServlet(HelloServlet.class, "/hello");
+		handler.addServlet(HelloServlet.class, "/");
 //		handler.addServlet(new ServletHolder(new GoodbyeServlet()), "/");
 
 //		If I had instance variables in my class, I need to invoke the constructor:
