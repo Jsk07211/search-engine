@@ -361,12 +361,18 @@ public class InvertedIndex {
 		JsonWriter.writeMapObjects(invertedIndex, indexFile);
 	}
 
+	// TODO Group with other add methods
 	/**
 	 * Adds all of the specified elements to the specified collection.
 	 * 
 	 * @param other elements to be stored in this inverted index
 	 */
 	public void addAll(InvertedIndex other) {
+		/*
+		 * TODO Need to start with the simpler approach of just looping
+		 * through everything and calling addWord several times.
+		 */
+		
 		// Counts can be overwritten since a given file will always have same length
 		counts.putAll(other.counts);
 

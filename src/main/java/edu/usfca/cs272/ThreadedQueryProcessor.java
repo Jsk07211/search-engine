@@ -41,7 +41,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	 * @param tracker map of word stems to their files and a list of word positions
 	 *                for mapped file
 	 */
-	public ThreadedQueryProcessor(boolean partial, WorkQueue tasks, InvertedIndex tracker) {
+	public ThreadedQueryProcessor(boolean partial, WorkQueue tasks, InvertedIndex tracker) { // TODO Make this a thread-safe inverted index
 		super(partial, tracker);
 		this.results = new TreeMap<>();
 		this.tasks = tasks;
@@ -58,6 +58,8 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	public static void queryLine(TreeSet<String> searchWords,
 			TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results,
 			Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
+		// TODO Move more work back into here, make non-static
+		
 		String key = String.join(" ", searchWords);
 		var scores = searchFunction.apply(searchWords);
 
@@ -72,6 +74,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
+				// TODO Move more work into the tasks
 				var searchWords = FileStemmer.uniqueStems(line);
 
 				// Check if query is valid and new before creating task
@@ -81,8 +84,10 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 			}
 		}
 
-		tasks.finish();
+		tasks.finish(); // TODO finally
 	}
+	
+	// TODO Not yet thread safe below
 
 	@Override
 	public String toString() {
@@ -101,6 +106,7 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 	}
 
+	// TODO Make this non-static instead
 	/**
 	 * Gets scores for a given query
 	 */
