@@ -64,8 +64,10 @@ public class ThreadedFileIndexer {
 		public void run() {
 			log.debug("Running {}", path);
 			try {
+				// TODO Use a normal inverted index instead
 				ThreadSafeInvertedIndex local = new ThreadSafeInvertedIndex();
 
+				// TODO FileIndexer.addIndex(path, local);
 				var stems = FileStemmer.listStems(path);
 				String file = path.toString();
 				local.addWords(stems, file);

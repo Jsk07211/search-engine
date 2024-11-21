@@ -17,6 +17,10 @@ import java.util.function.Function;
 import edu.usfca.cs272.InvertedIndex.QueryScore;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
+// TODO This does need to be close to the original design
+
+// TODO Create a common interface, see what can be moved into the interface
+
 /**
  * Tracks results for all queries
  */
@@ -109,6 +113,7 @@ public class QueryProcessor {
 		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 	}
 
+	// TODO Remove
 	/**
 	 * Search function to use
 	 * 
