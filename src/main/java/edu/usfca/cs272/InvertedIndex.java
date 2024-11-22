@@ -120,6 +120,36 @@ public class InvertedIndex {
 		wordPositions.add(position);
 	}
 
+	// TODO Group with other add methods
+	/**
+	 * Adds all of the specified elements to the specified collection.
+	 * 
+	 * @param other elements to be stored in this inverted index
+	 */
+	public void addAll(InvertedIndex other) {
+		/*
+		 * TODO Need to start with the simpler approach of just looping through
+		 * everything and calling addWord several times.
+		 */
+
+		// Counts can be overwritten since a given file will always have same length
+		counts.putAll(other.counts);
+
+		// CITE:
+		// https://stackoverflow.com/questions/25267176/overwriting-when-using-map-putall/25267332
+		for (var pair : other.invertedIndex.entrySet()) {
+			var inputsMetadata = invertedIndex.get(pair.getKey());
+			if (inputsMetadata == null) {
+				// Never seen before, can directly add
+				invertedIndex.put(pair.getKey(), pair.getValue());
+			} else {
+				// Each task responsible for one file, so they won't overwrite existing file
+				// value
+				inputsMetadata.putAll(pair.getValue());
+			}
+		}
+	}
+
 	/**
 	 * Adds the relevancy score of a file for a given query string. If no prior
 	 * score exists, a new score object is created. Otherwise, the score is updated.
@@ -359,36 +389,6 @@ public class InvertedIndex {
 	 */
 	public void indexJson(Path indexFile) throws IOException {
 		JsonWriter.writeMapObjects(invertedIndex, indexFile);
-	}
-
-	// TODO Group with other add methods
-	/**
-	 * Adds all of the specified elements to the specified collection.
-	 * 
-	 * @param other elements to be stored in this inverted index
-	 */
-	public void addAll(InvertedIndex other) {
-		/*
-		 * TODO Need to start with the simpler approach of just looping
-		 * through everything and calling addWord several times.
-		 */
-		
-		// Counts can be overwritten since a given file will always have same length
-		counts.putAll(other.counts);
-
-		// CITE:
-		// https://stackoverflow.com/questions/25267176/overwriting-when-using-map-putall/25267332
-		for (var pair : other.invertedIndex.entrySet()) {
-			var inputsMetadata = invertedIndex.get(pair.getKey());
-			if (inputsMetadata == null) {
-				// Never seen before, can directly add
-				invertedIndex.put(pair.getKey(), pair.getValue());
-			} else {
-				// Each task responsible for one file, so they won't overwrite existing file
-				// value
-				inputsMetadata.putAll(pair.getValue());
-			}
-		}
 	}
 
 	/**
