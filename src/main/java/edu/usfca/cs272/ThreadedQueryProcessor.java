@@ -1,6 +1,7 @@
 package edu.usfca.cs272;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static opennlp.tools.stemmer.snowball.SnowballStemmer.ALGORITHM.ENGLISH;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -11,20 +12,23 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.function.Function;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import edu.usfca.edu.utils.WorkQueue;
+import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
  * Tracks results for all queries using threads
  */
-public class ThreadedQueryProcessor extends QueryProcessor {
+public class ThreadedQueryProcessor implements QueryProcessorInterface {
 	/** Map of query strings to sorted collection of query score objects */
 	private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
+
+	/** Function to carry out either exact or partial search **/
+	private final Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction;
 
 	/** The work queue that will handle all of the tasks. */
 	private final WorkQueue tasks;
@@ -41,30 +45,26 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 	 * @param tracker map of word stems to their files and a list of word positions
 	 *                for mapped file
 	 */
-	public ThreadedQueryProcessor(boolean partial, WorkQueue tasks, InvertedIndex tracker) { // TODO Make this a thread-safe inverted index
-		super(partial, tracker);
+	public ThreadedQueryProcessor(boolean partial, WorkQueue tasks, ThreadSafeInvertedIndex tracker) {
 		this.results = new TreeMap<>();
+		this.searchFunction = partial ? tracker::partialSearch : tracker::exactSearch;
 		this.tasks = tasks;
 	}
 
-	/**
-	 * Populates results with relevancy scores of each file for a given query
-	 * 
-	 * @param searchWords    list of unique words in search query
-	 * @param results        map of query strings to sorted collection of query
-	 *                       score objects
-	 * @param searchFunction function to carry out either exact or partial search
-	 */
-	public static void queryLine(TreeSet<String> searchWords,
-			TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results,
-			Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
-		// TODO Move more work back into here, make non-static
-		
-		String key = String.join(" ", searchWords);
-		var scores = searchFunction.apply(searchWords);
+	@Override
+	public void queryLine(String query) {
+		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
 
-		synchronized (results) {
-			results.put(key, scores);
+		if (searchWords.size() != 0) {
+			String key = String.join(" ", searchWords);
+
+			var queryScores = results.get(key);
+
+			if (queryScores == null) {
+				// Never seen before query, can parse
+				var scores = searchFunction.apply(searchWords);
+				results.put(key, scores);
+			}
 		}
 	}
 
@@ -74,19 +74,13 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
-				// TODO Move more work into the tasks
-				var searchWords = FileStemmer.uniqueStems(line);
-
-				// Check if query is valid and new before creating task
-				if (searchWords.size() != 0 && results.get(String.join(" ", searchWords)) == null) {
-					tasks.execute(new Task(searchWords, results, super.getSearchFunction()));
-				}
+				tasks.execute(new Task(line));
 			}
+		} finally {
+			tasks.finish();
 		}
-
-		tasks.finish(); // TODO finally
 	}
-	
+
 	// TODO Not yet thread safe below
 
 	@Override
@@ -106,40 +100,28 @@ public class ThreadedQueryProcessor extends QueryProcessor {
 		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 	}
 
-	// TODO Make this non-static instead
 	/**
 	 * Gets scores for a given query
 	 */
-	private static class Task implements Runnable {
+	private class Task implements Runnable {
 		/** Query words to look for */
-		private final TreeSet<String> searchWords;
-
-		/** Map of query strings to sorted collection of query score objects */
-		private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
-
-		/** Function to carry out either exact or partial search */
-		private final Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction;
+		private final String query;
 
 		/**
 		 * Calculates query scores for every relevant file given a query and adds it to
 		 * a shared collection of query to list of query scores
 		 * 
-		 * @param searchWords    list of unique words in search query
-		 * @param results        map of query strings to sorted collection of query
-		 *                       score objects
-		 * @param searchFunction function to carry out either exact or partial search
+		 * @param line list of unique words in search query
 		 */
-		private Task(TreeSet<String> searchWords, TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results,
-				Function<Set<String>, ArrayList<InvertedIndex.QueryScore>> searchFunction) {
-			this.searchWords = searchWords;
-			this.results = results;
-			this.searchFunction = searchFunction;
+		private Task(String line) {
+			this.query = line;
+
 		}
 
 		@Override
 		public void run() {
-			log.debug("Running {}", searchWords.toString());
-			queryLine(searchWords, results, searchFunction);
+			log.debug("Running {}", query.toString());
+			queryLine(query);
 		}
 	}
 }

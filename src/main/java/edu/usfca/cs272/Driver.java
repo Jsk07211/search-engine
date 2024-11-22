@@ -23,19 +23,18 @@ public class Driver {
 	 */
 	public static void main(String[] args) {
 		InvertedIndex indexTracker;
+		ThreadSafeInvertedIndex safeIndex;
 		WorkQueue tasks;
-		QueryProcessor results;
-		// TODO ThreadSafeInvertedIndex safeIndex;
+		QueryProcessorInterface results;
 
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 
 		if (cmdArgs.hasFlag("-threads")) {
-			/* TODO safeIndex = new ThreadSafeInvertedIndex();
-			indexTracker = safeIndex; */
-			
+			safeIndex = new ThreadSafeInvertedIndex();
+			indexTracker = safeIndex;
 			indexTracker = new ThreadSafeInvertedIndex();
 			tasks = new WorkQueue(cmdArgs.getInteger("-threads", 0));
-			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, indexTracker);
+			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, safeIndex);
 		} else {
 			indexTracker = new InvertedIndex();
 			tasks = null;
@@ -58,11 +57,11 @@ public class Driver {
 				System.out.printf("Failed to index files at %s\n", inputFile);
 			}
 		}
-		
+
 		// TODO if (cmdArgs.hasFlag("-query")) {
 
 		// TODO Trigger work queue shutdown here
-		
+
 		// Write count to file
 		if (cmdArgs.hasFlag("-counts")) {
 			Path countFile = cmdArgs.getPath("-counts", Path.of("counts.json"));
