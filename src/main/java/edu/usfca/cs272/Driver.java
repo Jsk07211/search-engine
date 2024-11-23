@@ -47,7 +47,7 @@ public class Driver {
 
 			try {
 				if (safeIndex != null && tasks != null) {
-					ThreadedFileIndexer.indexPaths(inputFile, tasks, (ThreadSafeInvertedIndex) safeIndex);
+					ThreadedFileIndexer.indexPaths(inputFile, tasks, safeIndex);
 				} else {
 					FileIndexer.indexPaths(inputFile, indexTracker);
 				}
