@@ -1,5 +1,7 @@
 package edu.usfca.cs272;
 
+import static opennlp.tools.stemmer.snowball.SnowballStemmer.ALGORITHM.ENGLISH;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
@@ -8,6 +10,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import edu.usfca.edu.utils.WorkQueue;
+import opennlp.tools.stemmer.Stemmer;
+import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
  * Multi-threading version of adding indexing information for files
@@ -41,11 +45,14 @@ public class ThreadedFileIndexer {
 	 * Adds metadata for a given file into an inverted index
 	 */
 	private static class Task implements Runnable {
+		/** Stemmer to use **/
+		private final Stemmer stemmer;
+
 		/** Name of file */
 		private final Path path;
 
 		/** Object that tracks data for a directory of files or a single file */
-		private final InvertedIndex tracker;
+		private final ThreadSafeInvertedIndex tracker;
 
 		/**
 		 * Adds metadata for a given file into an inverted index
@@ -56,6 +63,7 @@ public class ThreadedFileIndexer {
 		 * 
 		 */
 		private Task(Path path, ThreadSafeInvertedIndex tracker) {
+			this.stemmer = new SnowballStemmer(ENGLISH);
 			this.path = path;
 			this.tracker = tracker;
 		}
@@ -64,13 +72,8 @@ public class ThreadedFileIndexer {
 		public void run() {
 			log.debug("Running {}", path);
 			try {
-				// TODO Use a normal inverted index instead
-				ThreadSafeInvertedIndex local = new ThreadSafeInvertedIndex();
-
-				// TODO FileIndexer.addIndex(path, local);
-				var stems = FileStemmer.listStems(path);
-				String file = path.toString();
-				local.addWords(stems, file);
+				InvertedIndex local = new InvertedIndex();
+				FileIndexer.addIndex(path, stemmer, local);
 
 				tracker.addAll(local);
 			} catch (IOException e) {

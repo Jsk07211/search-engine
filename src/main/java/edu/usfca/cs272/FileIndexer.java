@@ -15,20 +15,18 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
  * Used to add indexing information for files
  */
 public class FileIndexer {
-	/** Stemmer to use */
-	private static final Stemmer STEMMER = new SnowballStemmer(ENGLISH);
-
 	/**
 	 * Reads a file and creates a reverse index. Word stems found in file are mapped
 	 * to the file, and index of word stem occurring in file are stored as a list,
 	 * mapped to the filename.
 	 * 
 	 * @param input   name of file
+	 * @param stemmer stemmer to use
 	 * @param tracker object that tracks data for a directory of files or a single
 	 *                file
 	 * @throws IOException if an IO error occurs
 	 */
-	public static void addIndex(Path input, InvertedIndex tracker) throws IOException {
+	public static void addIndex(Path input, Stemmer stemmer, InvertedIndex tracker) throws IOException {
 		int position = 0;
 
 		try (BufferedReader reader = Files.newBufferedReader(input, UTF_8)) {
@@ -39,7 +37,7 @@ public class FileIndexer {
 			// https://stackoverflow.com/questions/16104616/using-bufferedreader-to-read-text-file
 			while ((line = reader.readLine()) != null) {
 				for (String word : FileStemmer.parse(line)) {
-					tracker.addWord(STEMMER.stem(word).toString(), file, ++position);
+					tracker.addWord(stemmer.stem(word).toString(), file, ++position);
 				}
 			}
 		}
@@ -57,7 +55,7 @@ public class FileIndexer {
 	 */
 	public static void indexPaths(Path input, InvertedIndex tracker) throws IOException {
 		for (Path path : DirectoryTraverser.listPaths(input)) {
-			addIndex(path, tracker);
+			addIndex(path, new SnowballStemmer(ENGLISH), tracker);
 		}
 	}
 }

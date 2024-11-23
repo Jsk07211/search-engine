@@ -63,7 +63,10 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 			if (queryScores == null) {
 				// Never seen before query, can parse
 				var scores = searchFunction.apply(searchWords);
-				results.put(key, scores);
+
+				synchronized (results) {
+					results.put(key, scores);
+				}
 			}
 		}
 	}

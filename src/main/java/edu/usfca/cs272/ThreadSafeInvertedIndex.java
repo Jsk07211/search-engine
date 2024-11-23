@@ -49,6 +49,19 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	}
 
 	@Override
+	public void addAll(InvertedIndex other) {
+		// Acquire write lock here so addWord in loop does not have to keep changing
+		// active writer
+		lock.writeLock().lock();
+
+		try {
+			super.addAll(other);
+		} finally {
+			lock.writeLock().unlock();
+		}
+	}
+
+	@Override
 	public ArrayList<QueryScore> exactSearch(Set<String> searchWords) {
 		lock.readLock().lock();
 
@@ -232,17 +245,6 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 			return super.viewCounts();
 		} finally {
 			lock.readLock().unlock();
-		}
-	}
-
-	@Override
-	public void addAll(InvertedIndex other) {
-		lock.writeLock().lock();
-
-		try {
-			super.addAll(other);
-		} finally {
-			lock.writeLock().unlock();
 		}
 	}
 
