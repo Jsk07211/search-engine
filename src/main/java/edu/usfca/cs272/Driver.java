@@ -23,7 +23,7 @@ public class Driver {
 	 */
 	public static void main(String[] args) {
 		InvertedIndex indexTracker;
-		ThreadSafeInvertedIndex safeIndex;
+		ThreadSafeInvertedIndex safeIndex = null;
 		WorkQueue tasks;
 		QueryProcessorInterface results;
 
@@ -46,8 +46,8 @@ public class Driver {
 			Path inputFile = cmdArgs.getPath("-text");
 
 			try {
-				if (cmdArgs.hasFlag("-threads")) { // TODO check if safe index and queue are initialized
-					ThreadedFileIndexer.indexPaths(inputFile, tasks, (ThreadSafeInvertedIndex) indexTracker);
+				if (safeIndex != null && tasks != null) {
+					ThreadedFileIndexer.indexPaths(inputFile, tasks, (ThreadSafeInvertedIndex) safeIndex);
 				} else {
 					FileIndexer.indexPaths(inputFile, indexTracker);
 				}
@@ -58,9 +58,22 @@ public class Driver {
 			}
 		}
 
-		// TODO if (cmdArgs.hasFlag("-query")) {
+		// Handling query matching
+		if (cmdArgs.hasFlag("-query")) {
+			// Deciding how to handle query word matching
+			Path queryFile = cmdArgs.getPath("-query");
+			try {
+				results.findMatches(queryFile);
+			} catch (NullPointerException e) {
+				System.out.println("The -query flag is missing a required value.\n");
+			} catch (IOException e) {
+				System.out.printf("Failed to read file at %s\n", queryFile);
+			}
+		}
 
-		// TODO Trigger work queue shutdown here
+		if (tasks != null) {
+			tasks.join();
+		}
 
 		// Write count to file
 		if (cmdArgs.hasFlag("-counts")) {
@@ -82,19 +95,6 @@ public class Driver {
 			}
 		}
 
-		// Handling query matching
-		if (cmdArgs.hasFlag("-query")) {
-			// Deciding how to handle query word matching
-			Path queryFile = cmdArgs.getPath("-query");
-			try {
-				results.findMatches(queryFile);
-			} catch (NullPointerException e) {
-				System.out.println("The -query flag is missing a required value.\n");
-			} catch (IOException e) {
-				System.out.printf("Failed to read file at %s\n", queryFile);
-			}
-		}
-
 		// Writing query results to file
 		if (cmdArgs.hasFlag("-results")) {
 			Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
@@ -103,10 +103,6 @@ public class Driver {
 			} catch (IOException e) {
 				System.out.printf("Failed to read file at %s\n", resultsFile);
 			}
-		}
-
-		if (tasks != null) {
-			tasks.join();
 		}
 	}
 }
