@@ -32,7 +32,6 @@ public class Driver {
 		if (cmdArgs.hasFlag("-threads")) {
 			safeIndex = new ThreadSafeInvertedIndex();
 			indexTracker = safeIndex;
-			indexTracker = new ThreadSafeInvertedIndex();
 			tasks = new WorkQueue(cmdArgs.getInteger("-threads", 0));
 			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, safeIndex);
 		} else {
