@@ -17,6 +17,7 @@ import java.util.function.Function;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import edu.usfca.edu.utils.MultiReaderLock;
 import edu.usfca.edu.utils.WorkQueue;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
@@ -24,6 +25,9 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
  * Tracks results for all queries using threads
  */
 public class ThreadedQueryProcessor implements QueryProcessorInterface {
+	/** The lock object to use */
+	private MultiReaderLock lock;
+
 	/** Map of query strings to sorted collection of query score objects */
 	private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
 
@@ -46,6 +50,7 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 	 *                for mapped file
 	 */
 	public ThreadedQueryProcessor(boolean partial, WorkQueue tasks, ThreadSafeInvertedIndex tracker) {
+		this.lock = new MultiReaderLock();
 		this.results = new TreeMap<>();
 		this.searchFunction = partial ? tracker::partialSearch : tracker::exactSearch;
 		this.tasks = tasks;
@@ -84,23 +89,39 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 		}
 	}
 
-	// TODO Not yet thread safe below
-
 	@Override
 	public String toString() {
-		return results.toString();
+		lock.writeLock().lock();
+
+		try {
+			return results.toString();
+		} finally {
+			lock.writeLock().unlock();
+		}
 	}
 
 	@Override
 	public Set<String> viewQueries() {
-		return Collections.unmodifiableSet(results.keySet());
+		lock.writeLock().lock();
+
+		try {
+			return Collections.unmodifiableSet(results.keySet());
+		} finally {
+			lock.writeLock().unlock();
+		}
 	}
 
 	@Override
 	public List<InvertedIndex.QueryScore> viewQueryScores(String query) {
-		var searchWords = FileStemmer.uniqueStems(query);
-		var scores = results.get(String.join(" ", searchWords));
-		return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
+		lock.writeLock().lock();
+
+		try {
+			var searchWords = FileStemmer.uniqueStems(query);
+			var scores = results.get(String.join(" ", searchWords));
+			return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
+		} finally {
+			lock.writeLock().unlock();
+		}
 	}
 
 	/**
