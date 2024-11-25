@@ -44,6 +44,9 @@ public class ThreadedFileIndexer {
 	 * Adds metadata for a given file into an inverted index
 	 */
 	private static class Task implements Runnable {
+		/** Stemmer to use **/
+//		private final Stemmer stemmer;
+
 		/** Name of file */
 		private final Path path;
 
@@ -59,6 +62,7 @@ public class ThreadedFileIndexer {
 		 * 
 		 */
 		private Task(Path path, ThreadSafeInvertedIndex tracker) {
+//			this.stemmer = new SnowballStemmer(ENGLISH);
 			this.path = path;
 			this.tracker = tracker;
 		}

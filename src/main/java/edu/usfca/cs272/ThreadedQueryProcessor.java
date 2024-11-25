@@ -121,36 +121,37 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 
 	@Override
 	public String toString() {
-		lock.writeLock().lock();
+		lock.readLock().lock();
 
 		try {
 			return results.toString();
 		} finally {
-			lock.writeLock().unlock();
+			lock.readLock().unlock();
 		}
 	}
 
 	@Override
 	public Set<String> viewQueries() {
-		lock.writeLock().lock();
+		lock.readLock().lock();
 
 		try {
 			return Collections.unmodifiableSet(results.keySet());
 		} finally {
-			lock.writeLock().unlock();
+			lock.readLock().unlock();
 		}
 	}
 
 	@Override
 	public List<InvertedIndex.QueryScore> viewQueryScores(String query) {
-		lock.writeLock().lock();
+		var searchWords = FileStemmer.uniqueStems(query);
+
+		lock.readLock().lock();
 
 		try {
-			var searchWords = FileStemmer.uniqueStems(query);
 			var scores = results.get(String.join(" ", searchWords));
 			return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 		} finally {
-			lock.writeLock().unlock();
+			lock.readLock().unlock();
 		}
 	}
 
