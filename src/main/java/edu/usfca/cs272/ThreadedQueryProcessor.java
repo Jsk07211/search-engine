@@ -64,29 +64,13 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 		if (searchWords.size() != 0) {
 			String key = String.join(" ", searchWords);
 
-			var queryScores = getScores(key);
+			var queryScores = results.get(key);
 
 			if (queryScores == null) {
 				// Never seen before query, can parse
 				var scores = searchFunction.apply(searchWords);
 				addScores(key, scores);
 			}
-		}
-	}
-
-	/**
-	 * Get scores for a given query
-	 * 
-	 * @param key query words to look for
-	 * @return list of scores go a given query
-	 */
-	private ArrayList<QueryScore> getScores(String key) {
-		lock.readLock().lock();
-
-		try {
-			return results.get(key);
-		} finally {
-			lock.readLock().unlock();
 		}
 	}
 
