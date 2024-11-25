@@ -17,6 +17,7 @@ import java.util.function.Function;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import edu.usfca.cs272.InvertedIndex.QueryScore;
 import edu.usfca.edu.utils.MultiReaderLock;
 import edu.usfca.edu.utils.WorkQueue;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
@@ -63,16 +64,45 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 		if (searchWords.size() != 0) {
 			String key = String.join(" ", searchWords);
 
-			var queryScores = results.get(key);
+			var queryScores = getScores(key);
 
 			if (queryScores == null) {
 				// Never seen before query, can parse
 				var scores = searchFunction.apply(searchWords);
-
-				synchronized (results) {
-					results.put(key, scores);
-				}
+				addScores(key, scores);
 			}
+		}
+	}
+
+	/**
+	 * Get scores for a given query
+	 * 
+	 * @param key query words to look for
+	 * @return list of scores go a given query
+	 */
+	private ArrayList<QueryScore> getScores(String key) {
+		lock.readLock().lock();
+
+		try {
+			return results.get(key);
+		} finally {
+			lock.readLock().unlock();
+		}
+	}
+
+	/**
+	 * For a given query, add scores to the results map if needed
+	 * 
+	 * @param key    query words to look for
+	 * @param scores list of scores go a given query
+	 */
+	private void addScores(String key, ArrayList<QueryScore> scores) {
+		lock.writeLock().lock();
+
+		try {
+			results.put(key, scores);
+		} finally {
+			lock.writeLock().unlock();
 		}
 	}
 
