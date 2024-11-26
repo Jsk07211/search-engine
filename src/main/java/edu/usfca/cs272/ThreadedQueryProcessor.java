@@ -66,12 +66,12 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 
 			ArrayList<QueryScore> queryScores = null;
 
-			lock.writeLock().lock();
+			lock.readLock().lock();
 
 			try {
 				queryScores = results.get(key);
 			} finally {
-				lock.writeLock().unlock();
+				lock.readLock().unlock();
 			}
 
 			if (queryScores == null) {
