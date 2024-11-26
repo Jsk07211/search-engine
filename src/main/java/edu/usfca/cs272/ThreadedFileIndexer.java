@@ -10,6 +10,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import edu.usfca.edu.utils.WorkQueue;
+import opennlp.tools.stemmer.Stemmer;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
@@ -44,6 +45,9 @@ public class ThreadedFileIndexer {
 	 * Adds metadata for a given file into an inverted index
 	 */
 	private static class Task implements Runnable {
+		/** Stemmer to use **/
+		private final Stemmer stemmer;
+
 		/** Name of file */
 		private final Path path;
 
@@ -59,6 +63,7 @@ public class ThreadedFileIndexer {
 		 * 
 		 */
 		private Task(Path path, ThreadSafeInvertedIndex tracker) {
+			this.stemmer = new SnowballStemmer(ENGLISH);
 			this.path = path;
 			this.tracker = tracker;
 		}
@@ -68,9 +73,9 @@ public class ThreadedFileIndexer {
 			log.debug("Running {}", path);
 			try {
 				InvertedIndex local = new InvertedIndex();
-				FileIndexer.addIndex(path, new SnowballStemmer(ENGLISH), local);
+				FileIndexer.addIndex(path, stemmer, local);
 
-				tracker.addAll(local);
+				tracker.addAll(local, path.toString());
 			} catch (IOException e) {
 				log.debug("Invalid path {}", path);
 				throw new UncheckedIOException(e);

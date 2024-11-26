@@ -98,7 +98,7 @@ public class Driver {
 		if (cmdArgs.hasFlag("-results")) {
 			Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
 			try {
-				results.writeQueryResults(resultsFile);
+				JsonWriter.writeQueryResults(results, resultsFile);
 			} catch (IOException e) {
 				System.out.printf("Failed to read file at %s\n", resultsFile);
 			}

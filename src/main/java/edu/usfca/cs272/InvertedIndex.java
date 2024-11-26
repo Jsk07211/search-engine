@@ -124,17 +124,14 @@ public class InvertedIndex {
 	 * Adds all of the specified elements to the specified collection.
 	 * 
 	 * @param other elements to be stored in this inverted index
+	 * @param input name of file
 	 */
-	public void addAll(InvertedIndex other) {
+	public void addAll(InvertedIndex other, String input) {
 		for (var wordInputs : other.invertedIndex.entrySet()) {
 			String word = wordInputs.getKey();
 
-			for (var inputsMetadata : wordInputs.getValue().entrySet()) {
-				String input = inputsMetadata.getKey();
-
-				for (int position : inputsMetadata.getValue()) {
-					addWord(word, input, position);
-				}
+			for (int position : wordInputs.getValue().get(input)) {
+				addWord(word, input, position);
 			}
 		}
 	}

@@ -17,6 +17,7 @@ import java.util.function.Function;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import edu.usfca.cs272.InvertedIndex.QueryScore;
 import edu.usfca.edu.utils.MultiReaderLock;
 import edu.usfca.edu.utils.WorkQueue;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
@@ -63,7 +64,15 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 		if (searchWords.size() != 0) {
 			String key = String.join(" ", searchWords);
 
-			var queryScores = results.get(key);
+			ArrayList<QueryScore> queryScores = null;
+
+			lock.writeLock().lock();
+
+			try {
+				queryScores = results.get(key);
+			} finally {
+				lock.writeLock().unlock();
+			}
 
 			if (queryScores == null) {
 				// Never seen before query, can parse
@@ -126,17 +135,6 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 			return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 		} finally {
 			lock.readLock().unlock();
-		}
-	}
-
-	@Override
-	public void writeQueryResults(Path path) throws IOException {
-		lock.writeLock().lock();
-
-		try {
-			JsonWriter.writeQueryResults(this, path);
-		} finally {
-			lock.writeLock().unlock();
 		}
 	}
 

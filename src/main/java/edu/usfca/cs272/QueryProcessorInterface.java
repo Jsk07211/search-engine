@@ -37,16 +37,6 @@ public interface QueryProcessorInterface {
 	}
 
 	/**
-	 * Writes results to given path
-	 * 
-	 * @param path file to write to
-	 * @throws IOException if an IO error occurs
-	 */
-	public default void writeQueryResults(Path path) throws IOException {
-		JsonWriter.writeQueryResults(this, path);
-	}
-
-	/**
 	 * View parsed queries
 	 *
 	 * @return unmodifiable set of queries parsed
