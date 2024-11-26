@@ -17,7 +17,6 @@ import java.util.function.Function;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import edu.usfca.cs272.InvertedIndex.QueryScore;
 import edu.usfca.edu.utils.MultiReaderLock;
 import edu.usfca.edu.utils.WorkQueue;
 import opennlp.tools.stemmer.snowball.SnowballStemmer;
@@ -69,24 +68,15 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 			if (queryScores == null) {
 				// Never seen before query, can parse
 				var scores = searchFunction.apply(searchWords);
-				addScores(key, scores);
+
+				lock.writeLock().lock();
+
+				try {
+					results.put(key, scores);
+				} finally {
+					lock.writeLock().unlock();
+				}
 			}
-		}
-	}
-
-	/**
-	 * For a given query, add scores to the results map if needed
-	 * 
-	 * @param key    query words to look for
-	 * @param scores list of scores go a given query
-	 */
-	private void addScores(String key, ArrayList<QueryScore> scores) {
-		lock.writeLock().lock();
-
-		try {
-			results.put(key, scores);
-		} finally {
-			lock.writeLock().unlock();
 		}
 	}
 
@@ -136,6 +126,17 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 			return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 		} finally {
 			lock.readLock().unlock();
+		}
+	}
+
+	@Override
+	public void writeQueryResults(Path path) throws IOException {
+		lock.writeLock().lock();
+
+		try {
+			JsonWriter.writeQueryResults(this, path);
+		} finally {
+			lock.writeLock().unlock();
 		}
 	}
 
