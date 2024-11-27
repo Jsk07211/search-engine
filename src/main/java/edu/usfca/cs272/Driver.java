@@ -29,7 +29,7 @@ public class Driver {
 
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 
-		if (cmdArgs.hasFlag("-threads")) {
+		if (cmdArgs.hasFlag("-threads") || cmdArgs.hasFlag("-html")) {
 			safeIndex = new ThreadSafeInvertedIndex();
 			indexTracker = safeIndex;
 			tasks = new WorkQueue(cmdArgs.getInteger("-threads", 0));
