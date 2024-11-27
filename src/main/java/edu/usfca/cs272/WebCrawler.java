@@ -24,9 +24,13 @@ public class WebCrawler {
 	private final WorkQueue tasks;
 
 	/**
+	 * Initializes the webcrawler
+	 * 
 	 * @param seed  starting URI
 	 * @param tasks the work queue that will handle all of the tasks
 	 */
+	// TODO: Should have threadsafe inverted index because it populates that with
+	// the html text stuff
 	public WebCrawler(URI seed, WorkQueue tasks) {
 		lock = new MultiReaderLock();
 		visited = new HashSet<>();
