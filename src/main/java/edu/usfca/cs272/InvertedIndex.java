@@ -125,19 +125,7 @@ public class InvertedIndex {
 	 * 
 	 * @param other elements to be stored in this inverted index
 	 */
-	// TODO public void addAll(InvertedIndex other)
-	// TODO Need to exceed x2.1 speedup with a more complex approach
 	public void addAll(InvertedIndex other) {
-//		 for (var otherEntry : other.invertedIndex.entrySet()) { String otherWord =
-//		 otherEntry.getKey(); var thisInputs = this.invertedIndex.get(otherWord);
-//		  
-//		  if (thisInputs == null) { this.invertedIndex.put(otherWord,
-//		  otherEntry.getValue()); } else { loop here repeat this logic at the inner
-//		  level of nesting } }
-//		  
-//		  for each count in the other counts map... figure out how to update the counts
-//		  in this inverted index if there is overlap, keep the max value
-
 		for (var otherWordInputs : other.invertedIndex.entrySet()) {
 			String otherWord = otherWordInputs.getKey();
 
