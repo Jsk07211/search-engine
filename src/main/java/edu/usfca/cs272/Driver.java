@@ -1,6 +1,7 @@
 package edu.usfca.cs272;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Path;
 
 import edu.usfca.edu.utils.WorkQueue;
@@ -41,6 +42,14 @@ public class Driver {
 		}
 
 		// TODO: Add webcrawler logic here
+		if (cmdArgs.hasFlag("-html")) {
+			try {
+				URI seed = URI.create(cmdArgs.getString("-html"));
+				WebCrawler crawler = new WebCrawler(seed, tasks);
+			} catch (NullPointerException e) {
+				System.out.println("The -html flag is missing a required value.\n");
+			}
+		}
 
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {

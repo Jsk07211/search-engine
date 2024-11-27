@@ -11,6 +11,9 @@ import edu.usfca.edu.utils.WorkQueue;
  * content if possible
  */
 public class WebCrawler {
+	/** Default number of redirects allowed **/
+	private static int MAX_REDIR = 3;
+
 	/** The lock object to use */
 	private MultiReaderLock lock;
 
@@ -36,5 +39,15 @@ public class WebCrawler {
 		visited = new HashSet<>();
 		this.seed = seed;
 		this.tasks = tasks;
+	}
+
+	// TODO: This could probably be put into a task
+	public void parsePage(URI link, ThreadSafeInvertedIndex index) {
+		String html = HtmlFetcher.fetch(link, MAX_REDIR);
+
+		if (html != null) {
+			// TODO: Parse html and pass it to index.addWords()
+			html = HtmlCleaner.stripHtml(html);
+		}
 	}
 }
