@@ -75,7 +75,7 @@ public class ThreadedFileIndexer {
 				InvertedIndex local = new InvertedIndex();
 				FileIndexer.addIndex(path, stemmer, local);
 
-				tracker.addAll(local, path.toString());
+				tracker.addAll(local);
 			} catch (IOException e) {
 				log.debug("Invalid path {}", path);
 				throw new UncheckedIOException(e);

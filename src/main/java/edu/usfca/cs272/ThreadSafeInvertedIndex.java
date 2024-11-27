@@ -49,13 +49,13 @@ public class ThreadSafeInvertedIndex extends InvertedIndex {
 	}
 
 	@Override
-	public void addAll(InvertedIndex other, String input) {
+	public void addAll(InvertedIndex other) {
 		// Acquire write lock here so addWord in loop does not have to keep changing
 		// active writer
 		lock.writeLock().lock();
 
 		try {
-			super.addAll(other, input);
+			super.addAll(other);
 		} finally {
 			lock.writeLock().unlock();
 		}

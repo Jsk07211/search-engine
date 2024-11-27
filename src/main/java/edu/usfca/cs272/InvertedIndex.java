@@ -124,34 +124,51 @@ public class InvertedIndex {
 	 * Adds all of the specified elements to the specified collection.
 	 * 
 	 * @param other elements to be stored in this inverted index
-	 * @param input name of file
 	 */
 	// TODO public void addAll(InvertedIndex other)
 	// TODO Need to exceed x2.1 speedup with a more complex approach
-	public void addAll(InvertedIndex other, String input) {
-		/* TODO 
-		for (var otherEntry : other.invertedIndex.entrySet()) {
-			String otherWord = otherEntry.getKey();
-			var thisInputs = this.invertedIndex.get(otherWord);
-			
-			if (thisInputs == null) {
-				this.invertedIndex.put(otherWord, otherEntry.getValue());
-			}
-			else {
-				loop here repeat this logic at the inner level of nesting
+	public void addAll(InvertedIndex other) {
+//		 for (var otherEntry : other.invertedIndex.entrySet()) { String otherWord =
+//		 otherEntry.getKey(); var thisInputs = this.invertedIndex.get(otherWord);
+//		  
+//		  if (thisInputs == null) { this.invertedIndex.put(otherWord,
+//		  otherEntry.getValue()); } else { loop here repeat this logic at the inner
+//		  level of nesting } }
+//		  
+//		  for each count in the other counts map... figure out how to update the counts
+//		  in this inverted index if there is overlap, keep the max value
+
+		for (var otherWordInputs : other.invertedIndex.entrySet()) {
+			String otherWord = otherWordInputs.getKey();
+
+			var thisWordInputs = this.invertedIndex.get(otherWord);
+
+			if (thisWordInputs == null) {
+				this.invertedIndex.put(otherWord, otherWordInputs.getValue());
+			} else {
+				// For the given word, there already exists a file entry
+				for (var otherMetadata : otherWordInputs.getValue().entrySet()) {
+					String otherInput = otherMetadata.getKey();
+					var thisMetadata = thisWordInputs.get(otherInput);
+
+					if (thisMetadata == null) {
+						thisWordInputs.put(otherInput, otherMetadata.getValue());
+					} else {
+						// For a given file for a given word, the word positions have already been
+						// calculated
+						thisMetadata.addAll(otherMetadata.getValue());
+					}
+				}
 			}
 		}
-		
-		for each count in the other counts map...
-			figure out how to update the counts in this inverted index
-			if there is overlap, keep the max value
-		*/
-		
-		for (var wordInputs : other.invertedIndex.entrySet()) {
-			String word = wordInputs.getKey();
 
-			for (int position : wordInputs.getValue().get(input)) {
-				addWord(word, input, position);
+		for (var otherCounts : other.counts.entrySet()) {
+			var thisInput = this.counts.get(otherCounts.getKey());
+
+			if (thisInput == null) {
+				counts.put(otherCounts.getKey(), otherCounts.getValue());
+			} else {
+				counts.put(otherCounts.getKey(), Integer.max(thisInput, otherCounts.getValue()));
 			}
 		}
 	}
