@@ -40,6 +40,8 @@ public class Driver {
 			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
 		}
 
+		// TODO: Add webcrawler logic here
+
 		// Get input file paths
 		if (cmdArgs.hasFlag("-text")) {
 			Path inputFile = cmdArgs.getPath("-text");
