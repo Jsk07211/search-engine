@@ -27,7 +27,7 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
  */
 public class ThreadedQueryProcessor implements QueryProcessorInterface {
 	/** The lock object to use */
-	private MultiReaderLock lock;
+	private MultiReaderLock lock; // TODO final
 
 	/** Map of query strings to sorted collection of query score objects */
 	private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
@@ -59,11 +59,43 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 
 	@Override
 	public void queryLine(String query) {
+		/*
+		 * TODO 
+		 * Make this method call tasks.execute(new Task(line));
+		 * 
+		 * Move the code below into the run()
+		 */
+		
+		// TODO var searchWords = FileStemmer.uniqueStems(query);
 		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
 
 		if (searchWords.size() != 0) {
 			String key = String.join(" ", searchWords);
 
+			/* TODO 
+			lock.readLock().lock();
+
+			try {
+				ArrayList<QueryScore> queryScores = results.get(key);
+				
+				if (queryScores != null) {
+					return;
+				}
+			} finally {
+				lock.readLock().unlock();
+			}
+			
+			var scores = searchFunction.apply(searchWords);
+
+			lock.writeLock().lock();
+
+			try {
+				results.put(key, scores);
+			} finally {
+				lock.writeLock().unlock();
+			}
+			*/
+			
 			ArrayList<QueryScore> queryScores = null;
 
 			lock.readLock().lock();
@@ -91,6 +123,9 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 
 	@Override
 	public void findMatches(Path queryFile) throws IOException {
+		/* TODO QueryProcessorInterface.super.findMatches(queryFile);
+		tasks.finish(); */
+		
 		String line;
 
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
@@ -128,6 +163,8 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 	public List<InvertedIndex.QueryScore> viewQueryScores(String query) {
 		var searchWords = FileStemmer.uniqueStems(query);
 
+		// TODO String.join(" ", searchWords)
+		
 		lock.readLock().lock();
 
 		try {
