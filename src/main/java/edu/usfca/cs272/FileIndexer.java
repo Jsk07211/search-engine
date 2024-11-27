@@ -54,9 +54,9 @@ public class FileIndexer {
 	 * @throws IOException if an IO error occurs
 	 */
 	public static void indexPaths(Path input, InvertedIndex tracker) throws IOException {
-		// TODO var stemmer = new SnowballStemmer(ENGLISH);
+		SnowballStemmer stemmer = new SnowballStemmer(ENGLISH);
 		for (Path path : DirectoryTraverser.listPaths(input)) {
-			addIndex(path, new SnowballStemmer(ENGLISH), tracker); // TODO Reuse the stemmer here
+			addIndex(path, stemmer, tracker);
 		}
 	}
 }
