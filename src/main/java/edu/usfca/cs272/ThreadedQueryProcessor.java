@@ -1,7 +1,6 @@
 package edu.usfca.cs272;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static opennlp.tools.stemmer.snowball.SnowballStemmer.ALGORITHM.ENGLISH;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -20,14 +19,13 @@ import org.apache.logging.log4j.Logger;
 import edu.usfca.cs272.InvertedIndex.QueryScore;
 import edu.usfca.edu.utils.MultiReaderLock;
 import edu.usfca.edu.utils.WorkQueue;
-import opennlp.tools.stemmer.snowball.SnowballStemmer;
 
 /**
  * Tracks results for all queries using threads
  */
 public class ThreadedQueryProcessor implements QueryProcessorInterface {
 	/** The lock object to use */
-	private MultiReaderLock lock; // TODO final
+	private final MultiReaderLock lock;
 
 	/** Map of query strings to sorted collection of query score objects */
 	private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
@@ -60,31 +58,27 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 	@Override
 	public void queryLine(String query) {
 		/*
-		 * TODO 
-		 * Make this method call tasks.execute(new Task(line));
+		 * TODO Make this method call tasks.execute(new Task(line));
 		 * 
 		 * Move the code below into the run()
 		 */
-		
-		// TODO var searchWords = FileStemmer.uniqueStems(query);
-		var searchWords = FileStemmer.uniqueStems(query, new SnowballStemmer(ENGLISH));
+
+		var searchWords = FileStemmer.uniqueStems(query);
 
 		if (searchWords.size() != 0) {
 			String key = String.join(" ", searchWords);
 
-			/* TODO 
 			lock.readLock().lock();
 
 			try {
 				ArrayList<QueryScore> queryScores = results.get(key);
-				
 				if (queryScores != null) {
 					return;
 				}
 			} finally {
 				lock.readLock().unlock();
 			}
-			
+
 			var scores = searchFunction.apply(searchWords);
 
 			lock.writeLock().lock();
@@ -94,46 +88,20 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 			} finally {
 				lock.writeLock().unlock();
 			}
-			*/
-			
-			ArrayList<QueryScore> queryScores = null;
 
-			lock.readLock().lock();
-
-			try {
-				queryScores = results.get(key);
-			} finally {
-				lock.readLock().unlock();
-			}
-
-			if (queryScores == null) {
-				// Never seen before query, can parse
-				var scores = searchFunction.apply(searchWords);
-
-				lock.writeLock().lock();
-
-				try {
-					results.put(key, scores);
-				} finally {
-					lock.writeLock().unlock();
-				}
-			}
 		}
 	}
 
 	@Override
 	public void findMatches(Path queryFile) throws IOException {
-		/* TODO QueryProcessorInterface.super.findMatches(queryFile);
-		tasks.finish(); */
-		
-		String line;
+//		QueryProcessorInterface.super.findMatches(queryFile); 
+//		tasks.finish();
 
+		String line;
 		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
 			while ((line = reader.readLine()) != null) {
 				tasks.execute(new Task(line));
 			}
-		} finally {
-			tasks.finish();
 		}
 	}
 
@@ -164,7 +132,7 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 		var searchWords = FileStemmer.uniqueStems(query);
 
 		// TODO String.join(" ", searchWords)
-		
+
 		lock.readLock().lock();
 
 		try {
@@ -197,6 +165,27 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 		public void run() {
 			log.debug("Running {}", query.toString());
 			queryLine(query);
+
+//			lock.readLock().lock();
+//
+//			try {
+//				ArrayList<QueryScore> queryScores = results.get(key);
+//				if (queryScores != null) {
+//					return;
+//				}
+//			} finally {
+//				lock.readLock().unlock();
+//			}
+//
+//			var scores = searchFunction.apply(searchWords);
+//
+//			lock.writeLock().lock();
+//
+//			try {
+//				results.put(key, scores);
+//			} finally {
+//				lock.writeLock().unlock();
+//			}
 		}
 	}
 }
