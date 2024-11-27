@@ -1,16 +1,13 @@
 package edu.usfca.cs272;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Function;
 
 import org.apache.logging.log4j.LogManager;
@@ -57,51 +54,19 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 
 	@Override
 	public void queryLine(String query) {
-		/*
-		 * TODO Make this method call tasks.execute(new Task(line));
-		 * 
-		 * Move the code below into the run()
-		 */
-
 		var searchWords = FileStemmer.uniqueStems(query);
 
 		if (searchWords.size() != 0) {
-			String key = String.join(" ", searchWords);
-
-			lock.readLock().lock();
-
-			try {
-				ArrayList<QueryScore> queryScores = results.get(key);
-				if (queryScores != null) {
-					return;
-				}
-			} finally {
-				lock.readLock().unlock();
-			}
-
-			var scores = searchFunction.apply(searchWords);
-
-			lock.writeLock().lock();
-
-			try {
-				results.put(key, scores);
-			} finally {
-				lock.writeLock().unlock();
-			}
-
+			tasks.execute(new Task(searchWords));
 		}
 	}
 
 	@Override
 	public void findMatches(Path queryFile) throws IOException {
-//		QueryProcessorInterface.super.findMatches(queryFile); 
-//		tasks.finish();
-
-		String line;
-		try (BufferedReader reader = Files.newBufferedReader(queryFile, UTF_8)) {
-			while ((line = reader.readLine()) != null) {
-				tasks.execute(new Task(line));
-			}
+		try {
+			QueryProcessorInterface.super.findMatches(queryFile);
+		} finally {
+			tasks.finish();
 		}
 	}
 
@@ -129,14 +94,12 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 
 	@Override
 	public List<InvertedIndex.QueryScore> viewQueryScores(String query) {
-		var searchWords = FileStemmer.uniqueStems(query);
-
-		// TODO String.join(" ", searchWords)
+		String key = String.join(" ", FileStemmer.uniqueStems(query));
 
 		lock.readLock().lock();
 
 		try {
-			var scores = results.get(String.join(" ", searchWords));
+			var scores = results.get(key);
 			return scores != null ? Collections.unmodifiableList(scores) : Collections.emptyList();
 		} finally {
 			lock.readLock().unlock();
@@ -148,44 +111,44 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 	 */
 	private class Task implements Runnable {
 		/** Query words to look for */
-		private final String query;
+		private final TreeSet<String> searchWords;
 
 		/**
 		 * Calculates query scores for every relevant file given a query and adds it to
 		 * a shared collection of query to list of query scores
 		 * 
-		 * @param line list of unique words in search query
+		 * @param searchWords list of unique words in search query
 		 */
-		private Task(String line) {
-			this.query = line;
+		private Task(TreeSet<String> searchWords) {
+			this.searchWords = searchWords;
 
 		}
 
 		@Override
 		public void run() {
-			log.debug("Running {}", query.toString());
-			queryLine(query);
+			log.debug("Running {}", searchWords.toString());
+			String key = String.join(" ", searchWords);
 
-//			lock.readLock().lock();
-//
-//			try {
-//				ArrayList<QueryScore> queryScores = results.get(key);
-//				if (queryScores != null) {
-//					return;
-//				}
-//			} finally {
-//				lock.readLock().unlock();
-//			}
-//
-//			var scores = searchFunction.apply(searchWords);
-//
-//			lock.writeLock().lock();
-//
-//			try {
-//				results.put(key, scores);
-//			} finally {
-//				lock.writeLock().unlock();
-//			}
+			lock.readLock().lock();
+
+			try {
+				ArrayList<QueryScore> queryScores = results.get(key);
+				if (queryScores != null) {
+					return;
+				}
+			} finally {
+				lock.readLock().unlock();
+			}
+
+			var scores = searchFunction.apply(searchWords);
+
+			lock.writeLock().lock();
+
+			try {
+				results.put(key, scores);
+			} finally {
+				lock.writeLock().unlock();
+			}
 		}
 	}
 }
