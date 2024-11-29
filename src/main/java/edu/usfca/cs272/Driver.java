@@ -41,11 +41,11 @@ public class Driver {
 			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
 		}
 
-		// TODO: Add webcrawler logic here
 		if (cmdArgs.hasFlag("-html")) {
 			try {
 				URI seed = URI.create(cmdArgs.getString("-html"));
-				WebCrawler crawler = new WebCrawler(seed, tasks);
+				WebCrawler crawler = new WebCrawler(seed, safeIndex);
+				crawler.parsePage();
 			} catch (NullPointerException e) {
 				System.out.println("The -html flag is missing a required value.\n");
 			}
