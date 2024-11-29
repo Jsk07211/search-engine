@@ -60,13 +60,10 @@ public class WebCrawler {
 	 * @param seed starting URI
 	 */
 	public void parsePages(URI seed) {
-		URI cleanLink = LinkFinder.clean(seed);
-
-		// TODO: readLock
 		while (visited.size() < maxCrawls) {
 
-			if (visited.add(cleanLink)) {
-				tasks.execute(new Task(cleanLink));
+			if (visited.add(seed)) {
+				tasks.execute(new Task(seed));
 			}
 		}
 
@@ -109,7 +106,7 @@ public class WebCrawler {
 			// TODO: use @LinkFinder@ uniqueURIs
 			// TODO: See if can add to visited set based on maxCrawls - visited.size()
 
-			tracker.addAll(local, link.toString());
+			tracker.addAll(local, cleanLink.toString());
 		}
 	}
 }
