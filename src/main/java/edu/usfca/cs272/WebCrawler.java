@@ -1,6 +1,7 @@
 package edu.usfca.cs272;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.HashSet;
 
 import org.apache.logging.log4j.LogManager;
@@ -66,6 +67,7 @@ public class WebCrawler {
 	public void parsePages(URI seed) {
 		// We always visit the starting URI
 		URI cleanLink = LinkFinder.clean(seed);
+		addVisit(LinkFinder.clean(cleanLink));
 		tasks.execute(new Task(cleanLink));
 
 		while (crawlCount < maxCrawls)
@@ -75,15 +77,20 @@ public class WebCrawler {
 	}
 
 	/**
-	 * @param link
-	 * @return
+	 * Adds URI to visited list
+	 * 
+	 * @param link URI to webpage
+	 * @return true if URI has not been visited, otherwise false
 	 */
 	private boolean addVisit(URI link) {
 		lock.writeLock().lock();
 
 		try {
-//			crawlCount += 1;
-			return visited.add(link);
+			if (visited.add(link)) {
+				crawlCount += 1;
+				return true;
+			}
+			return false;
 		} finally {
 			lock.writeLock().unlock();
 		}
@@ -108,27 +115,22 @@ public class WebCrawler {
 
 		@Override
 		public void run() {
-			if (visited.contains(link)) {
-				log.debug("Repeated {}... Skipping...", link);
-			} else {
-				log.debug("Running {}", link);
+			log.debug("Running {}", link);
 
-				addVisit(link);
+			InvertedIndex local = new InvertedIndex();
 
-				InvertedIndex local = new InvertedIndex();
+			String html = HtmlFetcher.fetch(link, MAX_REDIR);
 
-				String html = HtmlFetcher.fetch(link, MAX_REDIR);
+			if (html != null) {
+				log.debug("Adding links...");
+				addTasks(html);
 
-				if (html != null) {
-					addTasks(html);
-
-					html = HtmlCleaner.stripHtml(html);
-					var stems = FileStemmer.listStems(html);
-					local.addWords(stems, link.toString());
-				}
-
-				tracker.addAll(local, link.toString());
+				html = HtmlCleaner.stripHtml(html);
+				var stems = FileStemmer.listStems(html);
+				local.addWords(stems, link.toString());
 			}
+
+			tracker.addAll(local, link.toString());
 		}
 
 		/**
@@ -137,21 +139,25 @@ public class WebCrawler {
 		 * @param html source webpage for links
 		 */
 		private void addTasks(String html) {
-			var toVisit = LinkFinder.listUris(link, html);
+			ArrayList<URI> uris = LinkFinder.listUris(link, html);
+			ArrayList<URI> toVisit = new ArrayList<>();
 
-			int upperBound = toVisit.size();
+			lock.writeLock().lock();
 
-//			lock.readLock().lock();
-//
-//			try {
-//				// TODO: Logic is wrong but test not passing otherwise
-//				upperBound = Integer.max(upperBound, maxCrawls - crawlCount);
-//			} finally {
-//				lock.readLock().unlock();
-//			}
+			try {
+				for (URI uri : uris) {
+					if (crawlCount < maxCrawls) {
+						if (addVisit(uri)) {
+							toVisit.add(uri);
+						}
+					}
+				}
+			} finally {
+				lock.writeLock().unlock();
+			}
 
-			for (URI link : toVisit.subList(0, upperBound)) {
-				tasks.execute(new Task(link));
+			for (URI visit : toVisit) {
+				tasks.execute(new Task(visit));
 			}
 		}
 	}
