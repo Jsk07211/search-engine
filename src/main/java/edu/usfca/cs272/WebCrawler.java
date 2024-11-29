@@ -29,6 +29,9 @@ public class WebCrawler {
 	/** Maximum number of pages to be crawled **/
 	private final int maxCrawls;
 
+	/** Current number of pages crawled **/
+	private int crawlCount;
+
 	/** The work queue that will handle all of the tasks. */
 	private final WorkQueue tasks;
 
@@ -50,6 +53,7 @@ public class WebCrawler {
 		this.lock = new MultiReaderLock();
 		this.visited = new HashSet<>();
 		this.maxCrawls = maxCrawls > 0 ? maxCrawls : DEFAULT_CRAWLS;
+		this.crawlCount = 0;
 		this.tasks = tasks;
 		this.tracker = tracker;
 	}
@@ -60,14 +64,29 @@ public class WebCrawler {
 	 * @param seed starting URI
 	 */
 	public void parsePages(URI seed) {
-		while (visited.size() < maxCrawls) {
+		// We always visit the starting URI
+		URI cleanLink = LinkFinder.clean(seed);
+		tasks.execute(new Task(cleanLink));
 
-			if (visited.add(seed)) {
-				tasks.execute(new Task(seed));
-			}
-		}
+		while (crawlCount < maxCrawls)
+			;
 
 		tasks.finish();
+	}
+
+	/**
+	 * @param link
+	 * @return
+	 */
+	private boolean addVisit(URI link) {
+		lock.writeLock().lock();
+
+		try {
+			crawlCount += 1;
+			return visited.add(link);
+		} finally {
+			lock.writeLock().unlock();
+		}
 	}
 
 	/**
@@ -89,24 +108,50 @@ public class WebCrawler {
 
 		@Override
 		public void run() {
-			log.debug("Running {}", link);
+			if (visited.contains(link)) {
+				log.debug("Repeated {}... Skipping...", link);
+			} else {
+				log.debug("Running {}", link);
 
-			InvertedIndex local = new InvertedIndex();
+				addVisit(link);
 
-			URI cleanLink = LinkFinder.clean(link);
+				InvertedIndex local = new InvertedIndex();
 
-			String html = HtmlFetcher.fetch(cleanLink, MAX_REDIR);
+				String html = HtmlFetcher.fetch(link, MAX_REDIR);
 
-			if (html != null) {
-				html = HtmlCleaner.stripHtml(html);
-				var stems = FileStemmer.listStems(html);
-				local.addWords(stems, cleanLink.toString());
+				if (html != null) {
+					addTasks(html);
+
+					html = HtmlCleaner.stripHtml(html);
+					var stems = FileStemmer.listStems(html);
+					local.addWords(stems, link.toString());
+				}
+
+				tracker.addAll(local, link.toString());
+			}
+		}
+
+		/**
+		 * Gets links from a given webpage and adds them to the download queue
+		 * 
+		 * @param html source webpage for links
+		 */
+		private void addTasks(String html) {
+			var toVisit = LinkFinder.listUris(link, html);
+
+			int upperBound = toVisit.size();
+
+			lock.readLock().lock();
+
+			try {
+				upperBound = Integer.min(upperBound, maxCrawls - crawlCount);
+			} finally {
+				lock.readLock().unlock();
 			}
 
-			// TODO: use @LinkFinder@ uniqueURIs
-			// TODO: See if can add to visited set based on maxCrawls - visited.size()
-
-			tracker.addAll(local, cleanLink.toString());
+			for (URI link : toVisit.subList(0, upperBound)) {
+				tasks.execute(new Task(link));
+			}
 		}
 	}
 }
