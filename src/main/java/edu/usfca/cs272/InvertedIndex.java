@@ -127,11 +127,37 @@ public class InvertedIndex {
 	 * @param input name of file
 	 */
 	public void addAll(InvertedIndex other, String input) {
-		for (var wordInputs : other.invertedIndex.entrySet()) {
-			String word = wordInputs.getKey();
+		for (var otherWordInputs : other.invertedIndex.entrySet()) {
+			String otherWord = otherWordInputs.getKey();
 
-			for (int position : wordInputs.getValue().get(input)) {
-				addWord(word, input, position);
+			var thisWordInputs = this.invertedIndex.get(otherWord);
+
+			if (thisWordInputs == null) {
+				this.invertedIndex.put(otherWord, otherWordInputs.getValue());
+			} else {
+				// For the given word, there already exists a file entry
+				for (var otherMetadata : otherWordInputs.getValue().entrySet()) {
+					String otherInput = otherMetadata.getKey();
+					var thisMetadata = thisWordInputs.get(otherInput);
+
+					if (thisMetadata == null) {
+						thisWordInputs.put(otherInput, otherMetadata.getValue());
+					} else {
+						// For a given file for a given word, the word positions have already been
+						// calculated
+						thisMetadata.addAll(otherMetadata.getValue());
+					}
+				}
+			}
+		}
+
+		for (var otherCounts : other.counts.entrySet()) {
+			var thisInput = this.counts.get(otherCounts.getKey());
+
+			if (thisInput == null) {
+				counts.put(otherCounts.getKey(), otherCounts.getValue());
+			} else {
+				counts.put(otherCounts.getKey(), Integer.max(thisInput, otherCounts.getValue()));
 			}
 		}
 	}
