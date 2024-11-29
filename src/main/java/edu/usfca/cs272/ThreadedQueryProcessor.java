@@ -27,7 +27,7 @@ import opennlp.tools.stemmer.snowball.SnowballStemmer;
  */
 public class ThreadedQueryProcessor implements QueryProcessorInterface {
 	/** The lock object to use */
-	private MultiReaderLock lock;
+	private final MultiReaderLock lock;
 
 	/** Map of query strings to sorted collection of query score objects */
 	private final TreeMap<String, ArrayList<InvertedIndex.QueryScore>> results;
