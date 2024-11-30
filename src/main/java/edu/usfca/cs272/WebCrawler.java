@@ -136,7 +136,7 @@ public class WebCrawler {
 				html = HtmlCleaner.stripBlockElements(html);
 
 				for (URI uri : LinkFinder.listUris(link, html)) {
-					log.debug("Checking Link: {}", link.toString());
+					log.debug("Checking Link: {}", uri.toString());
 					if (crawlLimit()) {
 						// Crawl limit reached; stop traversing webpages
 						break;
