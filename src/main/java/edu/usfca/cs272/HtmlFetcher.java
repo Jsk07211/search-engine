@@ -77,7 +77,7 @@ public class HtmlFetcher {
 
 		if (statusCode >= 300 && statusCode < 400) {
 			String location = headers.get("location").get(0);
-			return location != null && !location.isBlank() ? location : null;
+			return !location.isBlank() ? location : null;
 		}
 		return null;
 	}
@@ -121,18 +121,18 @@ public class HtmlFetcher {
 				PrintWriter request = new PrintWriter(socket.getOutputStream());
 				InputStreamReader input = new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8);
 				BufferedReader response = new BufferedReader(input);) {
-			HttpsFetcher.printGetRequest(request, uri);
 
+			HttpsFetcher.printGetRequest(request, uri);
 			Map<String, List<String>> headers = HttpsFetcher.processHttpHeaders(response);
 
 			if (isHtml(headers) && getStatusCode(headers) == 200) {
 				html = String.join(System.lineSeparator(), response.lines().toList());
-			}
+			} else {
+				String redirectUrl = getRedirect(headers);
 
-			String redirectUrl = getRedirect(headers);
-
-			if (redirects > 0 && redirectUrl != null) {
-				html = fetch(redirectUrl, redirects - 1);
+				if (redirects > 0 && redirectUrl != null) {
+					html = fetch(redirectUrl, redirects - 1);
+				}
 			}
 		} catch (IOException e) {
 			html = null;
