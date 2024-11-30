@@ -29,9 +29,6 @@ public class WebCrawler {
 	/** Maximum number of pages to be crawled **/
 	private final int maxCrawls;
 
-	/** Current number of pages crawled **/
-	private int crawlCount;
-
 	/** The work queue that will handle all of the tasks. */
 	private final WorkQueue tasks;
 
@@ -53,7 +50,6 @@ public class WebCrawler {
 		this.lock = new MultiReaderLock();
 		this.visited = new HashSet<>();
 		this.maxCrawls = maxCrawls > 0 ? maxCrawls : DEFAULT_CRAWLS;
-		this.crawlCount = 0;
 		this.tasks = tasks;
 		this.tracker = tracker;
 	}
@@ -65,7 +61,7 @@ public class WebCrawler {
 	 */
 	public void traversePage(URI link) {
 		if (addVisit(link)) {
-			log.debug("Running Link #{}: {}", crawlCount, link.toString());
+			log.debug("Running Link #{}: {}", visited.size(), link.toString());
 			tasks.execute(new Task(link));
 		}
 	}
@@ -76,15 +72,8 @@ public class WebCrawler {
 	 * @param seed starting URI
 	 */
 	public void crawl(URI seed) {
-		URI cleaned = LinkFinder.clean(seed);
+		traversePage(LinkFinder.clean(seed));
 
-		// Safe to read since maxCrawls is final
-		if (maxCrawls > 1) {
-			traversePage(cleaned);
-		} else {
-			addVisit(cleaned);
-			tasks.execute(new Task(cleaned));
-		}
 		tasks.finish();
 	}
 
@@ -97,7 +86,7 @@ public class WebCrawler {
 		lock.readLock().lock();
 
 		try {
-			return crawlCount >= maxCrawls;
+			return visited.size() >= maxCrawls;
 		} finally {
 			lock.readLock().unlock();
 		}
@@ -114,12 +103,7 @@ public class WebCrawler {
 		lock.writeLock().lock();
 
 		try {
-			boolean added = visited.add(link);
-
-			if (added) {
-				crawlCount++;
-			}
-			return added;
+			return visited.add(link);
 		} finally {
 			lock.writeLock().unlock();
 		}
