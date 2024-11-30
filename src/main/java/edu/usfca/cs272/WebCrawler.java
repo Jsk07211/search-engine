@@ -135,13 +135,17 @@ public class WebCrawler {
 				// Get links
 				html = HtmlCleaner.stripBlockElements(html);
 
-				for (URI uri : LinkFinder.listUris(link, html)) {
-					log.debug("Checking Link: {}", uri.toString());
-					if (crawlLimit()) {
-						// Crawl limit reached; stop traversing webpages
-						break;
+				if (!crawlLimit()) {
+					// Only start getting more URIs if crawl limit is not reached
+					for (URI uri : LinkFinder.listUris(link, html)) {
+						log.debug("Checking Link: {}", uri.toString());
+						traversePage(uri);
+
+						if (crawlLimit()) {
+							// Crawl limit reached; stop traversing webpages
+							break;
+						}
 					}
-					traversePage(uri);
 				}
 
 				// Parse HTML contents
