@@ -64,7 +64,6 @@ public class WebCrawler {
 	 * 
 	 * @param link URI of webpage to download
 	 */
-	// TODO: Try to add more logic here
 	public void traversePage(URI link) {
 		if (addVisit(link)) {
 			log.debug("Running Link #{}: {}", crawlCount, link.toString());
@@ -150,7 +149,9 @@ public class WebCrawler {
 
 			if (html != null) {
 				// Get links
-				for (URI uri : LinkFinder.listUris(link, HtmlCleaner.stripComments(html))) {
+				html = HtmlCleaner.stripBlockElements(html);
+
+				for (URI uri : LinkFinder.listUris(link, html)) {
 					log.debug("Checking Link: {}", link.toString());
 					if (crawlLimit()) {
 						break;
@@ -159,7 +160,8 @@ public class WebCrawler {
 				}
 
 				// Parse HTML contents
-				html = HtmlCleaner.stripHtml(html);
+				html = HtmlCleaner.stripTags(html);
+				html = HtmlCleaner.stripEntities(html);
 				var stems = FileStemmer.listStems(html);
 
 				// Add HTML contents to inverted index

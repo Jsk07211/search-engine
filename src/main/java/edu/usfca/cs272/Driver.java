@@ -25,7 +25,7 @@ public class Driver {
 	public static void main(String[] args) {
 		InvertedIndex indexTracker;
 		ThreadSafeInvertedIndex safeIndex = null;
-		WorkQueue tasks;
+		WorkQueue tasks = null;
 		QueryProcessorInterface results;
 
 		ArgumentParser cmdArgs = new ArgumentParser(args);
@@ -37,7 +37,6 @@ public class Driver {
 			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, safeIndex);
 		} else {
 			indexTracker = new InvertedIndex();
-			tasks = null;
 			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
 		}
 
