@@ -78,7 +78,9 @@ public class WebCrawler {
 	}
 
 	/**
-	 * Checks if crawl limit has been reached
+	 * Checks if crawl limit has been reached. Since each link is only visited once,
+	 * the number of visited webpages is equivalent to the number of webpages
+	 * crawled
 	 * 
 	 * @return true if crawl limit has been reached, otherwise false
 	 */
