@@ -64,8 +64,10 @@ public class WebCrawler {
 	 * 
 	 * @param link URI of webpage to download
 	 */
+	// TODO: Try to add more logic here
 	public void traversePage(URI link) {
 		if (addVisit(link)) {
+			log.debug("Running Link #{}: {}", crawlCount, link.toString());
 			tasks.execute(new Task(link));
 		}
 	}
@@ -144,16 +146,16 @@ public class WebCrawler {
 
 		@Override
 		public void run() {
-			log.debug("Running {}", link);
-
 			String html = HtmlFetcher.fetch(link, MAX_REDIR);
 
 			if (html != null) {
 				// Get links
-				for (URI link : LinkFinder.listUris(link, html)) {
-					if (!crawlLimit()) {
-						traversePage(link);
+				for (URI uri : LinkFinder.listUris(link, HtmlCleaner.stripComments(html))) {
+					log.debug("Checking Link: {}", link.toString());
+					if (crawlLimit()) {
+						break;
 					}
+					traversePage(uri);
 				}
 
 				// Parse HTML contents
