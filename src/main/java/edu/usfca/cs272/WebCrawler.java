@@ -128,6 +128,7 @@ public class WebCrawler {
 
 		@Override
 		public void run() {
+			// Immediately attempt fetch HTML upon running
 			String html = HtmlFetcher.fetch(link, MAX_REDIR);
 
 			if (html != null) {
