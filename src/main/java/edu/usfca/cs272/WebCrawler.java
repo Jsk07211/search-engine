@@ -59,8 +59,7 @@ public class WebCrawler {
 	}
 
 	/**
-	 * Downloads the HTML content for a given URI link and adds discovered links to
-	 * queue
+	 * Adds given link to work queue if it has not been visited before
 	 * 
 	 * @param link URI of webpage to download
 	 */
@@ -105,38 +104,38 @@ public class WebCrawler {
 	}
 
 	/**
-	 * Adds URI to visited list. URIs should be cleaned before passed to this
+	 * Adds link to visited list. Links should be cleaned before passed to this
 	 * method.
 	 * 
-	 * @param link cleaned URI to webpage
+	 * @param link cleaned link to webpage
 	 * @return true if link has not yet been visited, otherwise false
 	 */
 	private boolean addVisit(URI link) {
 		lock.writeLock().lock();
 
 		try {
-			if (visited.add(link)) {
-				crawlCount++;
-				return true;
-			}
+			boolean added = visited.add(link);
 
-			return false;
+			if (added) {
+				crawlCount++;
+			}
+			return added;
 		} finally {
 			lock.writeLock().unlock();
 		}
 	}
 
 	/**
-	 * Downloads a single page of HTML content
+	 * Downloads a single page of HTML content and adds to inverted index
 	 */
 	private class Task implements Runnable {
-		/** Name of file */
+		/** Webpage link */
 		private final URI link;
 
 		/**
 		 * Downloads a single page of HTML content and adds to inverted index
 		 * 
-		 * @param link URI to webpage
+		 * @param link link to webpage
 		 * 
 		 */
 		private Task(URI link) {
@@ -154,6 +153,7 @@ public class WebCrawler {
 				for (URI uri : LinkFinder.listUris(link, html)) {
 					log.debug("Checking Link: {}", link.toString());
 					if (crawlLimit()) {
+						// Crawl limit reached; stop traversing webpages
 						break;
 					}
 					traversePage(uri);
