@@ -1,7 +1,6 @@
 package edu.usfca.cs272;
 
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.HashSet;
 
 import org.apache.logging.log4j.LogManager;
@@ -60,36 +59,66 @@ public class WebCrawler {
 	}
 
 	/**
-	 * Downloads webpages given a starting URI
+	 * Downloads the HTML content for a given URI link and adds discovered links to
+	 * queue
+	 * 
+	 * @param link URI of webpage to download
+	 */
+	public void traversePage(URI link) {
+		if (addVisit(link)) {
+			tasks.execute(new Task(link));
+		}
+	}
+
+	/**
+	 * Adds webpage contents to an inverted index given a seed URI
 	 * 
 	 * @param seed starting URI
 	 */
-	public void parsePages(URI seed) {
-		// We always visit the starting URI
-		URI cleanLink = LinkFinder.clean(seed);
-		addVisit(LinkFinder.clean(cleanLink));
-		tasks.execute(new Task(cleanLink));
+	public void crawl(URI seed) {
+		URI cleaned = LinkFinder.clean(seed);
 
-		while (crawlCount < maxCrawls)
-			;
-
+		// Safe to read since maxCrawls is final
+		if (maxCrawls > 1) {
+			traversePage(cleaned);
+		} else {
+			addVisit(cleaned);
+			tasks.execute(new Task(cleaned));
+		}
 		tasks.finish();
 	}
 
 	/**
-	 * Adds URI to visited list
+	 * Checks if crawl limit has been reached
 	 * 
-	 * @param link URI to webpage
-	 * @return true if URI has not been visited, otherwise false
+	 * @return true if crawl limit has been reached, otherwise false
+	 */
+	private boolean crawlLimit() {
+		lock.readLock().lock();
+
+		try {
+			return crawlCount >= maxCrawls;
+		} finally {
+			lock.readLock().unlock();
+		}
+	}
+
+	/**
+	 * Adds URI to visited list. URIs should be cleaned before passed to this
+	 * method.
+	 * 
+	 * @param link cleaned URI to webpage
+	 * @return true if link has not yet been visited, otherwise false
 	 */
 	private boolean addVisit(URI link) {
 		lock.writeLock().lock();
 
 		try {
 			if (visited.add(link)) {
-				crawlCount += 1;
+				crawlCount++;
 				return true;
 			}
+
 			return false;
 		} finally {
 			lock.writeLock().unlock();
@@ -117,47 +146,24 @@ public class WebCrawler {
 		public void run() {
 			log.debug("Running {}", link);
 
-			InvertedIndex local = new InvertedIndex();
-
 			String html = HtmlFetcher.fetch(link, MAX_REDIR);
 
 			if (html != null) {
-				log.debug("Adding links...");
-				addTasks(html);
-
-				html = HtmlCleaner.stripHtml(html);
-				var stems = FileStemmer.listStems(html);
-				local.addWords(stems, link.toString());
-			}
-
-			tracker.addAll(local, link.toString());
-		}
-
-		/**
-		 * Gets links from a given webpage and adds them to the download queue
-		 * 
-		 * @param html source webpage for links
-		 */
-		private void addTasks(String html) {
-			ArrayList<URI> uris = LinkFinder.listUris(link, html);
-			ArrayList<URI> toVisit = new ArrayList<>();
-
-			lock.writeLock().lock();
-
-			try {
-				for (URI uri : uris) {
-					if (crawlCount < maxCrawls) {
-						if (addVisit(uri)) {
-							toVisit.add(uri);
-						}
+				// Get links
+				for (URI link : LinkFinder.listUris(link, html)) {
+					if (!crawlLimit()) {
+						traversePage(link);
 					}
 				}
-			} finally {
-				lock.writeLock().unlock();
-			}
 
-			for (URI visit : toVisit) {
-				tasks.execute(new Task(visit));
+				// Parse HTML contents
+				html = HtmlCleaner.stripHtml(html);
+				var stems = FileStemmer.listStems(html);
+
+				// Add HTML contents to inverted index
+				InvertedIndex local = new InvertedIndex();
+				local.addWords(stems, link.toString());
+				tracker.addAll(local, link.toString());
 			}
 		}
 	}

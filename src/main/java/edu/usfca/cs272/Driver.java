@@ -45,7 +45,7 @@ public class Driver {
 			try {
 				URI seed = URI.create(cmdArgs.getString("-html"));
 				WebCrawler crawler = new WebCrawler(cmdArgs.getInteger("-crawl", 0), tasks, safeIndex);
-				crawler.parsePages(seed);
+				crawler.crawl(seed);
 			} catch (NullPointerException e) {
 				System.out.println("The -html flag is missing a required value.\n");
 			}
