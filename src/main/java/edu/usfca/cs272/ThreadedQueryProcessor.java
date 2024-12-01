@@ -52,6 +52,9 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 		this.tasks = tasks;
 	}
 
+	/**
+	 * Adds given query to work queue if it is a valid query
+	 */
 	@Override
 	public void queryLine(String query) {
 		var searchWords = FileStemmer.uniqueStems(query);
