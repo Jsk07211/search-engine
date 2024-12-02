@@ -5,6 +5,8 @@ import java.nio.file.Path;
 
 import edu.usfca.edu.utils.WorkQueue;
 
+// TODO Should still create one more v3.4 release to make sure the runtimes are still fast
+
 /**
  * Class responsible for running this project based on the provided command-line
  * arguments. See the README for details.
@@ -70,9 +72,11 @@ public class Driver {
 			}
 		}
 
+		/* TODO 
 		if (tasks != null) {
-			tasks.join();
+			tasks.shutdown();
 		}
+		*/
 
 		// Write count to file
 		if (cmdArgs.hasFlag("-counts")) {
@@ -103,5 +107,11 @@ public class Driver {
 				System.out.printf("Failed to read file at %s\n", resultsFile);
 			}
 		}
+		
+		/* TODO 
+		if (tasks != null) {
+			tasks.join();
+		}
+		*/
 	}
 }
