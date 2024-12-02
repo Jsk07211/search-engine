@@ -5,8 +5,6 @@ import java.nio.file.Path;
 
 import edu.usfca.edu.utils.WorkQueue;
 
-// TODO Should still create one more v3.4 release to make sure the runtimes are still fast
-
 /**
  * Class responsible for running this project based on the provided command-line
  * arguments. See the README for details.
@@ -26,7 +24,7 @@ public class Driver {
 	public static void main(String[] args) {
 		InvertedIndex indexTracker;
 		ThreadSafeInvertedIndex safeIndex = null;
-		WorkQueue tasks;
+		WorkQueue tasks = null;
 		QueryProcessorInterface results;
 
 		ArgumentParser cmdArgs = new ArgumentParser(args);
@@ -38,7 +36,6 @@ public class Driver {
 			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, safeIndex);
 		} else {
 			indexTracker = new InvertedIndex();
-			tasks = null;
 			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
 		}
 
@@ -61,7 +58,6 @@ public class Driver {
 
 		// Handling query matching
 		if (cmdArgs.hasFlag("-query")) {
-			// Deciding how to handle query word matching
 			Path queryFile = cmdArgs.getPath("-query");
 			try {
 				results.findMatches(queryFile);
@@ -72,11 +68,9 @@ public class Driver {
 			}
 		}
 
-		/* TODO 
 		if (tasks != null) {
 			tasks.shutdown();
 		}
-		*/
 
 		// Write count to file
 		if (cmdArgs.hasFlag("-counts")) {
@@ -107,11 +101,9 @@ public class Driver {
 				System.out.printf("Failed to read file at %s\n", resultsFile);
 			}
 		}
-		
-		/* TODO 
+
 		if (tasks != null) {
 			tasks.join();
 		}
-		*/
 	}
 }

@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.function.Function;
 
 import org.apache.logging.log4j.LogManager;
@@ -57,11 +56,7 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 	 */
 	@Override
 	public void queryLine(String query) {
-		var searchWords = FileStemmer.uniqueStems(query); // TODO REmove
-
-		if (searchWords.size() != 0) {
-			tasks.execute(new Task(searchWords));
-		}
+		tasks.execute(new Task(query));
 	}
 
 	@Override
@@ -114,26 +109,28 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 	 */
 	private class Task implements Runnable {
 		/** Query words to look for */
-		private final TreeSet<String> searchWords;
+		private final String query;
 
 		/**
 		 * Calculates query scores for every relevant file given a query and adds it to
 		 * a shared collection of query to list of query scores
 		 * 
-		 * @param searchWords list of unique words in search query
+		 * @param query query string
 		 */
-		private Task(TreeSet<String> searchWords) {
-			this.searchWords = searchWords;
+		private Task(String query) {
+			this.query = query;
 
 		}
 
 		@Override
 		public void run() {
-			log.debug("Running {}", searchWords.toString());
-			// TODO var searchWords = FileStemmer.uniqueStems(query);
+			log.debug("Running {}", query);
+			var searchWords = FileStemmer.uniqueStems(query);
 			String key = String.join(" ", searchWords);
-			
-			// TODO if (searchWords.size() != 0) { can return
+
+			if (searchWords.size() != 0) {
+				return;
+			}
 
 			lock.readLock().lock();
 
