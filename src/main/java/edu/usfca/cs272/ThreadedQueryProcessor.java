@@ -54,7 +54,7 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 
 	@Override
 	public void queryLine(String query) {
-		var searchWords = FileStemmer.uniqueStems(query);
+		var searchWords = FileStemmer.uniqueStems(query); // TODO REmove
 
 		if (searchWords.size() != 0) {
 			tasks.execute(new Task(searchWords));
@@ -127,7 +127,10 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 		@Override
 		public void run() {
 			log.debug("Running {}", searchWords.toString());
+			// TODO var searchWords = FileStemmer.uniqueStems(query);
 			String key = String.join(" ", searchWords);
+			
+			// TODO if (searchWords.size() != 0) { can return
 
 			lock.readLock().lock();
 
