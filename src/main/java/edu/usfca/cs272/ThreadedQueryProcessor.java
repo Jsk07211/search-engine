@@ -126,11 +126,12 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 		public void run() {
 			log.debug("Running {}", query);
 			var searchWords = FileStemmer.uniqueStems(query);
-			String key = String.join(" ", searchWords);
 
-			if (searchWords.size() != 0) {
+			if (searchWords.size() == 0) {
 				return;
 			}
+
+			String key = String.join(" ", searchWords);
 
 			lock.readLock().lock();
 
