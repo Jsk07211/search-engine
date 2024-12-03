@@ -1,6 +1,8 @@
 package edu.usfca.cs272;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Path;
 
 import edu.usfca.edu.utils.WorkQueue;
@@ -29,7 +31,7 @@ public class Driver {
 
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 
-		if (cmdArgs.hasFlag("-threads")) {
+		if (cmdArgs.hasFlag("-threads") || cmdArgs.hasFlag("-html")) {
 			safeIndex = new ThreadSafeInvertedIndex();
 			indexTracker = safeIndex;
 			tasks = new WorkQueue(cmdArgs.getInteger("-threads", 0));
@@ -37,6 +39,22 @@ public class Driver {
 		} else {
 			indexTracker = new InvertedIndex();
 			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
+		}
+
+		// Get webpage contents
+		if (cmdArgs.hasFlag("-html")) {
+			String seed = cmdArgs.getString("-html");
+
+			try {
+				URI seedLink = LinkFinder.toUri(seed);
+
+				WebCrawler crawler = new WebCrawler(cmdArgs.getInteger("-crawl", 0), tasks, safeIndex);
+				crawler.crawl(seedLink);
+			} catch (NullPointerException e) {
+				System.out.println("The -html flag is missing a required value.\n");
+			} catch (URISyntaxException e) {
+				System.out.printf("Invalid link at %s\n", seed);
+			}
 		}
 
 		// Get input file paths
@@ -59,6 +77,7 @@ public class Driver {
 		// Handling query matching
 		if (cmdArgs.hasFlag("-query")) {
 			Path queryFile = cmdArgs.getPath("-query");
+
 			try {
 				results.findMatches(queryFile);
 			} catch (NullPointerException e) {
@@ -75,6 +94,7 @@ public class Driver {
 		// Write count to file
 		if (cmdArgs.hasFlag("-counts")) {
 			Path countFile = cmdArgs.getPath("-counts", Path.of("counts.json"));
+
 			try {
 				JsonWriter.writeObject(indexTracker.viewCounts(), countFile);
 			} catch (IOException e) {
@@ -85,6 +105,7 @@ public class Driver {
 		// Writing inverted index to file
 		if (cmdArgs.hasFlag("-index")) {
 			Path indexFile = cmdArgs.getPath("-index", Path.of("index.json"));
+
 			try {
 				indexTracker.indexJson(indexFile);
 			} catch (IOException e) {
@@ -95,6 +116,7 @@ public class Driver {
 		// Writing query results to file
 		if (cmdArgs.hasFlag("-results")) {
 			Path resultsFile = cmdArgs.getPath("-results", Path.of("results.json"));
+
 			try {
 				JsonWriter.writeQueryResults(results, resultsFile);
 			} catch (IOException e) {
