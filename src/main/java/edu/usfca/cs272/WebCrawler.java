@@ -15,10 +15,10 @@ import edu.usfca.edu.utils.WorkQueue;
  */
 public class WebCrawler {
 	/** Default number of pages to download **/
-	private static int DEFAULT_CRAWLS = 1;
+	private static int DEFAULT_CRAWLS = 1; // TODO static final
 
 	/** Default number of redirects allowed **/
-	private static int MAX_REDIR = 3;
+	private static int MAX_REDIR = 3; // TODO static final
 
 	/** The lock object to use */
 	private final MultiReaderLock lock;
@@ -73,7 +73,7 @@ public class WebCrawler {
 	 */
 	public void crawl(URI seed) {
 		try {
-			traversePage(LinkFinder.clean(seed));
+			traversePage(LinkFinder.clean(seed)); // TODO Move the LinkFinder.clean into the traversePage
 		} finally {
 			tasks.finish();
 		}
@@ -140,6 +140,7 @@ public class WebCrawler {
 				html = HtmlCleaner.stripBlockElements(html);
 
 				if (!crawlLimit()) {
+					// TODO Actually have faster code writeLocking the entire for loop
 					// Only start getting more URIs if crawl limit is not reached
 					for (URI uri : LinkFinder.listUris(link, html)) {
 						log.debug("Checking Link: {}", uri.toString());
