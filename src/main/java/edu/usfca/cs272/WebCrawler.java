@@ -106,7 +106,7 @@ public class WebCrawler {
 	 * @param link cleaned link to webpage
 	 * @return true if link has not yet been visited, otherwise false
 	 */
-	private synchronized boolean addVisit(URI link) {
+	private boolean addVisit(URI link) {
 		synchronized (visited) {
 			return visited.add(link);
 		}
