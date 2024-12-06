@@ -93,8 +93,10 @@ public class WebCrawler {
 	 * 
 	 * @return true if crawl limit has been reached, otherwise false
 	 */
-	private synchronized boolean crawlLimit() {
-		return visited.size() >= maxCrawls;
+	private boolean crawlLimit() {
+		synchronized (visited) {
+			return visited.size() >= maxCrawls;
+		}
 	}
 
 	/**
@@ -105,7 +107,9 @@ public class WebCrawler {
 	 * @return true if link has not yet been visited, otherwise false
 	 */
 	private synchronized boolean addVisit(URI link) {
-		return visited.add(link);
+		synchronized (visited) {
+			return visited.add(link);
+		}
 	}
 
 	/**
