@@ -15,10 +15,10 @@ import edu.usfca.edu.utils.WorkQueue;
  */
 public class WebCrawler {
 	/** Default number of pages to download **/
-	private static int DEFAULT_CRAWLS = 1; // TODO static final
+	private static final int DEFAULT_CRAWLS = 1;
 
 	/** Default number of redirects allowed **/
-	private static int MAX_REDIR = 3; // TODO static final
+	private static final int MAX_REDIR = 3;
 
 	/** The lock object to use */
 	private final MultiReaderLock lock;
@@ -27,7 +27,7 @@ public class WebCrawler {
 	private final HashSet<URI> visited;
 
 	/** Maximum number of pages to be crawled **/
-	private final int maxCrawls;
+	private int maxCrawls;
 
 	/** The work queue that will handle all of the tasks. */
 	private final WorkQueue tasks;
@@ -41,15 +41,14 @@ public class WebCrawler {
 	/**
 	 * Initializes the webcrawler
 	 * 
-	 * @param maxCrawls maximum number of pages to be crawled
-	 * @param tasks     the work queue that will handle all of the tasks
-	 * @param tracker   object that tracks data for a directory of files or a single
-	 *                  file
+	 * @param tasks   the work queue that will handle all of the tasks
+	 * @param tracker object that tracks data for a directory of files or a single
+	 *                file
 	 */
-	public WebCrawler(int maxCrawls, WorkQueue tasks, ThreadSafeInvertedIndex tracker) {
+	public WebCrawler(WorkQueue tasks, ThreadSafeInvertedIndex tracker) {
 		this.lock = new MultiReaderLock();
 		this.visited = new HashSet<>();
-		this.maxCrawls = maxCrawls > 0 ? maxCrawls : DEFAULT_CRAWLS;
+		this.maxCrawls = DEFAULT_CRAWLS;
 		this.tasks = tasks;
 		this.tracker = tracker;
 	}
@@ -60,6 +59,7 @@ public class WebCrawler {
 	 * @param link URI of webpage to download
 	 */
 	public void traversePage(URI link) {
+		link = LinkFinder.clean(link);
 		if (addVisit(link)) {
 			log.debug("Running Link #{}: {}", visited.size(), link.toString());
 			tasks.execute(new Task(link));
@@ -69,14 +69,26 @@ public class WebCrawler {
 	/**
 	 * Adds webpage contents to an inverted index given a seed URI
 	 * 
-	 * @param seed starting URI
+	 * @param seed      starting URI
+	 * @param maxCrawls maximum number of pages to be crawled
 	 */
-	public void crawl(URI seed) {
+	public void crawl(URI seed, int maxCrawls) {
 		try {
-			traversePage(LinkFinder.clean(seed)); // TODO Move the LinkFinder.clean into the traversePage
+			setMaxCrawls(maxCrawls);
+			traversePage(seed);
 		} finally {
 			tasks.finish();
 		}
+	}
+
+	/**
+	 * Sets the maximum number of pages to be crawled
+	 * 
+	 * @param maxCrawls maximum number of pages to be crawled
+	 */
+	private void setMaxCrawls(int maxCrawls) {
+		this.maxCrawls = maxCrawls > 0 ? maxCrawls : DEFAULT_CRAWLS;
+		;
 	}
 
 	/**
@@ -139,18 +151,23 @@ public class WebCrawler {
 				// Get links
 				html = HtmlCleaner.stripBlockElements(html);
 
-				if (!crawlLimit()) {
-					// TODO Actually have faster code writeLocking the entire for loop
-					// Only start getting more URIs if crawl limit is not reached
-					for (URI uri : LinkFinder.listUris(link, html)) {
-						log.debug("Checking Link: {}", uri.toString());
-						traversePage(uri);
+				lock.writeLock().lock();
 
-						if (crawlLimit()) {
-							// Crawl limit reached; stop traversing webpages
-							break;
+				try {
+					if (!crawlLimit()) {
+						// Only start getting more URIs if crawl limit is not reached
+						for (URI uri : LinkFinder.listUris(link, html)) {
+							log.debug("Checking Link: {}", uri.toString());
+							traversePage(uri);
+
+							if (crawlLimit()) {
+								// Crawl limit reached; stop traversing webpages
+								break;
+							}
 						}
 					}
+				} finally {
+					lock.writeLock().unlock();
 				}
 
 				// Parse HTML contents

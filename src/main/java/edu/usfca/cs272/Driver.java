@@ -48,8 +48,8 @@ public class Driver {
 			try {
 				URI seedLink = LinkFinder.toUri(seed);
 
-				WebCrawler crawler = new WebCrawler(cmdArgs.getInteger("-crawl", 0), tasks, safeIndex);
-				crawler.crawl(seedLink); // TODO Sometimes we pass in the number here instead
+				WebCrawler crawler = new WebCrawler(tasks, safeIndex);
+				crawler.crawl(seedLink, cmdArgs.getInteger("-crawl", 0));
 			} catch (NullPointerException e) {
 				System.out.println("The -html flag is missing a required value.\n");
 			} catch (URISyntaxException e) {
