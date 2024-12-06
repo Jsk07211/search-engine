@@ -6,6 +6,7 @@ import java.util.HashSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import edu.usfca.edu.utils.MultiReaderLock;
 import edu.usfca.edu.utils.WorkQueue;
 
 /**
@@ -18,6 +19,9 @@ public class WebCrawler {
 
 	/** Default number of redirects allowed **/
 	private static final int MAX_REDIR = 3;
+
+	/** The lock object to use */
+	private final MultiReaderLock lock;
 
 	/** Tracks visited weppages **/
 	private final HashSet<URI> visited;
@@ -42,6 +46,7 @@ public class WebCrawler {
 	 *                file
 	 */
 	public WebCrawler(WorkQueue tasks, ThreadSafeInvertedIndex tracker) {
+		this.lock = new MultiReaderLock();
 		this.visited = new HashSet<>();
 		this.maxCrawls = DEFAULT_CRAWLS;
 		this.tasks = tasks;
@@ -93,8 +98,14 @@ public class WebCrawler {
 	 * 
 	 * @return true if crawl limit has been reached, otherwise false
 	 */
-	private synchronized boolean crawlLimit() {
-		return visited.size() >= maxCrawls;
+	private boolean crawlLimit() {
+		lock.readLock().lock();
+
+		try {
+			return visited.size() >= maxCrawls;
+		} finally {
+			lock.readLock().unlock();
+		}
 	}
 
 	/**
@@ -104,8 +115,14 @@ public class WebCrawler {
 	 * @param link cleaned link to webpage
 	 * @return true if link has not yet been visited, otherwise false
 	 */
-	private synchronized boolean addVisit(URI link) {
-		return visited.add(link);
+	private boolean addVisit(URI link) {
+		lock.writeLock().lock();
+
+		try {
+			return visited.add(link);
+		} finally {
+			lock.writeLock().unlock();
+		}
 	}
 
 	/**
@@ -134,18 +151,25 @@ public class WebCrawler {
 				// Get links
 				html = HtmlCleaner.stripBlockElements(html);
 
-				if (!crawlLimit()) {
-					// Only start getting more URIs if crawl limit is not reached
-					for (URI uri : LinkFinder.listUris(link, html)) {
-						log.debug("Checking Link: {}", uri.toString());
-						traversePage(uri);
+				lock.writeLock().lock();
 
-						if (crawlLimit()) {
-							// Crawl limit reached; stop traversing webpages
-							break;
+				try {
+					if (!crawlLimit()) {
+						// Only start getting more URIs if crawl limit is not reached
+						for (URI uri : LinkFinder.listUris(link, html)) {
+							log.debug("Checking Link: {}", uri.toString());
+							traversePage(uri);
+
+							if (crawlLimit()) {
+								// Crawl limit reached; stop traversing webpages
+								break;
+							}
 						}
 					}
+				} finally {
+					lock.writeLock().unlock();
 				}
+
 				// Parse HTML contents
 				html = HtmlCleaner.stripTags(html);
 				html = HtmlCleaner.stripEntities(html);
