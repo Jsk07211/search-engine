@@ -33,7 +33,7 @@ public class SearchEngineServlet extends HttpServlet {
 	private static final Logger log = LogManager.getLogger();
 
 	/** Location of the HTML template for this servlet. */
-	private static final Path TEMPLATE_PATH = Path.of("/SearchEngine/src/main/resources/template.html");
+	private static final Path TEMPLATE_PATH = Path.of("src", "main", "resources", "template.html");
 
 	/** HTML template. */
 	private final String template;
