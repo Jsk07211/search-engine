@@ -31,7 +31,7 @@ public class Driver {
 
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 
-		if (cmdArgs.hasFlag("-threads") || cmdArgs.hasFlag("-html")) {
+		if (cmdArgs.hasFlag("-threads") || cmdArgs.hasFlag("-html") || cmdArgs.hasFlag("-server")) {
 			safeIndex = new ThreadSafeInvertedIndex();
 			indexTracker = safeIndex;
 			tasks = new WorkQueue(cmdArgs.getInteger("-threads", 0));
@@ -71,6 +71,18 @@ public class Driver {
 				System.out.println("The -text flag is missing a required value.\n");
 			} catch (IOException e) {
 				System.out.printf("Failed to index files at %s\n", inputFile);
+			}
+		}
+
+		// Creates web server
+		if (cmdArgs.hasFlag("-server")) {
+			SearchEngine engine = new SearchEngine();
+			try {
+				engine.run();
+			} catch (IOException e) {
+				System.out.println("Template does not exist");
+			} catch (Exception e) {
+				System.out.println("Server failed to start");
 			}
 		}
 
