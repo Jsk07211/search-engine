@@ -6,7 +6,6 @@ import java.util.HashSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import edu.usfca.edu.utils.MultiReaderLock;
 import edu.usfca.edu.utils.WorkQueue;
 
 /**
@@ -19,9 +18,6 @@ public class WebCrawler {
 
 	/** Default number of redirects allowed **/
 	private static final int MAX_REDIR = 3;
-
-	/** The lock object to use */
-	private final MultiReaderLock lock;
 
 	/** Tracks visited weppages **/
 	private final HashSet<URI> visited;
@@ -46,7 +42,6 @@ public class WebCrawler {
 	 *                file
 	 */
 	public WebCrawler(WorkQueue tasks, ThreadSafeInvertedIndex tracker) {
-		this.lock = new MultiReaderLock();
 		this.visited = new HashSet<>();
 		this.maxCrawls = DEFAULT_CRAWLS;
 		this.tasks = tasks;
@@ -60,10 +55,15 @@ public class WebCrawler {
 	 */
 	public void traversePage(URI link) {
 		link = LinkFinder.clean(link);
-		if (addVisit(link)) {
-			log.debug("Running Link #{}: {}", visited.size(), link.toString());
-			tasks.execute(new Task(link));
+
+		synchronized (visited) {
+			if (!visited.add(link)) {
+				return;
+			}
 		}
+
+		log.debug("Running Link #{}: {}", visited.size(), link.toString());
+		tasks.execute(new Task(link));
 	}
 
 	/**
@@ -88,41 +88,6 @@ public class WebCrawler {
 	 */
 	private void setMaxCrawls(int maxCrawls) {
 		this.maxCrawls = maxCrawls > 0 ? maxCrawls : DEFAULT_CRAWLS;
-		;
-	}
-
-	/**
-	 * Checks if crawl limit has been reached. Since each link is only visited once,
-	 * the number of visited webpages is equivalent to the number of webpages
-	 * crawled
-	 * 
-	 * @return true if crawl limit has been reached, otherwise false
-	 */
-	private boolean crawlLimit() {
-		lock.readLock().lock();
-
-		try {
-			return visited.size() >= maxCrawls;
-		} finally {
-			lock.readLock().unlock();
-		}
-	}
-
-	/**
-	 * Adds link to visited list. Links should be cleaned before passed to this
-	 * method.
-	 * 
-	 * @param link cleaned link to webpage
-	 * @return true if link has not yet been visited, otherwise false
-	 */
-	private boolean addVisit(URI link) {
-		lock.writeLock().lock();
-
-		try {
-			return visited.add(link);
-		} finally {
-			lock.writeLock().unlock();
-		}
 	}
 
 	/**
@@ -151,23 +116,19 @@ public class WebCrawler {
 				// Get links
 				html = HtmlCleaner.stripBlockElements(html);
 
-				lock.writeLock().lock();
-
-				try {
-					if (!crawlLimit()) {
+				synchronized (visited) {
+					if (visited.size() < maxCrawls) {
 						// Only start getting more URIs if crawl limit is not reached
 						for (URI uri : LinkFinder.listUris(link, html)) {
 							log.debug("Checking Link: {}", uri.toString());
 							traversePage(uri);
 
-							if (crawlLimit()) {
+							if (visited.size() >= maxCrawls) {
 								// Crawl limit reached; stop traversing webpages
 								break;
 							}
 						}
 					}
-				} finally {
-					lock.writeLock().unlock();
 				}
 
 				// Parse HTML contents
