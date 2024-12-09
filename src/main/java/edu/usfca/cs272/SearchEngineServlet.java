@@ -15,6 +15,7 @@ import org.apache.commons.text.StringSubstitutor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import edu.usfca.cs272.InvertedIndex.QueryScore;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -98,8 +99,18 @@ public class SearchEngineServlet extends HttpServlet {
 		log.info("{}", query);
 
 		if (query != null && !query.isBlank()) {
+			// Get results
+			results.queryLine(query);
+			var scores = results.viewQueryScores(query);
+
+			log.info(scores);
+
+			for (QueryScore score : scores) {
+				log.info("{}", score.toString());
+			}
+
 			// Escape html to prevent cross-site attack
-			values.put("results", StringEscapeUtils.escapeHtml4(query));
+			values.put("result", StringEscapeUtils.escapeHtml4(query));
 
 			// generate html
 			String html = StringSubstitutor.replace(resultsTemplate, values);
