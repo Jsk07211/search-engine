@@ -55,7 +55,6 @@ public class SearchEngine {
 		Server server = new Server(port);
 		ServletContextHandler handler = new ServletContextHandler();
 
-		log.debug("Adding post_search");
 		handler.addServlet(new SearchEngineServlet(results), "/search");
 
 		// Tells server which handlers to use
