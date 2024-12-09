@@ -44,7 +44,7 @@ public class SearchEngine {
 		ServletContextHandler handler = new ServletContextHandler();
 
 		log.debug("Adding post_search");
-		handler.addServlet(new SearchEngineServlet(results), "/");
+		handler.addServlet(new SearchEngineServlet(results), "/search");
 
 		// Tells server which handlers to use
 		server.setHandler(handler);
@@ -66,11 +66,8 @@ public class SearchEngine {
 		/** The log4j2 logger. */
 		private static final Logger log = LogManager.getLogger();
 
-		/** Location of the query HTML template for this servlet. */
-		private static final Path QUERY_TEMPLATE_PATH = Path.of("src", "main", "resources", "html", "query.html");
-
-		/** Location of the results HTML template for this servlet. */
-		private static final Path RESULTS_TEMPLATE_PATH = Path.of("src", "main", "resources", "html", "results.html");
+		/** Base path with HTML templates. */
+		public static final Path base = Path.of("src", "main", "resources", "html");
 
 		/** Query processor to use **/
 		private final ThreadedQueryProcessor results;
@@ -90,8 +87,8 @@ public class SearchEngine {
 		 */
 		public SearchEngineServlet(ThreadedQueryProcessor results) throws IOException {
 			this.results = results;
-			this.queryTemplate = Files.readString(QUERY_TEMPLATE_PATH, UTF_8);
-			this.resultsTemplate = Files.readString(RESULTS_TEMPLATE_PATH, UTF_8);
+			this.queryTemplate = Files.readString(base.resolve("query.html"), UTF_8);
+			this.resultsTemplate = Files.readString(base.resolve("results.html"), UTF_8);
 		}
 
 		@Override
@@ -102,7 +99,7 @@ public class SearchEngine {
 			values.put("title", TITLE);
 			values.put("message", TITLE);
 			values.put("method", "POST");
-			values.put("action", "/");
+			values.put("action", request.getServletPath());
 			values.put("thread", Thread.currentThread().getName());
 
 			// generate html
@@ -127,26 +124,13 @@ public class SearchEngine {
 			Map<String, String> values = new HashMap<>();
 			values.put("title", TITLE);
 			values.put("message", TITLE);
+			values.put("return", request.getServletPath());
 
 			String query = request.getParameter("query");
 			log.info("Query: {}", query);
 
 			if (query != null && !query.isBlank()) {
-				// Escape html to prevent cross-site attack
-				query = StringEscapeUtils.escapeHtml4(query);
-
-				// Get results
-				results.findMatch(query);
-
-				// Format query scores
-				ArrayList<String> scoreList = new ArrayList<>();
-				String formatString = "<li><a href=\"%s\">%s</a>: %2f</li>";
-				for (QueryScore score : results.viewQueryScores(query)) {
-					// CITE:
-					// https://stackoverflow.com/questions/28882667/html-coding-can-you-use-a-href-within-a-li-list
-					scoreList.add(String.format(formatString, score.getInput(), score.getInput(), score.getScore()));
-				}
-				values.put("result", String.join(System.lineSeparator(), scoreList));
+				values.put("result", formatQueryResults(query));
 
 				// generate html
 				String html = StringSubstitutor.replace(resultsTemplate, values);
@@ -162,6 +146,31 @@ public class SearchEngine {
 				// finish up response
 				response.flushBuffer();
 			}
+		}
+
+		/**
+		 * Processes query and returns results as an HTML list of clickable links
+		 * 
+		 * @param query query words to search for
+		 * @return formatted HTML string of results
+		 */
+		private String formatQueryResults(String query) {
+			// Escape html to prevent cross-site attack
+			query = StringEscapeUtils.escapeHtml4(query);
+
+			// Get results
+			results.findMatch(query);
+
+			// Format query scores
+			ArrayList<String> scoreList = new ArrayList<>();
+			String formatString = "<li><a href=\"%s\">%s</a>: %2f</li>";
+			for (QueryScore score : results.viewQueryScores(query)) {
+				// CITE:
+				// https://stackoverflow.com/questions/28882667/html-coding-can-you-use-a-href-within-a-li-list
+				scoreList.add(String.format(formatString, score.getInput(), score.getInput(), score.getScore()));
+			}
+
+			return String.join(System.lineSeparator(), scoreList);
 		}
 	}
 }
