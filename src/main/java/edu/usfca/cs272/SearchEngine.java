@@ -30,8 +30,20 @@ public class SearchEngine {
 	/** Default port to run server **/
 	private static final int DEFAULT_PORT = 8080;
 
+	/** Port to launch web server **/
+	private final int port;
+
 	/** The log4j2 logger. */
 	private static final Logger log = LogManager.getLogger();
+
+	/**
+	 * Initialises search engine
+	 * 
+	 * @param port port number to use
+	 */
+	public SearchEngine(int port) {
+		this.port = port > -1 ? port : DEFAULT_PORT;
+	}
 
 	/**
 	 * Launches web server
@@ -40,7 +52,7 @@ public class SearchEngine {
 	 * @throws Exception if unable to start web server
 	 */
 	public void run(ThreadedQueryProcessor results) throws Exception {
-		Server server = new Server(DEFAULT_PORT);
+		Server server = new Server(port);
 		ServletContextHandler handler = new ServletContextHandler();
 
 		log.debug("Adding post_search");

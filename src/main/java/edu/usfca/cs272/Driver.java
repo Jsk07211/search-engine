@@ -81,7 +81,7 @@ public class Driver {
 		// Creates web server
 		if (cmdArgs.hasFlag("-server")) {
 			if (safeResults != null) {
-				SearchEngine engine = new SearchEngine();
+				SearchEngine engine = new SearchEngine(cmdArgs.getInteger("-server", -1));
 				try {
 					engine.run(safeResults);
 				} catch (IOException e) {
