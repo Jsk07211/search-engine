@@ -104,13 +104,15 @@ public class SearchEngineServlet extends HttpServlet {
 			query = StringEscapeUtils.escapeHtml4(query);
 
 			// Get results
-			results.queryLine(query);
+			results.findMatch(query);
 
 			// TODO: Sort based on scores
 			var scores = results.viewQueryScores(query);
 
 			ArrayList<String> scoreList = new ArrayList<>();
 			for (QueryScore score : scores) {
+				// CITE:
+				// https://stackoverflow.com/questions/28882667/html-coding-can-you-use-a-href-within-a-li-list
 				scoreList.add(String.format("<li><a href=\"%s\">%s</a></li>", score.getInput(), score.getInput()));
 			}
 

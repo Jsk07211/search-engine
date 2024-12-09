@@ -59,6 +59,19 @@ public class ThreadedQueryProcessor implements QueryProcessorInterface {
 		tasks.execute(new Task(query));
 	}
 
+	/**
+	 * Populates results with relevancy scores of each file for a given query
+	 * 
+	 * @param query query words to look for
+	 */
+	public void findMatch(String query) {
+		try {
+			queryLine(query);
+		} finally {
+			tasks.finish();
+		}
+	}
+
 	@Override
 	public void findMatches(Path queryFile) throws IOException {
 		try {
