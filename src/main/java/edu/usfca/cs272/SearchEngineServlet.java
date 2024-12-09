@@ -32,41 +32,47 @@ public class SearchEngineServlet extends HttpServlet {
 	/** The log4j2 logger. */
 	private static final Logger log = LogManager.getLogger();
 
-	/** Location of the HTML template for this servlet. */
-	private static final Path TEMPLATE_PATH = Path.of("src", "main", "resources", "template.html");
+	/** Location of the query HTML template for this servlet. */
+	private static final Path QUERY_TEMPLATE_PATH = Path.of("src", "main", "resources", "query.html");
 
-	/** HTML template. */
-	private final String template;
+	/** Location of the results HTML template for this servlet. */
+	private static final Path RESULTS_TEMPLATE_PATH = Path.of("src", "main", "resources", "results.html");
+
+	/** Query processor to use **/
+	private final ThreadedQueryProcessor results;
+
+	/** Query form HTML template */
+	private final String queryTemplate;
+
+	/** Results HTML template */
+	private final String resultsTemplate;
 
 	/**
 	 * Creates servlet for search engine
 	 * 
+	 * @param results query processor to use
+	 * 
 	 * @throws IOException if template does not exist
 	 */
-	public SearchEngineServlet() throws IOException {
-		template = Files.readString(TEMPLATE_PATH, UTF_8);
+	public SearchEngineServlet(ThreadedQueryProcessor results) throws IOException {
+		this.results = results;
+		this.queryTemplate = Files.readString(QUERY_TEMPLATE_PATH, UTF_8);
+		this.resultsTemplate = Files.readString(RESULTS_TEMPLATE_PATH, UTF_8);
 	}
 
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		log.info(request);
+
 		Map<String, String> values = new HashMap<>();
+		values.put("title", TITLE);
 		values.put("message", TITLE);
-		values.put("method", "GET");
-		values.put("action", request.getServletPath());
+		values.put("method", "POST");
+		values.put("action", "/");
 		values.put("thread", Thread.currentThread().getName());
 
-		String name = request.getParameter("name");
-		log.info("{}", name);
-
-		if (name == null || name.isBlank()) {
-			name = "Anonymous";
-		}
-
-		// Escape html to prevent cross-site attack
-		values.put("name", StringEscapeUtils.escapeHtml4(name));
-
 		// generate html
-		String html = StringSubstitutor.replace(template, values);
+		String html = StringSubstitutor.replace(queryTemplate, values);
 
 		// setup response
 		response.setContentType("text/html");
@@ -78,5 +84,36 @@ public class SearchEngineServlet extends HttpServlet {
 
 		// finish up response
 		response.flushBuffer();
+	}
+
+	@Override
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		log.info(request);
+
+		Map<String, String> values = new HashMap<>();
+		values.put("title", TITLE);
+		values.put("message", TITLE);
+
+		String query = request.getParameter("query");
+		log.info("{}", query);
+
+		if (query != null && !query.isBlank()) {
+			// Escape html to prevent cross-site attack
+			values.put("results", StringEscapeUtils.escapeHtml4(query));
+
+			// generate html
+			String html = StringSubstitutor.replace(resultsTemplate, values);
+
+			// setup response
+			response.setContentType("text/html");
+			response.setStatus(SC_OK);
+
+			// output html
+			PrintWriter out = response.getWriter();
+			out.write(html);
+
+			// finish up response
+			response.flushBuffer();
+		}
 	}
 }
