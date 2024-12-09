@@ -33,12 +33,12 @@ public class Driver {
 		ArgumentParser cmdArgs = new ArgumentParser(args);
 
 		if (cmdArgs.hasFlag("-threads") || cmdArgs.hasFlag("-html") || cmdArgs.hasFlag("-server")) {
+			boolean isPartial = cmdArgs.hasFlag("-server") ? true : cmdArgs.hasFlag("-partial");
+
 			safeIndex = new ThreadSafeInvertedIndex();
 			indexTracker = safeIndex;
 			tasks = new WorkQueue(cmdArgs.getInteger("-threads", 0));
-
-			// TODO: Set partial to true if -server
-			safeResults = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, safeIndex);
+			safeResults = new ThreadedQueryProcessor(isPartial, tasks, safeIndex);
 			results = safeResults;
 		} else {
 			indexTracker = new InvertedIndex();

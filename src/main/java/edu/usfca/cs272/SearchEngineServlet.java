@@ -35,10 +35,10 @@ public class SearchEngineServlet extends HttpServlet {
 	private static final Logger log = LogManager.getLogger();
 
 	/** Location of the query HTML template for this servlet. */
-	private static final Path QUERY_TEMPLATE_PATH = Path.of("src", "main", "resources", "query.html");
+	private static final Path QUERY_TEMPLATE_PATH = Path.of("src", "main", "resources", "html", "query.html");
 
 	/** Location of the results HTML template for this servlet. */
-	private static final Path RESULTS_TEMPLATE_PATH = Path.of("src", "main", "resources", "results.html");
+	private static final Path RESULTS_TEMPLATE_PATH = Path.of("src", "main", "resources", "html", "results.html");
 
 	/** Query processor to use **/
 	private final ThreadedQueryProcessor results;
@@ -106,17 +106,14 @@ public class SearchEngineServlet extends HttpServlet {
 			// Get results
 			results.findMatch(query);
 
-			// TODO: Sort based on scores
-			var scores = results.viewQueryScores(query);
-
+			// Format query scores
 			ArrayList<String> scoreList = new ArrayList<>();
-			for (QueryScore score : scores) {
+			String formatString = "<li><a href=\"%s\">%s</a>: %2f</li>";
+			for (QueryScore score : results.viewQueryScores(query)) {
 				// CITE:
 				// https://stackoverflow.com/questions/28882667/html-coding-can-you-use-a-href-within-a-li-list
-				scoreList.add(String.format("<li><a href=\"%s\">%s</a></li>", score.getInput(), score.getInput()));
+				scoreList.add(String.format(formatString, score.getInput(), score.getInput(), score.getScore()));
 			}
-
-			// Escape html to prevent cross-site attack
 			values.put("result", String.join("\n", scoreList));
 
 			// generate html
