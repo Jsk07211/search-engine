@@ -114,7 +114,7 @@ public class SearchEngineServlet extends HttpServlet {
 				// https://stackoverflow.com/questions/28882667/html-coding-can-you-use-a-href-within-a-li-list
 				scoreList.add(String.format(formatString, score.getInput(), score.getInput(), score.getScore()));
 			}
-			values.put("result", String.join("\n", scoreList));
+			values.put("result", String.join(System.lineSeparator(), scoreList));
 
 			// generate html
 			String html = StringSubstitutor.replace(resultsTemplate, values);
