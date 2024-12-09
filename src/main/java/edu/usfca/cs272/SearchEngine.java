@@ -1,9 +1,27 @@
 package edu.usfca.cs272;
 
+import static jakarta.servlet.http.HttpServletResponse.SC_OK;
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.commons.text.StringSubstitutor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
 import org.eclipse.jetty.server.Server;
+
+import edu.usfca.cs272.InvertedIndex.QueryScore;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Launches servlet for searching
@@ -33,5 +51,117 @@ public class SearchEngine {
 
 		server.start();
 		server.join();
+	}
+
+	/**
+	 * Servlet for a search engine
+	 */
+	public class SearchEngineServlet extends HttpServlet {
+		/** Class version for serialization, in [YEAR][TERM] format (unused). */
+		private static final long serialVersionUID = 202408;
+
+		/** The title to use for this webpage. */
+		private static final String TITLE = "IT'S SEARCHING TIME";
+
+		/** The log4j2 logger. */
+		private static final Logger log = LogManager.getLogger();
+
+		/** Location of the query HTML template for this servlet. */
+		private static final Path QUERY_TEMPLATE_PATH = Path.of("src", "main", "resources", "html", "query.html");
+
+		/** Location of the results HTML template for this servlet. */
+		private static final Path RESULTS_TEMPLATE_PATH = Path.of("src", "main", "resources", "html", "results.html");
+
+		/** Query processor to use **/
+		private final ThreadedQueryProcessor results;
+
+		/** Query form HTML template */
+		private final String queryTemplate;
+
+		/** Results HTML template */
+		private final String resultsTemplate;
+
+		/**
+		 * Creates servlet for search engine
+		 * 
+		 * @param results query processor to use
+		 * 
+		 * @throws IOException if template does not exist
+		 */
+		public SearchEngineServlet(ThreadedQueryProcessor results) throws IOException {
+			this.results = results;
+			this.queryTemplate = Files.readString(QUERY_TEMPLATE_PATH, UTF_8);
+			this.resultsTemplate = Files.readString(RESULTS_TEMPLATE_PATH, UTF_8);
+		}
+
+		@Override
+		protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+			log.info(request);
+
+			Map<String, String> values = new HashMap<>();
+			values.put("title", TITLE);
+			values.put("message", TITLE);
+			values.put("method", "POST");
+			values.put("action", "/");
+			values.put("thread", Thread.currentThread().getName());
+
+			// generate html
+			String html = StringSubstitutor.replace(queryTemplate, values);
+
+			// setup response
+			response.setContentType("text/html");
+			response.setStatus(SC_OK);
+
+			// output html
+			PrintWriter out = response.getWriter();
+			out.write(html);
+
+			// finish up response
+			response.flushBuffer();
+		}
+
+		@Override
+		protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+			log.info(request);
+
+			Map<String, String> values = new HashMap<>();
+			values.put("title", TITLE);
+			values.put("message", TITLE);
+
+			String query = request.getParameter("query");
+			log.info("Query: {}", query);
+
+			if (query != null && !query.isBlank()) {
+				// Escape html to prevent cross-site attack
+				query = StringEscapeUtils.escapeHtml4(query);
+
+				// Get results
+				results.findMatch(query);
+
+				// Format query scores
+				ArrayList<String> scoreList = new ArrayList<>();
+				String formatString = "<li><a href=\"%s\">%s</a>: %2f</li>";
+				for (QueryScore score : results.viewQueryScores(query)) {
+					// CITE:
+					// https://stackoverflow.com/questions/28882667/html-coding-can-you-use-a-href-within-a-li-list
+					scoreList.add(String.format(formatString, score.getInput(), score.getInput(), score.getScore()));
+				}
+				values.put("result", String.join(System.lineSeparator(), scoreList));
+
+				// generate html
+				String html = StringSubstitutor.replace(resultsTemplate, values);
+
+				// setup response
+				response.setContentType("text/html");
+				response.setStatus(SC_OK);
+
+				// output html
+				PrintWriter out = response.getWriter();
+				out.write(html);
+
+				// finish up response
+				response.flushBuffer();
+			}
+		}
 	}
 }
