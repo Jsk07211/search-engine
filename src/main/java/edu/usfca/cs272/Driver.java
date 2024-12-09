@@ -27,6 +27,7 @@ public class Driver {
 		InvertedIndex indexTracker;
 		ThreadSafeInvertedIndex safeIndex = null;
 		WorkQueue tasks = null;
+		ThreadedQueryProcessor safeResults = null;
 		QueryProcessorInterface results;
 
 		ArgumentParser cmdArgs = new ArgumentParser(args);
@@ -35,7 +36,8 @@ public class Driver {
 			safeIndex = new ThreadSafeInvertedIndex();
 			indexTracker = safeIndex;
 			tasks = new WorkQueue(cmdArgs.getInteger("-threads", 0));
-			results = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, safeIndex);
+			safeResults = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, safeIndex);
+			results = safeResults;
 		} else {
 			indexTracker = new InvertedIndex();
 			results = new QueryProcessor(cmdArgs.hasFlag("-partial"), indexTracker);
@@ -76,13 +78,15 @@ public class Driver {
 
 		// Creates web server
 		if (cmdArgs.hasFlag("-server")) {
-			SearchEngine engine = new SearchEngine();
-			try {
-				engine.run();
-			} catch (IOException e) {
-				System.out.println("Template does not exist");
-			} catch (Exception e) {
-				System.out.println("Server failed to start");
+			if (safeResults != null) {
+				SearchEngine engine = new SearchEngine();
+				try {
+					engine.run(safeResults);
+				} catch (IOException e) {
+					System.out.println("Template does not exist");
+				} catch (Exception e) {
+					System.out.println("Server failed to start");
+				}
 			}
 		}
 

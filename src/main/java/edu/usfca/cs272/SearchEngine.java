@@ -19,11 +19,14 @@ public class SearchEngine {
 	private static final Logger log = LogManager.getLogger();
 
 	/**
+	 * Launches web server
+	 * 
+	 * @param results query processor to use
 	 * @throws Exception if unable to start web server
 	 */
-	public void run() throws Exception {
+	public void run(ThreadedQueryProcessor results) throws Exception {
 		Server server = new Server(DEFAULT_PORT);
-		Handler handler = createSearchEngineHandler("/");
+		Handler handler = createSearchEngineHandler(results, "/");
 
 		// Tells server which handlers to use
 		server.setHandler(handler);
@@ -35,15 +38,17 @@ public class SearchEngine {
 	/**
 	 * Creates a handler for the search engine servlet
 	 * 
-	 * @param path context path to use
+	 * @param results query processor to use
+	 * @param path    context path to use
 	 * @return handler for search engine
 	 * @throws IOException if template does not exist for search engine servlet
 	 */
-	public Handler createSearchEngineHandler(String path) throws IOException {
+	public Handler createSearchEngineHandler(ThreadedQueryProcessor results, String path) throws IOException {
 		ServletContextHandler handler = new ServletContextHandler();
 		handler.setContextPath(path);
 
-		handler.addServlet(new SearchEngineServlet(), "/");
+		handler.addServlet(new SearchEngineServlet(results), "/");
+		log.debug("Created search engine handler");
 
 		return handler;
 	}
