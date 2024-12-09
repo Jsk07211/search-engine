@@ -105,6 +105,8 @@ public class SearchEngineServlet extends HttpServlet {
 
 			// Get results
 			results.queryLine(query);
+
+			// TODO: Sort based on scores
 			var scores = results.viewQueryScores(query);
 
 			ArrayList<String> scoreList = new ArrayList<>();

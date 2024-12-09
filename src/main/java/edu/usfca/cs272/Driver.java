@@ -36,6 +36,8 @@ public class Driver {
 			safeIndex = new ThreadSafeInvertedIndex();
 			indexTracker = safeIndex;
 			tasks = new WorkQueue(cmdArgs.getInteger("-threads", 0));
+
+			// TODO: Set partial to true if -server
 			safeResults = new ThreadedQueryProcessor(cmdArgs.hasFlag("-partial"), tasks, safeIndex);
 			results = safeResults;
 		} else {
