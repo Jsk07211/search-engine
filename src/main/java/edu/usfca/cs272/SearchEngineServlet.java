@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -106,12 +107,13 @@ public class SearchEngineServlet extends HttpServlet {
 			results.queryLine(query);
 			var scores = results.viewQueryScores(query);
 
+			ArrayList<String> scoreList = new ArrayList<>();
 			for (QueryScore score : scores) {
-				log.info("{}", score.toString());
+				scoreList.add(String.format("<li><a href=\"%s\">%s</a></li>", score.getInput(), score.getInput()));
 			}
 
 			// Escape html to prevent cross-site attack
-			values.put("result", scores.toString());
+			values.put("result", String.join("\n", scoreList));
 
 			// generate html
 			String html = StringSubstitutor.replace(resultsTemplate, values);
