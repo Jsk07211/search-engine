@@ -96,21 +96,22 @@ public class SearchEngineServlet extends HttpServlet {
 		values.put("message", TITLE);
 
 		String query = request.getParameter("query");
-		log.info("{}", query);
+		log.info("Query: {}", query);
 
 		if (query != null && !query.isBlank()) {
+			// Escape html to prevent cross-site attack
+			query = StringEscapeUtils.escapeHtml4(query);
+
 			// Get results
 			results.queryLine(query);
 			var scores = results.viewQueryScores(query);
-
-			log.info(scores);
 
 			for (QueryScore score : scores) {
 				log.info("{}", score.toString());
 			}
 
 			// Escape html to prevent cross-site attack
-			values.put("result", StringEscapeUtils.escapeHtml4(query));
+			values.put("result", scores.toString());
 
 			// generate html
 			String html = StringSubstitutor.replace(resultsTemplate, values);
