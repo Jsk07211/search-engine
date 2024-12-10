@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.text.StringEscapeUtils;
@@ -16,7 +17,12 @@ import org.apache.commons.text.StringSubstitutor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+import org.eclipse.jetty.server.Handler;
 import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.handler.ContextHandler;
+import org.eclipse.jetty.server.handler.ResourceHandler;
+import org.eclipse.jetty.util.resource.Resource;
+import org.eclipse.jetty.util.resource.ResourceFactory;
 
 import edu.usfca.cs272.InvertedIndex.QueryScore;
 import jakarta.servlet.http.HttpServlet;
@@ -53,12 +59,24 @@ public class SearchEngine {
 	 */
 	public void run(ThreadedQueryProcessor results) throws Exception {
 		Server server = new Server(port);
-		ServletContextHandler handler = new ServletContextHandler();
 
-		handler.addServlet(new SearchEngineServlet(results), "/search");
+		// Context for files
+		ResourceHandler resourceHandler = new ResourceHandler();
+		resourceHandler.setDirAllowed(true);
+		Path basePath = Path.of("input").toAbsolutePath().normalize();
+		Resource baseResource = ResourceFactory.of(resourceHandler).newResource(basePath);
+		resourceHandler.setBaseResource(baseResource);
+
+		ContextHandler resourceContext = new ContextHandler(resourceHandler, "/input");
+
+		// Context for search
+		ServletContextHandler searchContext = new ServletContextHandler();
+		searchContext.addServlet(new SearchEngineServlet(results), "/");
 
 		// Tells server which handlers to use
-		server.setHandler(handler);
+		List<Handler> handlers = List.of(resourceContext, searchContext);
+		Handler.Sequence sequence = new Handler.Sequence(handlers);
+		server.setHandler(sequence);
 
 		server.start();
 		server.join();
@@ -73,9 +91,6 @@ public class SearchEngine {
 
 		/** The title to use for this webpage. */
 		private static final String TITLE = "IT'S SEARCHING TIME";
-
-		/** The log4j2 logger. */
-		private static final Logger log = LogManager.getLogger();
 
 		/** Base path with HTML templates. */
 		public static final Path base = Path.of("src", "main", "resources", "html");
