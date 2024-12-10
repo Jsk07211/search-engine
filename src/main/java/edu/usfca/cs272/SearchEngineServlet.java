@@ -34,8 +34,10 @@ public class SearchEngineServlet extends HttpServlet {
 	/** Base path with HTML templates. */
 	public static final Path base = Path.of("src", "main", "resources", "html");
 
+	// CITE:
+	// https://medium.com/@tufekci.berat/transient-or-serializable-41e3750e6d13
 	/** Query processor to use **/
-	private final ThreadedQueryProcessor results;
+	private transient final ThreadedQueryProcessor results;
 
 	/** Query form HTML template */
 	private final String queryTemplate;
